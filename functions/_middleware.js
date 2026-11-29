@@ -141,7 +141,9 @@ async function handle(context) {
 
     const transformed = overlay(response, doc, route.lang, false, (d, l) => renderPageJsonLd(d, l, route.page));
     const headers = new Headers(transformed.headers);
-    headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=86400');
+    // A page may be served stale for 10 minutes while the browser fetches the new one (v4.10.4;
+    // it was a day, and the first visit after a release or an /admin Save showed yesterday's page).
+    headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
     // The deployed commit: the footer shows the version, so a deploy is checked by this header.
     headers.set('X-Build', doc._build);
     return withSecurityHeaders(

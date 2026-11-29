@@ -195,7 +195,7 @@ const SERVICE = {
   },
   en: {
     name: 'E-com and product consulting',
-    description: 'I help e-commerce and retail companies in Central Asia get products to positive unit economics: e-grocery and delivery, growth and monetization, product strategy and teams; FinTech outside Uzbekistan.',
+    description: 'I help e-commerce and retail in Central Asia get products to positive unit economics: e-grocery and delivery, growth and monetization, product strategy and teams; FinTech outside Uzbekistan.',
     catalog: 'Consulting services',
   },
 };

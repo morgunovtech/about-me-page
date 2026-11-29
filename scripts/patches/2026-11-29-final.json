@@ -1,0 +1,151 @@
+{
+ "notes": {
+  "pet-projects": [
+   {
+    "field": "body.ru",
+    "from": "(https://morgunov.tech/)",
+    "to": "(https://s.morgunov.tech/)",
+    "why": "SEO-аудит 2026-11-27: ссылка на свой сайт шла через 301 апекса (morgunov.tech → s.morgunov.tech); внутренняя ссылка ведёт прямо на канонический адрес."
+   },
+   {
+    "field": "body.en",
+    "from": "(https://morgunov.tech/)",
+    "to": "(https://s.morgunov.tech/)",
+    "why": "SEO audit 2026-11-27: the link to the site went through the apex 301; it now points at the canonical address."
+   }
+  ],
+  "clive-sinclair": [
+   {
+    "field": "body.ru",
+    "from": "(http://zxnext.narod.ru/)",
+    "to": "(https://zxnext.narod.ru/)",
+    "why": "SEO-аудит 2026-11-27: сайт отвечает по HTTPS и переадресует http:// на https:// — ссылка без лишнего перехода и без незашифрованного шага."
+   },
+   {
+    "field": "body.en",
+    "from": "(http://zxnext.narod.ru/)",
+    "to": "(https://zxnext.narod.ru/)",
+    "why": "SEO audit 2026-11-27: the site answers over HTTPS and redirects http:// there; the link skips the extra hop."
+   }
+  ],
+  "worse-or-louder": [
+   {
+    "field": "tags",
+    "add": "essays",
+    "why": "Эссе (v4.10.0): «Технологии стали хуже или о них стали громче говорить?» — эссе, а не заметка (владелец, 2026-11-27). С темой у него подпись «Эссе», своя строка «Если эссе пригодилось…» и страница /notes/topics/essays, которая без единой публикации отвечает 404."
+   },
+   {
+    "field": "title.en",
+    "from": "Is It Getting Worse, or Just Getting Louder?",
+    "to": "Is it getting worse, or just getting louder?",
+    "why": "Homepage pass 2026-11-27: the English titles of the site are in sentence case (\"Moving to a new domain: from e-commerce to FinTech\", \"iCloud: a 17-year road to product-market fit\" and every other note); this one alone was in Title Case. meta.title and share.title follow where they still hold the old text."
+   },
+   {
+    "field": "meta.description.ru",
+    "from": "Почему кажется, что новые iPhone и технологии в целом стали хуже: узкие техноблогеры, выгода негативных заголовков, грамотные пользователи и в разы более сложные устройства.",
+    "to": "Почему кажется, что новые iPhone и технологии стали хуже: узкие техноблогеры, выгода негативных заголовков, грамотные пользователи и в разы более сложные устройства.",
+    "why": "Финал 2026-11-29: TofsDevOps считает описание длиннее 170 символов помехой в поиске. Это meta description заметки; анонс в ленте не меняется."
+   }
+  ],
+  "slow-replies": [
+   {
+    "field": "meta.title.ru",
+    "from": "Я перестал стыдиться того, что отвечаю на сообщения через недели и месяцы",
+    "to": "Я перестал стыдиться, что отвечаю на сообщения через недели и месяцы",
+    "why": "Финал 2026-11-29: TofsDevOps считает заголовок длиннее 70 символов помехой в поиске. Это поисковый <title> заметки (meta.title); заголовок на странице не меняется."
+   },
+   {
+    "field": "meta.title.en",
+    "from": "I’ve stopped being ashamed of replying to messages weeks or months later",
+    "to": "I’ve stopped being ashamed of replying to messages weeks later",
+    "why": "Final pass 2026-11-29: TofsDevOps counts a title over 70 characters as an obstacle in search. This is the note's search <title> (meta.title); the headline on the page stays."
+   }
+  ],
+  "self-assessment": [
+   {
+    "field": "meta.title.ru",
+    "from": "Фреймворк самооценки профессиональных компетенций при долгой работе на одном месте",
+    "to": "Как оценить свои компетенции после долгой работы на одном месте",
+    "why": "Финал 2026-11-29: TofsDevOps считает заголовок длиннее 70 символов помехой в поиске. Это поисковый <title> заметки (meta.title); заголовок на странице не меняется."
+   },
+   {
+    "field": "meta.title.en",
+    "from": "A framework for assessing your professional skills after years in one job",
+    "to": "A framework for assessing your skills after years in one job",
+    "why": "Final pass 2026-11-29: TofsDevOps counts a title over 70 characters as an obstacle in search. This is the note's search <title> (meta.title); the headline on the page stays."
+   }
+  ],
+  "telegram-growth": [
+   {
+    "field": "meta.title.ru",
+    "from": "1 000 читателей за 3 года и «экспертные» (нет) советы по росту Telegram-канала",
+    "to": "1 000 читателей за 3 года и «экспертные» (нет) советы по росту канала",
+    "why": "Финал 2026-11-29: TofsDevOps считает заголовок длиннее 70 символов помехой в поиске. Это поисковый <title> заметки (meta.title); заголовок на странице не меняется."
+   },
+   {
+    "field": "meta.title.en",
+    "from": "1,000 readers in 3 years and “expert” (not really) tips on growing a Telegram channel",
+    "to": "1,000 readers in 3 years and “expert” (not really) tips on growth",
+    "why": "Final pass 2026-11-29: TofsDevOps counts a title over 70 characters as an obstacle in search. This is the note's search <title> (meta.title); the headline on the page stays."
+   }
+  ],
+  "airalo": [
+   {
+    "field": "meta.title.ru",
+    "from": "Airalo — как сингапурский инкубатор Antler помог создать крупнейший маркетплейс eSIM",
+    "to": "Airalo: как инкубатор Antler помог создать крупнейший маркетплейс eSIM",
+    "why": "Финал 2026-11-29: TofsDevOps считает заголовок длиннее 70 символов помехой в поиске. Это поисковый <title> заметки (meta.title); заголовок на странице не меняется."
+   },
+   {
+    "field": "meta.title.en",
+    "from": "Airalo: how the Singapore incubator Antler helped create the largest eSIM marketplace",
+    "to": "Airalo: how Antler helped create the largest eSIM marketplace",
+    "why": "Final pass 2026-11-29: TofsDevOps counts a title over 70 characters as an obstacle in search. This is the note's search <title> (meta.title); the headline on the page stays."
+   }
+  ],
+  "luckin-coffee": [
+   {
+    "field": "meta.title.ru",
+    "from": "Luckin Coffee — рождение, крах и воскрешение китайского конкурента Starbucks",
+    "to": "Luckin Coffee — рождение, крах и воскрешение конкурента Starbucks",
+    "why": "Финал 2026-11-29: TofsDevOps считает заголовок длиннее 70 символов помехой в поиске. Это поисковый <title> заметки (meta.title); заголовок на странице не меняется."
+   },
+   {
+    "field": "meta.title.en",
+    "from": "Luckin Coffee: the birth, collapse and revival of China’s Starbucks rival",
+    "to": "Luckin Coffee: the birth, collapse and revival of a Starbucks rival",
+    "why": "Final pass 2026-11-29: TofsDevOps counts a title over 70 characters as an obstacle in search. This is the note's search <title> (meta.title); the headline on the page stays."
+   }
+  ],
+  "nintendo-app-store": [
+   {
+    "field": "meta.title.en",
+    "from": "How Nintendo put the key principles of the App Store into practice long before Apple",
+    "to": "How Nintendo used the App Store’s key principles long before Apple",
+    "why": "Final pass 2026-11-29: TofsDevOps counts a title over 70 characters as an obstacle in search. This is the note's search <title> (meta.title); the headline on the page stays."
+   },
+   {
+    "field": "meta.description.en",
+    "from": "Cartridges, licences, censorship and exclusives: how Nintendo in the 1980s controlled its platform more tightly than Apple and Google do today — and a book that tells it in detail.",
+    "to": "Cartridges, licences, censorship and exclusives: how Nintendo in the 1980s controlled its platform more tightly than Apple and Google do today, and a book about it.",
+    "why": "Final pass 2026-11-29: TofsDevOps counts a description over 170 characters as an obstacle in search. This is the note's meta description; the excerpt in the feed stays."
+   }
+  ],
+  "annual-planning": [
+   {
+    "field": "meta.description.en",
+    "from": "A recording of my live session with Misha Donskoy on yearly goals: self-audit, the wheel of life, ikigai, SMART goals, motivation and common mistakes — plus written notes.",
+    "to": "A recording of my live session with Misha Donskoy on yearly goals: self-audit, the wheel of life, ikigai, SMART goals, motivation and common mistakes, plus notes.",
+    "why": "Final pass 2026-11-29: TofsDevOps counts a description over 170 characters as an obstacle in search. This is the note's meta description; the excerpt in the feed stays."
+   }
+  ],
+  "icloud-pmf": [
+   {
+    "field": "meta.description.en",
+    "from": "eWorld, iTools, .Mac, MobileMe and finally iCloud: how Apple spent 17 years changing the name, features and pricing of its cloud service until it found product-market fit.",
+    "to": "eWorld, iTools, .Mac, MobileMe and finally iCloud: how Apple spent 17 years changing the name, features and price of its cloud service until it found product-market fit.",
+    "why": "Final pass 2026-11-29: TofsDevOps counts a description over 170 characters as an obstacle in search. This is the note's meta description; the excerpt in the feed stays."
+   }
+  ]
+ }
+}

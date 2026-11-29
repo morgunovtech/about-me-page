@@ -191,8 +191,8 @@
           "en": "About"
         },
         "prose": {
-          "ru": "Запускаю цифровые продукты и довожу их до прибыли — продукт, операционку и юнит‑экономику собираю одновременно.\n\nКонсультирую компании на любых рынках, чаще всего — в России, Узбекистане и Кыргызстане. Среди клиентов [UMAI Group](https://web.archive.org/web/20260123151317/https://www.umaigroup.kg/en/about), [Bellissimo Pizza](https://bellissimo.uz/ru/about/company), Buildex, [MediaPark](https://mediapark.uz/about) и другие.\n\nВеду [Telegram‑канал](https://t.me/raschet7). Живу в Ташкенте с ирландским терьером Тофсом.",
-          "en": "I launch digital products and take them to profit, building product, operations and unit economics at the same time.\n\nI consult for companies in any market — most often in Russia, Uzbekistan and Kyrgyzstan. Clients include [UMAI Group](https://web.archive.org/web/20260123151317/https://www.umaigroup.kg/en/about), [Bellissimo Pizza](https://bellissimo.uz/ru/about/company), Buildex, [MediaPark](https://mediapark.uz/about), and others.\n\nI run a [Telegram channel](https://t.me/raschet7). I live in Tashkent with an Irish terrier named Tofs."
+          "ru": "Довожу цифровые продукты до прибыли: продукт, операционку и юнит‑экономику собираю одновременно.\n\nКонсультирую компании на любых рынках, чаще всего — в России, Узбекистане и Кыргызстане. Среди клиентов [UMAI Group](https://web.archive.org/web/20260123151317/https://www.umaigroup.kg/en/about), [Bellissimo Pizza](https://bellissimo.uz/ru/about/company), Buildex, [MediaPark](https://mediapark.uz/about) и другие.\n\nВеду [Telegram‑канал](https://t.me/raschet7). Живу в Ташкенте с ирландским терьером Тофсом.",
+          "en": "I take digital products to profit, building product, operations and unit economics at the same time.\n\nI consult for companies in any market — most often in Russia, Uzbekistan and Kyrgyzstan. Clients include [UMAI Group](https://web.archive.org/web/20260123151317/https://www.umaigroup.kg/en/about), [Bellissimo Pizza](https://bellissimo.uz/ru/about/company), Buildex, [MediaPark](https://mediapark.uz/about), and others.\n\nI run a [Telegram channel](https://t.me/raschet7). I live in Tashkent with an Irish terrier named Tofs."
         }
       },
       "career": {
@@ -345,8 +345,8 @@
             "version": "v1.17",
             "name": "Social Tracker",
             "desc": {
-              "ru": "Сколько у вас подписчиков в Telegram, YouTube, Instagram и LinkedIn — одним отчётом раз в неделю. Бот сразу предупредит, если аккаунт пытаются угнать или в комментариях появилось то, за что блокируют группу. Пока всё в порядке, молчит.",
-              "en": "Your followers on Telegram, YouTube, Instagram and LinkedIn in one weekly report. The bot warns you at once if someone tries to take over an account or a comment appears that can get your group blocked. It stays quiet while all is well."
+              "ru": "Статистика соцсетей для авторов: подписчики в Telegram, YouTube, Instagram и LinkedIn — одним отчётом раз в неделю. Бот сразу предупредит, если аккаунт пытаются угнать или в комментариях появилось то, за что блокируют группу.",
+              "en": "Social media stats for creators: your followers on Telegram, YouTube, Instagram and LinkedIn in one weekly report. The bot warns you at once if someone tries to take over an account or a comment appears that can get your group blocked."
             },
             "cta": {
               "label": {
@@ -372,8 +372,8 @@
             "version": "v1.7",
             "name": "Found You",
             "desc": {
-              "ru": "Перед тем как выложить фото, проверьте, что оно о вас выдаёт: место, время, телефон и людей в кадре. Сервис сделает чистую копию, а файл никуда не загружается.",
-              "en": "Before you post a photo, see what it gives away: the place, the time, your phone and the people in it. The app makes a clean copy, and the file never leaves your device."
+              "ru": "Проверка фото перед публикацией: что снимок выдаёт о вас — место, время, телефон и людей в кадре. Сервис сделает чистую копию, а файл никуда не загружается.",
+              "en": "A photo check before you post: what a picture gives away — the place, the time, your phone and the people in it. The app makes a clean copy, and the file never leaves your device."
             },
             "cta": {
               "label": {
@@ -395,8 +395,8 @@
             "version": "v3.3",
             "name": "Fingerprint",
             "desc": {
-              "ru": "Что о вас узнают, пока открывается сайт: шесть шагов от включения ноутбука до загруженной страницы — на ваших реальных данных и простыми словами. И что сделать на каждом шаге.",
-              "en": "What gets learned about you while a website opens: six steps from switching on your laptop to a loaded page, on your real data and in plain words — and what to do at each step."
+              "ru": "Проверка приватности в браузере: что о вас узнают, пока открывается сайт, — шесть шагов от включения ноутбука до загруженной страницы, на ваших реальных данных и простыми словами. И что сделать на каждом шаге.",
+              "en": "A browser privacy check: what gets learned about you while a website opens — six steps from switching on your laptop to a loaded page, on your real data and in plain words, and what to do at each step."
             },
             "cta": {
               "label": {
@@ -569,7 +569,7 @@
       },
       "description": {
         "ru": "Железо, которым пользуюсь каждый день: MacBook Pro 16, iPhone 15 Pro Max, Dell U3223QE, Oura Ring и другое. Только то, что реально включаю. И как устроен этот сайт.",
-        "en": "The hardware I use every day: MacBook Pro 16, iPhone 15 Pro Max, Dell U3223QE, Oura Ring, and more. Only the stuff that actually gets switched on. And how this site works."
+        "en": "The hardware I use every day: MacBook Pro 16, iPhone 15 Pro Max, Dell U3223QE, Oura Ring and more. Only what actually gets switched on. And how this site works."
       }
     },
     "share": {
@@ -579,7 +579,7 @@
       },
       "description": {
         "ru": "Железо, которым пользуюсь каждый день: MacBook Pro 16, iPhone 15 Pro Max, Dell U3223QE, Oura Ring и другое. Только то, что реально включаю. И как устроен этот сайт.",
-        "en": "The hardware I use every day: MacBook Pro 16, iPhone 15 Pro Max, Dell U3223QE, Oura Ring, and more. Only the stuff that actually gets switched on. And how this site works."
+        "en": "The hardware I use every day: MacBook Pro 16, iPhone 15 Pro Max, Dell U3223QE, Oura Ring and more. Only what actually gets switched on. And how this site works."
       },
       "image": {
         "ru": "/images/og-card-ru.png",
@@ -1025,8 +1025,8 @@
               "en": "What matters to me"
             },
             "body": {
-              "ru": "- **Приватность.** На сайте нет cookies, трекеров и аналитики. Я делаю инструменты про приватность и не могу при этом следить за читателями. Проверить легко: DevTools → Network.\n- **Честность.** Версия в подвале ведёт на историю изменений. Реферальные ссылки помечены. Рядом с общим числом подписчиков — сколько их на каждой площадке.\n- **Доступность.** Есть режим высокого контраста, текст читается с телефона без зума, всё работает с клавиатуры.\n- **Ничего лишнего.** Никаких всплывающих окон, рассылок, чат-ботов и анимаций ради анимаций. Один акцентный цвет и одна кнопка в блоке.",
-              "en": "- **Privacy.** No cookies, no trackers, no analytics. I build privacy tools, and I can’t do that while tracking my readers. Easy to check: DevTools → Network.\n- **Honesty.** The version in the footer links to the changelog. Referral links are marked. Next to the total of followers, there’s how many are on each platform.\n- **Accessibility.** There’s a high-contrast mode, the text reads on a phone without zooming, and everything works from the keyboard.\n- **Nothing extra.** No pop-ups, newsletters, chatbots or animation for its own sake. One accent colour and one button per block."
+              "ru": "- **Приватность.** На сайте нет cookies, трекеров и аналитики. Я делаю сервисы про приватность и не могу при этом следить за читателями. Проверить легко: DevTools → Network.\n- **Честность.** Версия в подвале ведёт на историю изменений. Реферальные ссылки помечены. Рядом с общим числом подписчиков — сколько их на каждой площадке.\n- **Доступность.** Есть режим высокого контраста, текст читается с телефона без зума, всё работает с клавиатуры.\n- **Ничего лишнего.** Никаких всплывающих окон, рассылок, чат-ботов и анимаций ради анимаций. Один акцентный цвет и одна кнопка в блоке.",
+              "en": "- **Privacy.** No cookies, no trackers, no analytics. I build privacy services, and I can’t do that while tracking my readers. Easy to check: DevTools → Network.\n- **Honesty.** The version in the footer links to the changelog. Referral links are marked. Next to the total of followers, there’s how many are on each platform.\n- **Accessibility.** There’s a high-contrast mode, the text reads on a phone without zooming, and everything works from the keyboard.\n- **Nothing extra.** No pop-ups, newsletters, chatbots or animation for its own sake. One accent colour and one button per block."
             }
           },
           {
@@ -1066,7 +1066,7 @@
       },
       "description": {
         "ru": "Помогаю e-com и ритейлу в Центральной Азии довести продукт до положительной юнит-экономики: e-grocery и доставка, рост и монетизация, продуктовая стратегия и команда.",
-        "en": "I help e-commerce and retail companies in Central Asia get products to positive unit economics: e-grocery and delivery, growth and monetization, product strategy and teams."
+        "en": "I help e-commerce and retail in Central Asia get products to positive unit economics: e-grocery and delivery, growth and monetization, product strategy and teams."
       }
     },
     "share": {
@@ -1076,7 +1076,7 @@
       },
       "description": {
         "ru": "Помогаю e-com и ритейлу в Центральной Азии довести продукт до положительной юнит-экономики: e-grocery и доставка, рост и монетизация, продуктовая стратегия и команда.",
-        "en": "I help e-commerce and retail companies in Central Asia get products to positive unit economics: e-grocery and delivery, growth and monetization, product strategy and teams."
+        "en": "I help e-commerce and retail in Central Asia get products to positive unit economics: e-grocery and delivery, growth and monetization, product strategy and teams."
       },
       "image": {
         "ru": "/images/og-card-ru.png",
@@ -1145,7 +1145,7 @@
         },
         "prose": {
           "ru": "Помогаю e-com и ритейлу в Центральной Азии довести продукт до положительной юнит-экономики: e-grocery и доставка, рост и монетизация, продуктовая стратегия и команда; финтех — вне Узбекистана.",
-          "en": "I help e-commerce and retail companies in Central Asia get products to positive unit economics: e-grocery and delivery, growth and monetization, product strategy and teams; FinTech outside Uzbekistan."
+          "en": "I help e-commerce and retail in Central Asia get products to positive unit economics: e-grocery and delivery, growth and monetization, product strategy and teams; FinTech outside Uzbekistan."
         },
         "tiers": [
           {
@@ -1358,8 +1358,8 @@
         "en": "Partnerships & Media — Semyon Morgunov"
       },
       "description": {
-        "ru": "Семён Моргунов — руководитель в финтехе, автор и разработчик open source инструментов. Тест-драйвы, ранний доступ, интервью, съёмки и выступления: как познакомиться и где посмотреть материалы.",
-        "en": "Semyon Morgunov — fintech leader, writer and open source developer. Test drives, early access, interviews, filming and talks: how to get in touch and where to see his work."
+        "ru": "Семён Моргунов — руководитель в финтехе, автор и разработчик open source сервисов. Тест-драйвы, ранний доступ, интервью, съёмки и выступления: как познакомиться.",
+        "en": "Semyon Morgunov — fintech leader, writer and open source developer. Test drives, early access, interviews, filming and talks: how to get in touch and see his work."
       }
     },
     "share": {
@@ -1368,8 +1368,8 @@
         "en": "Partnerships & Media — Semyon Morgunov"
       },
       "description": {
-        "ru": "Семён Моргунов — руководитель в финтехе, автор и разработчик open source инструментов. Тест-драйвы, ранний доступ, интервью, съёмки и выступления: как познакомиться и где посмотреть материалы.",
-        "en": "Semyon Morgunov — fintech leader, writer and open source developer. Test drives, early access, interviews, filming and talks: how to get in touch and where to see his work."
+        "ru": "Семён Моргунов — руководитель в финтехе, автор и разработчик open source сервисов. Тест-драйвы, ранний доступ, интервью, съёмки и выступления: как познакомиться.",
+        "en": "Semyon Morgunov — fintech leader, writer and open source developer. Test drives, early access, interviews, filming and talks: how to get in touch and see his work."
       },
       "image": {
         "ru": "/images/og-card-ru.png",
@@ -1958,8 +1958,8 @@
         "en": "Privacy: my tools and the essential kit — Semyon Morgunov"
       },
       "description": {
-        "ru": "Мои инструменты покажут, что о вас видят сайты и что выдают фотографии. Джентльменский набор — приложения с открытым кодом и независимым аудитом безопасности, со ссылками на отчёты.",
-        "en": "My tools show what websites see about you and what your photos give away. The essential kit: open-source apps with an independent security audit, with links to the reports."
+        "ru": "Мои инструменты покажут, что о вас видят сайты и что выдают фото. Джентльменский набор — приложения с открытым кодом и независимым аудитом, со ссылками на отчёты.",
+        "en": "My tools show what websites see about you and what your photos give away. The essential kit: open-source apps with an independent audit, with links to the reports."
       }
     },
     "share": {
@@ -1968,8 +1968,8 @@
         "en": "Privacy: my tools and the essential kit — Semyon Morgunov"
       },
       "description": {
-        "ru": "Мои инструменты покажут, что о вас видят сайты и что выдают фотографии. Джентльменский набор — приложения с открытым кодом и независимым аудитом безопасности, со ссылками на отчёты.",
-        "en": "My tools show what websites see about you and what your photos give away. The essential kit: open-source apps with an independent security audit, with links to the reports."
+        "ru": "Мои инструменты покажут, что о вас видят сайты и что выдают фото. Джентльменский набор — приложения с открытым кодом и независимым аудитом, со ссылками на отчёты.",
+        "en": "My tools show what websites see about you and what your photos give away. The essential kit: open-source apps with an independent audit, with links to the reports."
       },
       "image": {
         "ru": "/images/og-card-privacy-ru.png",
@@ -2015,8 +2015,8 @@
             "version": "v3.3",
             "name": "Fingerprint",
             "desc": {
-              "ru": "Что о вас узнают, пока открывается сайт: шесть шагов от включения ноутбука до загруженной страницы — на ваших реальных данных и простыми словами. И что сделать на каждом шаге.",
-              "en": "What gets learned about you while a website opens: six steps from switching on your laptop to a loaded page, on your real data and in plain words — and what to do at each step."
+              "ru": "Проверка приватности в браузере: что о вас узнают, пока открывается сайт, — шесть шагов от включения ноутбука до загруженной страницы, на ваших реальных данных и простыми словами. И что сделать на каждом шаге.",
+              "en": "A browser privacy check: what gets learned about you while a website opens — six steps from switching on your laptop to a loaded page, on your real data and in plain words, and what to do at each step."
             },
             "cta": {
               "label": {
@@ -2035,8 +2035,8 @@
             "version": "v1.7",
             "name": "Found You",
             "desc": {
-              "ru": "Перед тем как выложить фото, проверьте, что оно о вас выдаёт: место, время, телефон и людей в кадре. Сервис сделает чистую копию, а файл никуда не загружается.",
-              "en": "Before you post a photo, see what it gives away: the place, the time, your phone and the people in it. The app makes a clean copy, and the file never leaves your device."
+              "ru": "Проверка фото перед публикацией: что снимок выдаёт о вас — место, время, телефон и людей в кадре. Сервис сделает чистую копию, а файл никуда не загружается.",
+              "en": "A photo check before you post: what a picture gives away — the place, the time, your phone and the people in it. The app makes a clean copy, and the file never leaves your device."
             },
             "cta": {
               "label": {

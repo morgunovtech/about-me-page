@@ -100,3 +100,52 @@ test('the index row is the one an /admin Save writes', () => {
   assert.deepEqual(indexRow(doc), indexEntry(doc));
   assert.deepEqual(indexRow(doc).tags, ['tech-history']);
 });
+
+// v4.10.4: a note's <title> and meta description — what search shows — get an override of their
+// own without touching the headline or the excerpt. `from` is what the page shows now: the stored
+// override, or the title / excerpt it falls back to.
+test('meta.title / meta.description: a whole-value override, from what the page shows now', () => {
+  const src = note();
+  const long = 'Airalo — как сингапурский инкубатор Antler помог создать крупнейший маркетплейс eSIM';
+  src.title.en = long;
+  const { doc, log, ok } = applyPatch(src, [
+    { field: 'meta.title.ru', from: 'Casio F91 — как создать продукт вне времени', to: 'Casio F91: продукт вне времени' },
+    { field: 'meta.title.en', from: long, to: 'Airalo: how Antler helped create the largest eSIM marketplace' },
+    { field: 'meta.description.en', from: 'The Casio F91W watch.', to: 'The Casio F91W, a watch out of time.' },
+  ]);
+  assert.ok(ok, JSON.stringify(log));
+  assert.equal(doc.meta.title.ru, 'Casio F91: продукт вне времени', 'the stored override is replaced');
+  assert.equal(doc.meta.title.en, 'Airalo: how Antler helped create the largest eSIM marketplace', 'no override: the title was what showed');
+  assert.equal(doc.meta.description.en, 'The Casio F91W, a watch out of time.', 'no override: the excerpt was what showed');
+  assert.equal(doc.title.en, long, 'the headline stays');
+  assert.equal(doc.excerpt.en, 'The Casio F91W watch.', 'the excerpt stays');
+  assert.equal(doc.meta.description.ru, 'Своё описание', 'the other language is untouched');
+  // A quote that is not what the page shows stops the note; a second run changes nothing.
+  assert.equal(applyPatch(src, [{ field: 'meta.title.ru', from: 'Casio F91 —', to: 'x' }]).ok, false);
+  const again = applyPatch(doc, [{ field: 'meta.title.en', from: long, to: 'Airalo: how Antler helped create the largest eSIM marketplace' }]);
+  assert.deepEqual(again.log.map((x) => x.status), ['already']);
+  // A note with no meta at all gets one.
+  const bare = note();
+  delete bare.meta;
+  const r = applyPatch(bare, [{ field: 'meta.description.ru', from: 'Часы Casio F91W: что в них такого.', to: 'Часы Casio F91W и почему их носят.' }]);
+  assert.ok(r.ok);
+  assert.deepEqual(r.doc.meta.description, { ru: 'Часы Casio F91W и почему их носят.', en: '' });
+});
+
+test('tags: a topic is added once, as a slug, and a note keeps at most five', () => {
+  const src = note();
+  src.tags = ['tech-history'];
+  const { doc, log, ok } = applyPatch(src, [{ field: 'tags', add: 'Essays' }]);
+  assert.ok(ok);
+  assert.deepEqual(doc.tags, ['tech-history', 'essays']);
+  assert.deepEqual(indexRow(doc).tags, ['tech-history', 'essays'], 'the feed row carries it');
+  assert.deepEqual(applyPatch(doc, [{ field: 'tags', add: 'essays' }]).log.map((x) => x.status), ['already']);
+  assert.equal(applyPatch(src, [{ field: 'tags', add: 'not a slug' }]).ok, false);
+  const full = note();
+  full.tags = ['a', 'b', 'c', 'd', 'e'];
+  assert.deepEqual(applyPatch(full, [{ field: 'tags', add: 'essays' }]).log.map((x) => x.status), ['too-many']);
+  const bare = note();
+  delete bare.tags;
+  assert.deepEqual(applyPatch(bare, [{ field: 'tags', add: 'essays' }]).doc.tags, ['essays']);
+  assert.equal(log.length, 1);
+});
