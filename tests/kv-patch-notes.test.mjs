@@ -149,3 +149,18 @@ test('tags: a topic is added once, as a slug, and a note keeps at most five', ()
   assert.deepEqual(applyPatch(bare, [{ field: 'tags', add: 'essays' }]).doc.tags, ['essays']);
   assert.equal(log.length, 1);
 });
+
+// 2026-11-29: the two link corrections of 2026-11-27 quoted a Markdown link target, «(https://…)»,
+// and the owner's dry run found nothing: a note's body is stored as HTML (`href="…"`), not Markdown.
+test('the patch files quote a body as it is stored: HTML, never a Markdown link', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const dir = new URL('../scripts/patches/', import.meta.url);
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+    const notes = JSON.parse(readFileSync(new URL(f, dir), 'utf8')).notes || {};
+    for (const [slug, entries] of Object.entries(notes)) {
+      for (const e of entries.filter((x) => /^body\./.test(x.field))) {
+        assert.doesNotMatch(e.from, /\]\(|^\(https?:\/\//, `${f} ${slug} ${e.field}: «${e.from}»`);
+      }
+    }
+  }
+});
