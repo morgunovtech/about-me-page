@@ -1,4 +1,5 @@
-// Composition rules (v1.5.0; the eighth, «one voice», came with the type redesign).
+// Composition rules (v1.5.0; the eighth, «one voice», came with the type redesign; the ninth,
+// a link in running text is the layer's link, with v4.10.3).
 // Each of them was first a remark of the owner's on the live site; written as prose
 // they would be forgotten, so they are checks. The design system keeps the same list
 // in guidelines/COMPOSITION.md, the layer in ds/v1/USAGE.md («Composition rules»).
