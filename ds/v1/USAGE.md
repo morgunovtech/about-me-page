@@ -143,7 +143,7 @@ look-alikes.
     </main>
 
     <footer class="v4-foot">
-      <span>morgunov.tech / service&nbsp;· 2026&nbsp;· <a class="v4-build" href="https://github.com/morgunovtech/SERVICE/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.10.4</a></span>
+      <span>morgunov.tech / service&nbsp;· 2026&nbsp;· <a class="v4-build" href="https://github.com/morgunovtech/SERVICE/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.10.5</a></span>
       <span class="v4-foot-privacy">Без cookies, трекеров и аналитики</span>
     </footer>
   </div>
@@ -195,7 +195,7 @@ Then apply the page class on `<body>`:
 
 ## Composition rules
 
-Eight rules for a page of the family. On this site they are tests (`tests/composition.test.mjs`);
+Nine rules for a page of the family. On this site they are tests (`tests/composition.test.mjs`);
 a service keeps to them by reading this list.
 
 1. **One state — one sign, and never colour alone.** The selected item of a menu is a round mark
@@ -226,7 +226,9 @@ a service keeps to them by reading this list.
    («Или на почту …»), not a second button. One action has one label on every page: a button
    that opens the Telegram chat reads «Написать в Telegram» / “Message me on Telegram” wherever
    it stands. A link to read more first is not part of the
-   button row.
+   button row. The one exception on this site is the contact of /collaborate (v4.9.0): a
+   company's PR writes by e-mail or Telegram as it prefers, so it offers two equal buttons —
+   e-mail first — and the address and the handle as a line under them.
 6. **The build mark** — see «Service chrome».
 7. **The only round shape is the live dot** (`.v4-live-dot`) and its two relatives, the busy mark
    of a button and the selected-item mark of a menu. Everything else keeps `border-radius: 0`. A
@@ -241,6 +243,12 @@ a service keeps to them by reading this list.
    an author's emphasis in long reading, an `<em>` in a note, and a browser fetches one only
    where it is used. Two caption styles side by side — sans caps and
    mono caps — and six sizes for one kind of text read as noise, however each was justified.
+9. **A link in running text is the layer's link, never the browser's.** Every link without a
+   class of its own sits inside a block whose stylesheet has a `… a` rule with a colour — the
+   ink, a 1px `--v4-line` underline, orange under the pointer: the prose (`.v4-prose a`), the
+   footer, a version in a card's line. A new block that can carry a link from a document gets
+   that rule with it; otherwise the first such link shows the browser's blue, which no theme
+   has (v4.10.2 shipped two in the career's text; v4.10.3 gave `.v4-career-row .ctx a` its rule).
 
 ## Type, space and button states
 
