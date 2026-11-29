@@ -85,7 +85,7 @@ export async function renderNotesIndex(env, lang, topicKey) {
   return new Response(page, {
     headers: {
       'content-type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, max-age=120, stale-while-revalidate=86400',
+      'Cache-Control': 'public, max-age=120, stale-while-revalidate=600',
     },
   });
 }

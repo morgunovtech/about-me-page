@@ -70,7 +70,7 @@ export async function cached(ctx, render) {
   const res = await render();
   if (!cache || !res || res.status !== 200 || res.headers.has('set-cookie')) return res;
   const headers = new Headers(res.headers);
-  const cc = headers.get('cache-control') || 'public, max-age=60, stale-while-revalidate=86400';
+  const cc = headers.get('cache-control') || 'public, max-age=60, stale-while-revalidate=600';
   headers.set('Cache-Control', /s-maxage=/i.test(cc) ? cc : cc.replace(/^public,?\s*/i, `public, s-maxage=${EDGE_TTL}, `));
   headers.set('x-edge-cache', 'MISS');
   const copy = new Response(res.clone().body, { status: res.status, statusText: res.statusText, headers });

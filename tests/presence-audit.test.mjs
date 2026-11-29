@@ -16,7 +16,7 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 
 const PHRASE = {
   ru: 'Помогаю e-com и ритейлу в Центральной Азии довести продукт до положительной юнит-экономики: e-grocery и доставка, рост и монетизация, продуктовая стратегия и команда; финтех — вне Узбекистана.',
-  en: 'I help e-commerce and retail companies in Central Asia get products to positive unit economics: e-grocery and delivery, growth and monetization, product strategy and teams; FinTech outside Uzbekistan.',
+  en: 'I help e-commerce and retail in Central Asia get products to positive unit economics: e-grocery and delivery, growth and monetization, product strategy and teams; FinTech outside Uzbekistan.',
 };
 
 // Every served or rendering file: pages, llms.txt, the seed, Functions, scripts.
@@ -193,4 +193,15 @@ test('/consulting meta and share card: the phrase without the FinTech tail, the 
       for (const m of page.matchAll(new RegExp(`data-cms-content="${k.replace('.', '\\.')}" content="([^"]*)"`, 'g'))) assert.equal(m[1], v[lang], `${f} ${k}`);
     }
   }
+});
+
+// v4.10.4: TofsDevOps checks every address in llms.txt — Markdown links and bare ones alike — and
+// reported «1 ссылка не открывается»: «https://s.morgunov.tech/notes/topics/<topic>», a pattern
+// written as an address. An address in the file is one a reader (or an assistant) can open.
+test('llms.txt: every address is a real one — no pattern, no placeholder inside a URL', () => {
+  const text = read('llms.txt');
+  const urls = text.match(/https?:\/\/[^\s<>()[\]"'`]+/g) || [];
+  assert.ok(urls.length > 50, 'the file is full of links');
+  for (const u of urls) assert.doesNotMatch(u, /[{}]/, u);
+  assert.doesNotMatch(text, /https?:\/\/[^\s)]*</, 'no «<placeholder>» inside an address');
 });

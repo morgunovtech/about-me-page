@@ -422,3 +422,17 @@ test('scripts/hash-password.mjs makes hashes the site can verify (Workers: at mo
   assert.ok(iterations <= MAX_PBKDF2_ITERATIONS, `${iterations} iterations`);
   assert.equal(await verifyPassword('pw', out), true);
 });
+
+// v4.10.4: a page may be served stale for 10 minutes, not a day. With a day, the first visit after
+// a release or an /admin Save showed yesterday's page — with yesterday's stylesheet (the owner saw
+// the v4.10.3 links still blue). The sitemap, the feeds and llms.txt are for crawlers and keep theirs.
+test('HTML is never served stale for more than 10 minutes', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const html = ['functions/_middleware.js', 'functions/_lib/cache.js', 'functions/_lib/render-article.js', '_headers'];
+  for (const f of html) {
+    for (const [, s] of read(f).matchAll(/stale-while-revalidate=(\d+)/g)) assert.ok(Number(s) <= 600, `${f}: ${s}`);
+  }
+  const notes = read('functions/_lib/render-notes.js').split('\n').filter((l) => /stale-while-revalidate/.test(l));
+  for (const l of notes.filter((x) => !/xml/.test(x))) assert.match(l, /stale-while-revalidate=600\b/, l.trim());
+});

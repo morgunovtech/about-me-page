@@ -22,6 +22,14 @@
 // would be applied again on every run, or could not be told from a mistyped
 // quote. To delete a fragment, quote it with a word of context on a side and
 // keep that word in `to`.
+// `meta.title.<lang>` and `meta.description.<lang>` are the note's own <title> and
+// meta description — what search shows — set without touching the headline or the
+// excerpt (v4.10.4: TofsDevOps counts a title over 70 characters and a description
+// over 170 as obstacles in search). Such an entry replaces the WHOLE value: `from`
+// is what the page shows now — the stored override or, without one, the title /
+// excerpt it falls back to — and `to` becomes the override.
+// `{ "field": "tags", "add": "<topic>" }` gives the note a topic (a key of `notes.topics`,
+// at most five a note, as an /admin Save keeps them) — v4.10.4, the essay of 2026-11-27.
 // The edge cache is not purged from here: the pages update within 300 s.
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -32,7 +40,9 @@ import { tmpdir } from 'node:os';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 's.morgunov.tech';
 const HISTORY_MAX = 20; // as in functions/admin/api/save.js
-const FIELD = /^(?:(?:title|excerpt|body)\.(?:ru|en)|cover\.src|cover\.alt\.(?:ru|en))$/;
+const FIELD = /^(?:(?:title|excerpt|body)\.(?:ru|en)|meta\.(?:title|description)\.(?:ru|en)|cover\.src|cover\.alt\.(?:ru|en))$/;
+// What a meta override falls back to when the note stores none (render-article.js).
+const META_FALLBACK = { title: 'title', description: 'excerpt' };
 // A field name as the path into the doc: 'body.ru' → ['body', 'ru'].
 export const fieldPath = (field) => (FIELD.test(field || '') ? field.split('.') : null);
 const getPath = (o, path) => path.reduce((v, k) => (v && typeof v === 'object' ? v[k] : undefined), o);
@@ -50,11 +60,32 @@ export function applyPatch(doc, entries) {
   const out = structuredClone(doc);
   const log = [];
   for (const e of entries) {
+    if (e.field === 'tags') {
+      const tag = String(e.add || '').trim().toLowerCase();
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(tag) || tag.length > 40) { log.push({ ...e, status: 'bad-entry' }); continue; }
+      const tags = Array.isArray(out.tags) ? out.tags.map((t) => String(t || '').trim().toLowerCase()) : [];
+      if (tags.includes(tag)) { log.push({ ...e, status: 'already' }); continue; }
+      if (new Set(tags.filter((t) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(t))).size >= 5) { log.push({ ...e, status: 'too-many' }); continue; }
+      out.tags = [...(Array.isArray(out.tags) ? out.tags : []), tag];
+      log.push({ ...e, status: 'applied' });
+      continue;
+    }
     const path = fieldPath(e.field);
     if (!path) { log.push({ ...e, status: 'bad-field' }); continue; }
     const [name, lang] = path;
     if (typeof e.from !== 'string' || typeof e.to !== 'string' || !e.from || !e.to || e.to.includes(e.from)) {
       log.push({ ...e, status: 'bad-entry' });
+      continue;
+    }
+    if (name === 'meta') {
+      const [, kind, lng] = path;
+      const own = getPath(out, path);
+      const shown = (typeof own === 'string' && own) || getPath(out, [META_FALLBACK[kind], lng]) || '';
+      if (shown === e.to) { log.push({ ...e, status: 'already' }); continue; }
+      if (shown !== e.from) { log.push({ ...e, status: 'not-found', found: 0 }); continue; }
+      out.meta = out.meta && typeof out.meta === 'object' ? out.meta : {};
+      out.meta[kind] = { ru: '', en: '', ...(out.meta[kind] && typeof out.meta[kind] === 'object' ? out.meta[kind] : {}), [lng]: e.to };
+      log.push({ ...e, status: 'applied' });
       continue;
     }
     const cur = getPath(out, path);
@@ -134,8 +165,9 @@ function main() {
     const applied = log.filter((x) => x.status === 'applied');
     console.log(`\n${slug} (rev ${cur.rev}): ${applied.length} of ${entries.length} correction(s)`);
     for (const x of log) {
-      if (x.status === 'applied') console.log(`  ${x.field}\n    - ${context(getPath(cur, fieldPath(x.field)), x.from)}\n    + ${x.to.replace(/\s+/g, ' ').slice(0, 160)}`);
-      else console.log(`  ${x.field}: ${x.status}${x.found != null ? ` (found ${x.found})` : ''} — «${String(x.from).slice(0, 70)}»`);
+      if (x.status === 'applied' && x.field === 'tags') console.log(`  tags\n    + ${x.add}`);
+      else if (x.status === 'applied') console.log(`  ${x.field}\n    - ${x.field.startsWith('meta.') ? x.from : context(getPath(cur, fieldPath(x.field)), x.from)}\n    + ${x.to.replace(/\s+/g, ' ').slice(0, 160)}`);
+      else console.log(`  ${x.field}: ${x.status}${x.found != null ? ` (found ${x.found})` : ''} — «${String(x.from ?? x.add).slice(0, 70)}»`);
     }
     if (!ok) { console.log('  → this note is NOT written: fix the entries above in the patch file.'); skipped++; continue; }
     if (applied.length) ready.push({ slug, key, cur, doc });
