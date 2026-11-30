@@ -46,7 +46,7 @@ const CHANNELS = [
   ['telegram', 'TG', 'Telegram'],
   ['linkedin', 'LI', 'LinkedIn'],
   ['youtube', 'YT', 'YouTube'],
-  // v4.7.0: Social Tracker pushes every network it watches; the ingest kept
+  // v4.7.0: SocialTracker pushes every network it watches; the ingest kept
   // three of them, so the total missed Instagram (6 295 against the owner's 6 476).
   ['instagram', 'IG', 'Instagram'],
 ];

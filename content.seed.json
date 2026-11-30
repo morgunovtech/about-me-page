@@ -342,11 +342,11 @@
           {
             "repo": "morgunovtech/social-tracker-bot",
             "tag": "BOT",
-            "version": "v1.17",
-            "name": "Social Tracker",
+            "version": "v1.20",
+            "name": "SocialTracker",
             "desc": {
-              "ru": "Статистика соцсетей для авторов: подписчики в Telegram, YouTube, Instagram и LinkedIn — одним отчётом раз в неделю. Бот сразу предупредит, если аккаунт пытаются угнать или в комментариях появилось то, за что блокируют группу.",
-              "en": "Social media stats for creators: your followers on Telegram, YouTube, Instagram and LinkedIn in one weekly report. The bot warns you at once if someone tries to take over an account or a comment appears that can get your group blocked."
+              "ru": "Бесплатный Telegram-бот с открытым кодом для тех, кто хочет вести соцсети, но не хочет в них залипать: следит за ростом аудитории в Telegram, YouTube, Instagram и LinkedIn, замечает признаки угона, проверяет комментарии и показывает, как вас находят люди и ИИ. Пока всё в порядке — молчит.",
+              "en": "A free, open-source Telegram bot for people who want to run their social media without getting stuck in it: it tracks your audience on Telegram, YouTube, Instagram and LinkedIn, spots signs of a hijack, checks comments and shows how people and AI find you. Quiet while all is well."
             },
             "cta": {
               "label": {

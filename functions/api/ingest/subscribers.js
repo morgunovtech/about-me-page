@@ -38,7 +38,7 @@ export async function onRequestPost({ request, env }) {
   if (telegram === null || youtube === null || linkedin === null) {
     return json({ error: 'telegram, youtube, linkedin must be non-negative numbers' }, 400);
   }
-  // Instagram is optional (v4.7.0): Social Tracker sends every network it
+  // Instagram is optional (v4.7.0): SocialTracker sends every network it
   // watches, and an instance without Instagram sends none.
   const instagram = body.instagram == null ? null : nonNegInt(body.instagram);
   if (body.instagram != null && instagram === null) {

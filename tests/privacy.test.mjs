@@ -226,7 +226,7 @@ test('the homepage (v4.2.0): the four products in one grid — no /privacy link 
     assert.equal((projects.match(/<div class="v4-products">/g) || []).length, 1, f);
     assert.doesNotMatch(projects, /href="(\/en)?\/privacy"/, f);
     assert.doesNotMatch(projects, /sections\.projects\.live|>(Работает|Live)</, f);
-    assert.ok(at('>TofsDevOps') < at('>Social Tracker') && at('>Social Tracker') < at('>Found You') && at('>Found You') < at('>Fingerprint'), f);
+    assert.ok(at('>TofsDevOps') < at('>SocialTracker') && at('>SocialTracker') < at('>Found You') && at('>Found You') < at('>Fingerprint'), f);
     assert.ok(at('>Fingerprint') < at('sections.products.more.href'), f);
   }
   assert.equal(seed.home.sections.products.privacy, undefined, 'the link left the doc');

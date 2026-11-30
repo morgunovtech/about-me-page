@@ -6,7 +6,7 @@ import { pick } from './i18n.js';
 import { ORIGIN } from './site.js';
 
 const HERO_IMAGE = ORIGIN + '/images/Hero_Photo.webp';
-// A product's address may be a page of this site (Social Tracker → /social-tracker, v4.4.0):
+// A product's address may be a page of this site (SocialTracker → /social-tracker, v4.4.0):
 // the card links the path, structured data names the absolute URL.
 const absUrl = (href) => (typeof href === 'string' && /^\/(?!\/)/.test(href) ? ORIGIN + href : href);
 // First commit of the site (v0.1) — ProfilePage.dateCreated. Google's profile
