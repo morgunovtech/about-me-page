@@ -22,12 +22,12 @@ test('the seed home doc renders every slot, public and edit mode', () => {
 
 test('product cards (v4.2.0): TofsDevOps first, bots then web apps; one line — the name as the link, quietly what it is and the version; no button, no live dot', () => {
   const items = seed.home.sections.products.items;
-  assert.deepEqual(items.map((it) => it.name), ['TofsDevOps', 'Social Tracker', 'Found You', 'Fingerprint']);
+  assert.deepEqual(items.map((it) => it.name), ['TofsDevOps', 'SocialTracker', 'Found You', 'Fingerprint']);
   const KIND = { BOT: { ru: 'Telegram-бот', en: 'Telegram bot' }, WEB: { ru: 'Веб', en: 'Web' } };
   for (const lang of ['ru', 'en']) {
     const html = renderers.products(seed.home, lang, false);
     // The head of a card: the name, which links out with the turned arrow and the new-tab note —
-    // or, for a product with a page on this site (Social Tracker v4.4.0, TofsDevOps v4.5.0), to that page in the
+    // or, for a product with a page on this site (SocialTracker v4.4.0, TofsDevOps v4.5.0), to that page in the
     // same tab with no mark — then, quietly, what it is and its version (synced from GitHub by
     // sync-products.mjs). The version links the product's CHANGELOG.md (v4.6.0), like the
     // footer's build mark: no arrow; the screen reader hears what is behind it.
@@ -72,8 +72,8 @@ test('web products: the Russian page links the root, the English page the produc
   }
 });
 
-test('the bots (Social Tracker v4.4.0, TofsDevOps v4.5.0): the card\'s name leads to the bot\'s page on this site, in the visitor\'s language; JSON-LD names the absolute URL', () => {
-  for (const [name, page, repo] of [['Social Tracker', 'social-tracker', 'social-tracker-bot'], ['TofsDevOps', 'tofsdevops', 'Tofs_DevOps_bot']]) {
+test('the bots (SocialTracker v4.4.0, TofsDevOps v4.5.0): the card\'s name leads to the bot\'s page on this site, in the visitor\'s language; JSON-LD names the absolute URL', () => {
+  for (const [name, page, repo] of [['SocialTracker', 'social-tracker', 'social-tracker-bot'], ['TofsDevOps', 'tofsdevops', 'Tofs_DevOps_bot']]) {
     const card = seed.home.sections.products.items.find((it) => it.name === name);
     assert.deepEqual(card.cta.href, { ru: `/${page}`, en: `/en/${page}` }, name);
     for (const [lang, path] of [['ru', `/${page}`], ['en', `/en/${page}`]]) {

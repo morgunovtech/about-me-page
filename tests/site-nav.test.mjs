@@ -193,7 +193,7 @@ test('/social-tracker (v4.4.0): the bot\'s page — install and code first, then
     assert.deepEqual(ids, ['what', 'data', 'cost', 'install', 'honest', 'cloud'], f);
     // The hero: the name, two buttons — install (primary, first), the code.
     const hero = /<section class="v4-hero v4-hero--simple"[\s\S]*?<\/section>/.exec(html)[0];
-    assert.match(hero, /<h1 class="v4-h1" id="hero-title">Social Tracker<\/h1>/, f);
+    assert.match(hero, /<h1 class="v4-h1" id="hero-title">SocialTracker<\/h1>/, f);
     const buttons = [...hero.matchAll(/<a class="(v4-btn[^"]*)" href="([^"]+)" ([^>]+)>/g)].map((m) => [m[1], m[2], m[3]]);
     assert.deepEqual(buttons, [['v4-btn v4-btn-primary', setup, EXT], ['v4-btn', REPO, EXT]], f);
     // Step 2: the Railway template with the referral code, said so in the line under it, with
@@ -231,7 +231,7 @@ test('/social-tracker (v4.4.0): the bot\'s page — install and code first, then
     assert.match(html, /class="v4-menu-item v4-lang-link"[^>]*href="\/en\/social-tracker" hreflang="en"/, f);
     const graph = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1])['@graph'];
     const app = graph.find((n) => n['@type'] === 'SoftwareApplication');
-    assert.equal(app.name, 'Social Tracker', f);
+    assert.equal(app.name, 'SocialTracker', f);
     assert.equal(app.url, url, f);
     assert.equal(app.operatingSystem, 'Telegram', f);
     assert.equal(app.applicationCategory, 'SocialNetworkingApplication', f);
@@ -249,9 +249,9 @@ test('/social-tracker (v4.4.0): the bot\'s page — install and code first, then
   assert.match(read('functions/_lib/render-notes.js'), /\{ loc: '\/social-tracker', ru: '\/social-tracker', en: '\/en\/social-tracker'/);
   assert.match(read('functions/_lib/render-notes.js'), /\{ loc: '\/en\/social-tracker', ru: '\/social-tracker', en: '\/en\/social-tracker'/);
   const llms = read('llms.txt');
-  assert.match(llms, /\[Social Tracker Bot\]\(https:\/\/s\.morgunov\.tech\/en\/social-tracker\)/);
-  assert.match(llms, /^- Social Tracker, the Telegram bot \(RU\): https:\/\/s\.morgunov\.tech\/social-tracker$/m);
-  assert.match(llms, /^- Social Tracker, the Telegram bot \(EN\): https:\/\/s\.morgunov\.tech\/en\/social-tracker$/m);
+  assert.match(llms, /\[SocialTracker\]\(https:\/\/s\.morgunov\.tech\/en\/social-tracker\)/);
+  assert.match(llms, /^- SocialTracker, the Telegram bot \(RU\): https:\/\/s\.morgunov\.tech\/social-tracker$/m);
+  assert.match(llms, /^- SocialTracker, the Telegram bot \(EN\): https:\/\/s\.morgunov\.tech\/en\/social-tracker$/m);
   for (const f of ['scripts/check-sync.py', 'scripts/check-critical.py', 'scripts/version-stamp.py', 'scripts/typo-static.mjs']) assert.match(read(f), /social-tracker/, f);
 });
 
