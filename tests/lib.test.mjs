@@ -328,74 +328,35 @@ test('fixStaleContent: a doc without stale text comes back untouched', () => {
   assert.equal(fixStaleContent('text'), 'text');
 });
 
-test('fixStaleContent v4.10.1: TofsDevOps opens with what it is, and the table holds no invisible character itself', async () => {
+test('fixStaleContent v4.13.0: the home doc in KV gets the placeholders of the counted figures — plain or no-break spaces, once, and on home only', async () => {
   const nb = String.fromCharCode(0xa0);
-  const doc = { desc: { ru: 'Сам себе DevOps в' + nb + 'Telegram. Если сайт перестал открываться', en: 'Your personal DevOps in Telegram. If your site goes down' } };
-  fixStaleContent(doc);
-  assert.equal(doc.desc.ru, 'Мониторинг сайтов для тех, кто не знает, что такое DNS и ошибка 502. Если сайт перестал открываться');
-  assert.equal(doc.desc.en, 'Website monitoring for people who have never heard of DNS or a 502. If your site goes down');
+  const kv = () => ({
+    seo: { personDescription: { ru: 'параллельно. 10 лет в' + nb + 'IT (EdTech)', en: 'in parallel. 10 years in tech (EdTech)' } },
+    stats: [{ value: { ru: '10' } }, { aside: { ru: 'с 2009 · 1 продан · 4 работают', en: 'since 2009 · 1 sold · 4 live' } }],
+    untouched: ['110 лет в IT', 'с 2009 · 1 продан · 5 работают', '10 years in technology'],
+  });
+  const doc = fixStaleContent(kv(), 'home');
+  assert.equal(doc.seo.personDescription.ru, 'параллельно. {years} в' + nb + 'IT (EdTech)');
+  assert.equal(doc.seo.personDescription.en, 'in parallel. {years} in tech (EdTech)');
+  assert.deepEqual(doc.stats[1].aside, { ru: 'с {since} · 1 продан · {live} работают', en: 'since {since} · 1 sold · {live} live' });
+  assert.deepEqual(doc.stats[0], { value: { ru: '10' } }, 'a typed number is not text to swap: the kind makes it counted');
+  assert.deepEqual(doc.untouched, ['110 лет в IT', 'с 2009 · 1 продан · 5 работают', '10 years in technology']);
   const once = JSON.stringify(doc);
-  fixStaleContent(doc);
-  assert.equal(JSON.stringify(doc), once);
+  fixStaleContent(doc, 'home');
+  assert.equal(JSON.stringify(doc), once, 'a second pass changes nothing');
+  // A note is loaded through loadDoc too (the /admin editor): its own «10 лет в IT» is the
+  // author's text, and no other page is touched either.
+  for (const page of ['article:yubikey', 'consulting', undefined]) assert.deepEqual(fixStaleContent(kv(), page), kv(), String(page));
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../functions/_lib/migrations.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(src, /[\u00a0\u2011\u2060]/, 'escapes, never the characters (CLAUDE.md, «Typography pass»)');
-});
-
-test('fixStaleContent v4.9.2: 7 working days, no «или e-com» — with plain or no-break spaces, and only once', () => {
-  const nb = String.fromCharCode(0xa0);
-  const doc = {
-    reply: { ru: 'Обычно отвечаю в течение 10 рабочих дней.', en: 'I usually reply within 10' + nb + 'business days.' },
-    note: { ru: 'Пишите, если нужен взгляд со стороны на продукт или e-com или хотите обсудить пост.', en: 'Write if you need an outside view on a product or e-com, or want to discuss a post.' },
-    other: ['за 110 рабочих дней', 'В 2010 году'],
-  };
-  fixStaleContent(doc);
-  assert.equal(doc.reply.ru, 'Обычно отвечаю в течение 7 рабочих дней.');
-  assert.equal(doc.reply.en, 'I usually reply within 7' + nb + 'business days.');
-  // v4.10.3 also turns «пост» into «публикацию» in the same pass.
-  assert.equal(doc.note.ru, 'Пишите, если нужен взгляд со стороны на продукт или хотите обсудить публикацию.');
-  assert.equal(doc.note.en, 'Write if you need an outside view on a product, or want to discuss a publication.');
-  assert.deepEqual(doc.other, ['за 110 рабочих дней', 'В 2010 году'], 'a 10 inside another number stays');
-  const once = JSON.stringify(doc);
-  fixStaleContent(doc);
-  assert.equal(JSON.stringify(doc), once, 'a second pass changes nothing');
-});
-
-test('fixStaleContent v4.10.3: the homepage pass reaches a KV doc — plain or no-break spaces, whole fields only where anchored, once', () => {
-  const nb = String.fromCharCode(0xa0);
-  const EBRD = 'https://www.ebrd.com/home/news-and-events/news/2025/ebrd-welcomes-major-investment-in-uzbek-food-retailer-.html';
-  const doc = {
-    tagline: { ru: 'Строю продукты на растущих рынках, делаю инструменты про' + nb + 'приватность и пишу о том, что понял по дороге.', en: 'I build products in growing markets, make privacy tools, and write about what I\'ve learned along the way.' },
-    stats: [{ unit: { en: 'yrs in tech' } }, { unit: { ru: 'подписчиков', en: 'followers' } }],
-    korzinka: { ru: 'Строил продукт, затем отвечал за P&L' + nb + 'в крупнейшем e-grocery Узбекистана.\n\n- Заказы в день: ×23 за 3 года, пик — 10' + nb + '000 (ATH)' },
-    yandex: { ru: '[Yandex Uslugi](https://uslugi.yandex.ru/)', prose: 'Управлял P&L в **Yandex Uslugi** (GMV ×2,2)' },
-    skyeng: { ru: 'Крупнейшая EdTech-компания Восточной Европы.\n\n- Активировал 7' + nb + 'млн+ пользователей' },
-    about: { ru: 'одновременно.\n\nС 2009 года запустил четыре бизнеса — один продали сотрудникам, два закрыли, один на паузе. Сейчас делаю сервисы для бизнеса и авторов — мониторинг сайтов, безопасность аккаунтов, приватность; все бесплатные и с открытым' + nb + 'кодом. Веду [Telegram-канал](https://t.me/raschet7).' },
-    title: { ru: 'Собственные проекты' },
-    before: { ru: 'До этого', en: 'Before' },
-    untouched: ['подписчиков в LinkedIn — senior-специалисты', 'Собственные проекты на GitHub', 'followers on Telegram', 'Я делаю инструменты про приватность и не могу при этом следить за читателями.', 'До этого 3 года руководил', 'Before that: 3 years'],
-  };
-  fixStaleContent(doc);
-  assert.equal(doc.tagline.ru, 'Строю продукты на растущих рынках, разрабатываю open source сервисы и пишу о том, что понял по дороге.');
-  assert.equal(doc.tagline.en, 'I build products in growing markets, develop open source services, and write about what I\'ve learned along the way.');
-  assert.deepEqual(doc.stats, [{ unit: { en: 'years in tech' } }, { unit: { ru: 'подписок', en: 'follows' } }]);
-  assert.equal(doc.korzinka.ru, 'Строил продукт, затем отвечал за P&L' + nb + 'онлайн-супермаркета [ведущей продуктовой сети Узбекистана](' + EBRD + ').\n\n- Заказы в день: ×23 за 3 года, пик — 10' + nb + '000');
-  assert.deepEqual(doc.yandex, { ru: '[Яндекс Услуги](https://uslugi.yandex.ru/)', prose: 'Управлял P&L в **Яндекс Услугах** (GMV ×2,2)' });
-  assert.match(doc.skyeng.ru, /^\[Одна из трёх крупнейших EdTech-компаний России\]\(https:\/\/skillbox\.ru\/[^)]+\) по выручке\.\n\n- Активация: 7\u00a0млн\+ пользователей$/);
-  assert.equal(doc.about.ru, 'одновременно.\n\nВеду [Telegram-канал](https://t.me/raschet7).');
-  assert.equal(doc.title.ru, 'Свои проекты');
-  assert.deepEqual(doc.before, { ru: 'Ранние проекты', en: 'Earlier projects' });
-  assert.deepEqual(doc.untouched, ['подписчиков в LinkedIn — senior-специалисты', 'Собственные проекты на GitHub', 'followers on Telegram', 'Я делаю инструменты про приватность и не могу при этом следить за читателями.', 'До этого 3 года руководил', 'Before that: 3 years']);
-  const once = JSON.stringify(doc);
-  fixStaleContent(doc);
-  assert.equal(JSON.stringify(doc), once, 'a second pass changes nothing');
+  assert.doesNotMatch(src, /[ ‑⁠]/, 'escapes, never the characters (CLAUDE.md, «Typography pass»)');
 });
 
 test('fixStaleContent: the seed already holds every swap — the table changes nothing in it', async () => {
   const { readFileSync } = await import('node:fs');
   const seed = JSON.parse(readFileSync(new URL('../content.seed.json', import.meta.url), 'utf8'));
   const before = JSON.stringify(seed);
-  for (const page of Object.keys(seed)) fixStaleContent(seed[page]);
+  for (const page of Object.keys(seed)) fixStaleContent(seed[page], page);
   assert.equal(JSON.stringify(seed), before);
 });
 

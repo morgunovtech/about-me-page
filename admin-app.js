@@ -371,13 +371,20 @@
   }
   // A blank item shaped like the template: localized leaves → {ru:'',en:''},
   // arrays → [], booleans → false, strings → '' — but keep type/kind so the
-  // renderer still selects the right variant.
+  // renderer still selects the right variant. A stat the site counts (years,
+  // projects, subscribers — functions/_lib/facts.js, render.js) is no template
+  // for a new one: its copy is a plain figure with a value to type.
+  const COUNTED_KINDS = ['years', 'projects', 'subscribers'];
   function blankItem(t, key) {
     if (isLoc(t)) return { ru: '', en: '' };
     if (Array.isArray(t)) return [];
     if (t && typeof t === 'object') {
       const o = {};
       for (const k of Object.keys(t)) o[k] = blankItem(t[k], k);
+      if (COUNTED_KINDS.includes(t.kind)) {
+        delete o.kind; delete o.auto; delete o.channels;
+        o.value = { ru: '', en: '' };
+      }
       return o;
     }
     if (typeof t === 'boolean') return false;

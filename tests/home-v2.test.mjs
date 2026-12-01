@@ -188,9 +188,13 @@ test('/consulting gains «Как работаю» with the owner\'s live copy', 
 test('seed home: five sections, the stats count matches the page', () => {
   const S = seed.home.sections;
   assert.deepEqual(Object.keys(S), ['about', 'career', 'projects', 'products', 'ventures', 'notes', 'contact']);
-  const own = seed.home.stats.find((s) => s.unit && s.unit.ru === 'своих проектов');
-  assert.equal(Number(own.value.ru), S.products.items.length + S.ventures.items.length);
-  assert.match(own.aside.ru, new RegExp(`${S.products.items.length} работают`));
+  // v4.13.0: the figure is counted — the rows of «Ранние проекты» plus the cards — and stored nowhere.
+  const own = seed.home.stats.find((s) => s.kind === 'projects');
+  assert.equal(own.value, undefined, 'no typed number');
+  assert.equal(own.aside.ru, 'с {since} · 1 продан · {live} работают');
+  const html = renderers.stats(seed.home, 'ru', false);
+  assert.match(html, new RegExp(`<div class="v4-stat-value">${S.products.items.length + S.ventures.items.length}</div>`));
+  assert.match(html, new RegExp(`с 2009 · 1 продан · ${S.products.items.length} работают`));
   assert.equal(seed.home.hero.ctas.length, 1);
   // The one mailto is the second «Связаться» button; the hero keeps Telegram only.
   assert.equal((JSON.stringify(seed.home).match(/mailto:/g) || []).length, 1);

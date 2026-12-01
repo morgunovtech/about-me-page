@@ -3,6 +3,7 @@
 // stats:subscribers; the bot only writes it.
 import { json } from '../../_lib/http.js';
 import { purge, PAGE_PATHS } from '../../_lib/cache.js';
+import { holdDrops } from '../../_lib/ingest.js';
 
 function safeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
@@ -57,8 +58,16 @@ export async function onRequestPost({ request, env }) {
     ...(instagram !== null ? { instagram } : {}),
     updatedAt: validUpdatedAt ? ua : new Date().toISOString(),
   };
+  let prev = null;
+  try {
+    prev = await env.CONTENT.get('stats:subscribers', 'json');
+  } catch {
+    /* no previous record: nothing to compare with */
+  }
+  const held = holdDrops(record, prev);
+  if (held) record.held = held;
   await env.CONTENT.put('stats:subscribers', JSON.stringify(record));
   // The counters render on /, /en/, /llms.txt and /collaborate «Аудитория».
   await purge(request, [...PAGE_PATHS.home, ...PAGE_PATHS.collaborate], env);
-  return json({ ok: true, stored: record });
+  return json({ ok: true, stored: record, ...(held ? { held } : {}) });
 }

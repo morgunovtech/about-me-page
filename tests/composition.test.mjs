@@ -221,7 +221,7 @@ test('5. one button in the contact block; the e-mail is a line of text under it,
   assert.equal((renderers.contact(doc, 'ru', false).match(/class="v4-btn/g) || []).length, 1);
 });
 
-test('6. the build mark is the version, a link to the changelog on GitHub; the footer is two spans, the privacy line a nameplate', () => {
+test('6. the build mark is the version, a link to the changelog on GitHub; the footer is a span and the privacy nameplate, which leads to «Как устроен этот сайт»', () => {
   const top = /^- v(\d+\.\d+\.\d+) — /m.exec(read('CHANGELOG.md'))[1];
   assert.equal(VERSION, top, 'site.js VERSION is the top entry of CHANGELOG.md (run scripts/version-stamp.py)');
   assert.equal(CHANGELOG_URL, 'https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md');
@@ -231,15 +231,25 @@ test('6. the build mark is the version, a link to the changelog on GitHub; the f
     assert.doesNotMatch(foot, /_build|<code/, f);
     // The footer is one module: the left span, the privacy line, nothing else. Its one slot is
     // «up to two links of the page's own» after the build mark (ds/v1/USAGE.md, «Footer»).
+    // v4.13.0 (owner): the plate is a link to the proof of its promise, «Как устроен этот сайт».
     const spans = foot.match(/<span[\s>]/g) || [];
-    assert.equal(spans.length, 2, `${f}: the footer is two spans`);
-    assert.match(foot, /<span class="v4-foot-privacy"[^>]*>[^<]+<\/span>\s*<\/footer>$/, f);
-    const links = foot.match(/<a\s[^>]*>/g) || [];
+    assert.equal(spans.length, 1, `${f}: the footer's line is one span`);
+    const en = f.startsWith('en/');
+    const principles = en ? '/en/uses#principles' : '/uses#principles';
+    assert.match(foot, new RegExp(`<a class="v4-foot-privacy" href="${principles}"[^>]*>[^<]+<\\/a>\\s*<\\/footer>$`), f);
+    const links = (foot.match(/<a\s[^>]*>/g) || []).filter((a) => !a.includes('class="v4-foot-privacy"'));
     assert.ok(links[0].includes('class="v4-build"'), `${f}: the build mark is the first link`);
     assert.ok(links.length - 1 <= 2, `${f}: ${links.length - 1} own links in the footer, the slot holds two`);
     assert.doesNotMatch(foot, /<(button|svg|img|br|p|div|ul|nav)[\s>]/, f);
   }
   assert.ok(read('functions/_lib/article-template.js').includes('<a class="v4-build" href="${CHANGELOG_URL}" target="_blank" rel="noopener noreferrer">v${VERSION}</a>'));
+  assert.ok(read('functions/_lib/article-template.js').includes('<a class="v4-foot-privacy" href="${p(l, \'/uses\')}#principles">${t.privacy}</a>'), 'the notes too');
+  assert.match(read('404.html'), /<a class="v4-foot-privacy" href="\/uses#principles" data-i18n-href-en="\/en\/uses#principles"/);
+  for (const f of ['uses.html', 'en/uses.html']) assert.match(read(f), /<section id="principles" class="v4-section">/, `${f}: where the plate leads`);
+  // A link in a frame: no underline — the frame answers the pointer with the words.
+  const link = rules(COMPONENTS).find(([sel]) => sel === '.v4-foot a.v4-foot-privacy')[1];
+  assert.match(link, /text-decoration: none/);
+  assert.match(rules(COMPONENTS).find(([sel]) => /\.v4-foot a\.v4-foot-privacy:hover/.test(sel))[1], /border-color: var\(--v4-orange-text\)/);
   assert.match(read('functions/_middleware.js'), /headers\.set\('X-Build', doc\._build\)/);
   // The privacy line is a nameplate — caps in a thin frame, the way a maker's plate sits on the
   // back of a device. The markup did not change for it; it is the one text of a page set under

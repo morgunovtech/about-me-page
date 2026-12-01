@@ -56,8 +56,12 @@ test('a page\'s sections are in the on-page line under its hero: links only, in 
     for (const id of ['about', 'career', 'projects', 'notes', 'contact']) assert.match(read(f), new RegExp(`<section id="${id}" class="v4-section"`), `${f} #${id}`);
   }
   // /collaborate has none since v4.8.0 either: a short page read top to bottom (owner).
-  for (const f of ['collaborate.html', 'en/collaborate.html']) assert.doesNotMatch(read(f), /v4-onpage/, f);
-  for (const [f] of PAGES.filter(([p]) => !/(index|collaborate)\.html$/.test(p))) {
+  // /privacy neither since v4.13.0 (owner): four sections the reader scrolls through. Its ids stay.
+  for (const f of ['collaborate.html', 'en/collaborate.html', 'privacy.html', 'en/privacy.html']) assert.doesNotMatch(read(f), /v4-onpage/, f);
+  for (const f of ['privacy.html', 'en/privacy.html']) {
+    for (const id of ['tools', 'articles', 'kit', 'contact']) assert.match(read(f), new RegExp(`<section id="${id}" class="v4-section"`), `${f} #${id}`);
+  }
+  for (const [f] of PAGES.filter(([p]) => !/(index|collaborate|privacy)\.html$/.test(p))) {
     const html = read(f);
     const line = onpage(html);
     assert.ok(line, `${f}: the line follows the hero`);

@@ -27,7 +27,7 @@ import { fixStaleContent, fillFromSeed } from './migrations.js';
 // Wraps both return paths — the KV doc and the seed fallback — so a code-side
 // fix in migrations.js reaches whichever one serves the page.
 export async function loadDoc(env, page) {
-  return fixStaleContent(fillFromSeed(await loadDocRaw(env, page), page, seed));
+  return fixStaleContent(fillFromSeed(await loadDocRaw(env, page), page, seed), page);
 }
 
 

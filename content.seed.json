@@ -40,8 +40,8 @@
         "en": "Семён Моргунов"
       },
       "personDescription": {
-        "ru": "Head of FinTech в Yandex Uzbekistan. Запускает продукты на быстрорастущих рынках Центральной Азии — продукт, операционку и юнит-экономику собирает параллельно. 10 лет в IT (EdTech, e-com, FinTech), работа в России и Узбекистане, консалтинг в Кыргызстане. С 2009 года запустил четыре бизнеса (один продан сотрудникам, два закрыли, один на паузе). Автор Telegram-канала «Семён расправил плечи».",
-        "en": "Head of FinTech at Yandex Uzbekistan. Builds products in Central Asia's fast-growing markets — product, operations, and unit economics assembled in parallel. 10 years in tech (EdTech, e-com, FinTech), worked in Russia and Uzbekistan, consults in Kyrgyzstan. Since 2009, launched four of his own ventures (one sold to employees, two closed, one on pause). Author of the Telegram channel \"Semyon raspravil plechi\"."
+        "ru": "Head of FinTech в Yandex Uzbekistan. Запускает продукты на быстрорастущих рынках Центральной Азии — продукт, операционку и юнит-экономику собирает параллельно. {years} в IT (EdTech, e-com, FinTech), работа в России и Узбекистане, консалтинг в Кыргызстане. С 2009 года запустил четыре бизнеса (один продан сотрудникам, два закрыли, один на паузе). Автор Telegram-канала «Семён расправил плечи».",
+        "en": "Head of FinTech at Yandex Uzbekistan. Builds products in Central Asia's fast-growing markets — product, operations, and unit economics assembled in parallel. {years} in tech (EdTech, e-com, FinTech), worked in Russia and Uzbekistan, consults in Kyrgyzstan. Since 2009, launched four of his own ventures (one sold to employees, two closed, one on pause). Author of the Telegram channel \"Semyon raspravil plechi\"."
       },
       "knowsAbout": [
         "E-commerce",
@@ -110,10 +110,7 @@
     },
     "stats": [
       {
-        "value": {
-          "ru": "10",
-          "en": "10"
-        },
+        "kind": "years",
         "unit": {
           "ru": "лет в IT",
           "en": "years in tech"
@@ -169,17 +166,14 @@
         }
       },
       {
-        "value": {
-          "ru": "8",
-          "en": "8"
-        },
+        "kind": "projects",
         "unit": {
           "ru": "своих проектов",
           "en": "projects of my own"
         },
         "aside": {
-          "ru": "с 2009 · 1 продан · 4 работают",
-          "en": "since 2009 · 1 sold · 4 live"
+          "ru": "с {since} · 1 продан · {live} работают",
+          "en": "since {since} · 1 sold · {live} live"
         },
         "href": "#projects"
       }
@@ -1015,8 +1009,8 @@
               "en": "Why it exists"
             },
             "body": {
-              "ru": "Это не визитка и не портфолио. Здесь я собираю то, что делаю, пишу и чем пользуюсь, и отношусь к сайту как к продукту: у него есть версии, история изменений и пользователь. Пользователь в первую очередь я сам, но надеюсь, что пригодится и вам.\n\nОтсюда простое правило: у каждого решения должна быть причина. «Потому что у всех так» и «потому что красиво» — не причины.",
-              "en": "It’s not a business card or a portfolio. This is where I keep what I make, write and use, and I treat the site as a product: it has versions, a changelog and a user. The user is mostly me, but I hope it’s useful to you too.\n\nHence a simple rule: every decision needs a reason. “Everyone does it” and “it looks nice” are not reasons."
+              "ru": "Это не визитка и не портфолио. Здесь я собираю то, что делаю, пишу и чем пользуюсь, и отношусь к сайту как к продукту: у него есть версии, история изменений и пользователь. Пользователь в первую очередь я сам, но надеюсь, что пригодится и вам.",
+              "en": "It’s not a business card or a portfolio. This is where I keep what I make, write and use, and I treat the site as a product: it has versions, a changelog and a user. The user is mostly me, but I hope it’s useful to you too."
             }
           },
           {
@@ -1025,8 +1019,8 @@
               "en": "What matters to me"
             },
             "body": {
-              "ru": "- **Приватность.** На сайте нет cookies, трекеров и аналитики. Я делаю сервисы про приватность и не могу при этом следить за читателями. Проверить легко: DevTools → Network.\n- **Честность.** Версия в подвале ведёт на историю изменений. Реферальные ссылки помечены. Рядом с общим числом подписчиков — сколько их на каждой площадке.\n- **Доступность.** Есть режим высокого контраста, текст читается с телефона без зума, всё работает с клавиатуры.\n- **Ничего лишнего.** Никаких всплывающих окон, рассылок, чат-ботов и анимаций ради анимаций. Один акцентный цвет и одна кнопка в блоке.",
-              "en": "- **Privacy.** No cookies, no trackers, no analytics. I build privacy services, and I can’t do that while tracking my readers. Easy to check: DevTools → Network.\n- **Honesty.** The version in the footer links to the changelog. Referral links are marked. Next to the total of followers, there’s how many are on each platform.\n- **Accessibility.** There’s a high-contrast mode, the text reads on a phone without zooming, and everything works from the keyboard.\n- **Nothing extra.** No pop-ups, newsletters, chatbots or animation for its own sake. One accent colour and one button per block."
+              "ru": "- **Приватность.** На сайте нет cookies, трекеров и аналитики. Я делаю сервисы про приватность и не могу при этом следить за читателями. Проверить легко: DevTools → Network.\n- **Честность.** Версия в подвале ведёт на историю изменений. Реферальные ссылки помечены. Рядом с общим числом подписчиков — сколько их на каждой площадке.\n- **Доступность.** Есть режим высокого контраста, текст читается с телефона без зума, всё работает с клавиатуры.\n- **Ничего лишнего.** Никаких всплывающих окон, рассылок, чат-ботов и анимаций ради анимаций. Один акцентный цвет и одна кнопка в блоке.\n- **Внимание — в последнюю очередь.** Мои боты молчат, пока всё хорошо. Если нужно ваше участие — объясняют, что произошло и что сделать.\n- **Модульность.** Сервисы работают поодиночке и вместе: SocialTracker подключается к TofsDevOps, и всё главное видно в одном сообщении.",
+              "en": "- **Privacy.** No cookies, no trackers, no analytics. I build privacy services, and I can’t do that while tracking my readers. Easy to check: DevTools → Network.\n- **Honesty.** The version in the footer links to the changelog. Referral links are marked. Next to the total of followers, there’s how many are on each platform.\n- **Accessibility.** There’s a high-contrast mode, the text reads on a phone without zooming, and everything works from the keyboard.\n- **Nothing extra.** No pop-ups, newsletters, chatbots or animation for its own sake. One accent colour and one button per block.\n- **Attention last.** My bots stay quiet while all is well. When you are needed, they explain what happened and what to do.\n- **Modular.** The services work alone and together: SocialTracker connects to TofsDevOps, and everything that matters shows in one message."
             }
           },
           {
@@ -1041,12 +1035,22 @@
           },
           {
             "title": {
+              "ru": "Что обновляется само",
+              "en": "What updates itself"
+            },
+            "body": {
+              "ru": "- **Цифры.** Годы в IT и число проектов сайт считает сам — по списку мест работы и проектов на главной.\n- **Подписчики.** Раз в день [SocialTracker](/social-tracker) собирает числа в Telegram, LinkedIn, YouTube и Instagram и присылает их сайту. Резкий провал на одной площадке сайт принимает только со второго раза, так что сбой чтения на страницу не попадает.\n- **Проекты.** Название, описание и версия карточки берутся из README и релизов на GitHub, а на «Приватности» стоят те же карточки, что на главной.\n- **Публикации.** Три последние на главной, темы и RSS собираются из ленты сами. Заметку из админки можно сразу отправить в Telegram-канал.\n- **Поисковики.** После каждой правки Bing и Яндекс узнают о ней по IndexNow, не дожидаясь обхода.\n- **Присмотр.** За доступностью сайта, сертификатом и видимостью в поиске следит [TofsDevOps](/tofsdevops) и пишет мне, если что-то не так.",
+              "en": "- **Figures.** The site counts my years in tech and my projects itself — from the list of jobs and projects on the homepage.\n- **Followers.** Once a day [SocialTracker](/en/social-tracker) collects the numbers on Telegram, LinkedIn, YouTube and Instagram and sends them to the site. A sharp drop on one platform is accepted only the second time, so a misreading never reaches the page.\n- **Projects.** A card’s name, description and version come from the README and releases on GitHub, and the Privacy page shows the same cards as the homepage.\n- **Publications.** The three newest on the homepage, the topics and the RSS feeds are built from the feed by themselves. A note can go from the admin straight to my Telegram channel.\n- **Search engines.** After every edit, Bing and Yandex hear about it through IndexNow instead of waiting for their next crawl.\n- **Monitoring.** [TofsDevOps](/en/tofsdevops) watches the site’s uptime, certificate and visibility in search, and messages me when something is wrong."
+            }
+          },
+          {
+            "title": {
               "ru": "Как это сделано",
               "en": "How it’s built"
             },
             "body": {
-              "ru": "Обычные HTML, CSS и немного JavaScript, без фреймворков и сборщиков. Сайт живёт на Cloudflare Pages, тексты лежат в базе Cloudflare, и я правлю их в своей админке прямо на странице.\n\nКод пишу вместе с Claude Code. Принципы и решения — мои, исполнение — его. Без чёткого брифа ИИ выдаёт что-то среднее, с брифом — то, что нужно.\n\nКод открыт: вот [репозиторий на GitHub](https://github.com/morgunovtech/about-me-page), а у каждой версии есть запись в [истории изменений](https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md). Если что-то сломано или читается странно — [напишите мне](/thanks#bug).",
-              "en": "Plain HTML, CSS and a little JavaScript, no frameworks or build tools. The site runs on Cloudflare Pages, the texts live in a Cloudflare database, and I edit them in my own admin, right on the page.\n\nI write the code together with Claude Code. The principles and decisions are mine, the execution is Claude’s. Without a clear brief AI gives you something average; with one, it gives you what you need.\n\nThe code is open: here’s the [repository on GitHub](https://github.com/morgunovtech/about-me-page), and every version has an entry in the [changelog](https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md). If something is broken or reads oddly, [let me know](/en/thanks#bug)."
+              "ru": "Обычные HTML, CSS и немного JavaScript — без фреймворков, сборщиков и npm-зависимостей. Сайт живёт на Cloudflare Pages: страницы собираются на серверах Cloudflare из текстов в хранилище KV и кэшируются там же. Тексты я правлю в своей админке прямо на странице, и правка видна сразу, без деплоя.\n\nДизайн-система одна на всё семейство: те же шрифты, цвета и шапка у [Fingerprint](https://fprint.morgunov.tech/), [Found You](https://foundyou.morgunov.tech/) и статус-страницы TofsDevOps.\n\nКод пишу вместе с Claude Code. Принципы и решения — мои, исполнение — его. Каждое изменение проходит через pull request и автоматические проверки: тесты, сверку русской и английской версий, поиск утёкших ключей.\n\nКод открыт: вот [репозиторий на GitHub](https://github.com/morgunovtech/about-me-page), а у каждой версии есть запись в [истории изменений](https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md). Если что-то сломано или читается странно — [напишите мне](/thanks#bug).",
+              "en": "Plain HTML, CSS and a little JavaScript — no frameworks, build tools or npm dependencies. The site runs on Cloudflare Pages: pages are assembled on Cloudflare’s servers from texts in its KV store and cached there too. I edit the texts in my own admin, right on the page, and an edit shows at once, with no deploy.\n\nOne design system serves the whole family: the same type, colours and header on [Fingerprint](https://fprint.morgunov.tech/en/), [Found You](https://foundyou.morgunov.tech/en/) and the TofsDevOps status page.\n\nI write the code together with Claude Code. The principles and decisions are mine, the execution is Claude’s. Every change goes through a pull request and automated checks: tests, a comparison of the Russian and English versions, a scan for leaked keys.\n\nThe code is open: here’s the [repository on GitHub](https://github.com/morgunovtech/about-me-page), and every version has an entry in the [changelog](https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md). If something is broken or reads oddly, [let me know](/en/thanks#bug)."
             }
           }
         ]
@@ -1112,8 +1116,8 @@
           "en": "What I do"
         },
         "prose": {
-          "ru": "10 лет в продукте, e-com и FinTech. Сейчас — Head of FinTech в **Yandex Uzbekistan**: запускаю BNPL, платежи и кредит на одном из самых быстрорастущих рынков региона.\n\nДо этого 3 года руководил онлайн-супермаркетом **Korzinka**, [ведущей продуктовой сети Узбекистана](https://www.ebrd.com/home/news-and-events/news/2025/ebrd-welcomes-major-investment-in-uzbek-food-retailer-.html) (заказы ×23, расширение в 9 городов, положительная EBITDA) и собрал там платёжный модуль с нуля: Korzinka стала первым ритейлером в Узбекистане с сертификацией PCI DSS 4.0, а рассрочку на онлайн-заказы мы подключили одними из первых среди продуктовых сетей. Управлял P&L в **Яндекс Услугах** (GMV ×2,2, положительная EBITDA); запускал эксперименты в **Skyeng** (7 млн пользователей).",
-          "en": "10 years in product, e-com, and FinTech. Currently Head of FinTech at **Yandex Uzbekistan** — shipping BNPL, payments, and credit in one of the fastest‑growing markets in the region.\n\nBefore that: 3 years leading the online supermarket of **Korzinka**, [Uzbekistan's leading food retailer](https://www.ebrd.com/home/news-and-events/news/2025/ebrd-welcomes-major-investment-in-uzbek-food-retailer-.html) (orders ×23, expansion to 9 cities, positive EBITDA), where I built the payments module from scratch: Korzinka became the first retailer in Uzbekistan certified under PCI DSS 4.0, and we were among the first grocery chains to offer instalments on online orders. Managed P&L at **Yandex Services** (GMV ×2.2, positive EBITDA); launched experiments at **Skyeng** (7M users)."
+          "ru": "{years} в продукте, e-com и FinTech. Сейчас — Head of FinTech в **Yandex Uzbekistan**: запускаю BNPL, платежи и кредит на одном из самых быстрорастущих рынков региона.\n\nДо этого 3 года руководил онлайн-супермаркетом **Korzinka**, [ведущей продуктовой сети Узбекистана](https://www.ebrd.com/home/news-and-events/news/2025/ebrd-welcomes-major-investment-in-uzbek-food-retailer-.html) (заказы ×23, расширение в 9 городов, положительная EBITDA) и собрал там платёжный модуль с нуля: Korzinka стала первым ритейлером в Узбекистане с сертификацией PCI DSS 4.0, а рассрочку на онлайн-заказы мы подключили одними из первых среди продуктовых сетей. Управлял P&L в **Яндекс Услугах** (GMV ×2,2, положительная EBITDA); запускал эксперименты в **Skyeng** (7 млн пользователей).",
+          "en": "{years} in product, e-com, and FinTech. Currently Head of FinTech at **Yandex Uzbekistan** — shipping BNPL, payments, and credit in one of the fastest‑growing markets in the region.\n\nBefore that: 3 years leading the online supermarket of **Korzinka**, [Uzbekistan's leading food retailer](https://www.ebrd.com/home/news-and-events/news/2025/ebrd-welcomes-major-investment-in-uzbek-food-retailer-.html) (orders ×23, expansion to 9 cities, positive EBITDA), where I built the payments module from scratch: Korzinka became the first retailer in Uzbekistan certified under PCI DSS 4.0, and we were among the first grocery chains to offer instalments on online orders. Managed P&L at **Yandex Services** (GMV ×2.2, positive EBITDA); launched experiments at **Skyeng** (7M users)."
         },
         "points": [
           {
@@ -1954,22 +1958,22 @@
     "dateModified": "2026-11-25",
     "meta": {
       "title": {
-        "ru": "Приватность: мои инструменты и джентльменский набор — Семён Моргунов",
-        "en": "Privacy: my tools and the essential kit — Semyon Morgunov"
+        "ru": "Приватность: мои инструменты и проверенные приложения — Семён Моргунов",
+        "en": "Privacy: my tools and vetted apps — Semyon Morgunov"
       },
       "description": {
-        "ru": "Мои инструменты присмотрят за сайтом и аккаунтами и покажут, что о вас видят сайты и выдают фото. Джентльменский набор — приложения с открытым кодом и независимым аудитом.",
-        "en": "My tools watch over your website and accounts and show what websites see about you and what photos give away. The essential kit: open-source apps with an independent audit."
+        "ru": "Мои инструменты присмотрят за сайтом и аккаунтами и покажут, что о вас видят сайты и выдают фото. Проверенные приложения — с открытым кодом и независимым аудитом.",
+        "en": "My tools watch over your website and accounts and show what websites see about you and what photos give away. Vetted apps: open source, with an independent audit."
       }
     },
     "share": {
       "title": {
-        "ru": "Приватность: мои инструменты и джентльменский набор — Семён Моргунов",
-        "en": "Privacy: my tools and the essential kit — Semyon Morgunov"
+        "ru": "Приватность: мои инструменты и проверенные приложения — Семён Моргунов",
+        "en": "Privacy: my tools and vetted apps — Semyon Morgunov"
       },
       "description": {
-        "ru": "Мои инструменты присмотрят за сайтом и аккаунтами и покажут, что о вас видят сайты и выдают фото. Джентльменский набор — приложения с открытым кодом и независимым аудитом.",
-        "en": "My tools watch over your website and accounts and show what websites see about you and what photos give away. The essential kit: open-source apps with an independent audit."
+        "ru": "Мои инструменты присмотрят за сайтом и аккаунтами и покажут, что о вас видят сайты и выдают фото. Проверенные приложения — с открытым кодом и независимым аудитом.",
+        "en": "My tools watch over your website and accounts and show what websites see about you and what photos give away. Vetted apps: open source, with an independent audit."
       },
       "image": {
         "ru": "/images/og-card-privacy-ru.png",
@@ -1981,17 +1985,13 @@
       }
     },
     "hero": {
-      "eyebrow": {
-        "ru": "Проверить · Защитить",
-        "en": "Check · Protect"
-      },
       "name": {
         "ru": "Приватность",
         "en": "Privacy"
       },
       "tagline": {
-        "ru": "Сначала посмотрите, что о вас видно, — мои инструменты покажут это на ваших же данных. Потом закройте лишнее приложениями, которые прошли независимый аудит.",
-        "en": "First see what is visible about you — my tools show it on your own data. Then close the gaps with apps that passed an independent audit."
+        "ru": "Проверьте, что о вас видят сайты и что выдают ваши фото. Поставьте присмотр за сайтом и аккаунтами. Защитите переписку, пароли и файлы приложениями, которые прошли независимый аудит.",
+        "en": "Check what websites see about you and what your photos give away. Put a watch on your website and accounts. Protect your messages, passwords and files with apps that passed an independent audit."
       },
       "ctas": {
         "ru": "",
@@ -2004,101 +2004,17 @@
           "ru": "Мои инструменты",
           "en": "My tools"
         },
-        "prose": {
-          "ru": "Два бота присматривают за вашим сайтом и аккаунтами в соцсетях: напишут, если сайт перестал открываться или что-то похоже на угон. Два сервиса покажут, что о вас видит любой сайт и что выдаёт фото. У всех четырёх открытый код.",
-          "en": "Two bots watch over your website and your social media accounts: they message you when the site stops opening or something looks like a hijack. Two web tools show what any website sees about you and what a photo gives away. All four are open source."
-        },
-        "items": [
-          {
-            "repo": "morgunovtech/Tofs_DevOps_bot",
-            "tag": "BOT",
-            "version": "v3.14",
-            "name": "TofsDevOps",
-            "desc": {
-              "ru": "Мониторинг сайтов для тех, кто не знает, что такое DNS и ошибка 502. Если сайт перестал открываться, сертификат скоро истечёт или поисковики и ИИ-ассистенты перестали его видеть, бот напишет первым и объяснит простыми словами, что делать. Что может, чинит сам; пока всё в порядке, молчит.",
-              "en": "Website monitoring for people who have never heard of DNS or a 502. If your site goes down, its certificate is about to expire or search engines and AI assistants stop seeing it, the bot tells you first and explains in plain words what to do. It fixes what it can and stays quiet while all is well."
-            },
-            "cta": {
-              "label": {
-                "ru": "Установить бота →",
-                "en": "Install the bot →"
-              },
-              "href": {
-                "ru": "/tofsdevops",
-                "en": "/en/tofsdevops"
-              }
-            }
-          },
-          {
-            "repo": "morgunovtech/social-tracker-bot",
-            "tag": "BOT",
-            "version": "v1.25",
-            "name": "SocialTracker",
-            "desc": {
-              "ru": "Бесплатный Telegram-бот с открытым кодом для тех, кто хочет вести соцсети, но не хочет в них залипать: следит за ростом аудитории в Telegram, YouTube, Instagram и LinkedIn, замечает признаки угона и утечки почты, проверяет комментарии и подозрительные ссылки и показывает, как вас находят люди и ИИ. Пока всё в порядке — молчит.",
-              "en": "A free, open-source Telegram bot for people who want to run their social media without getting stuck in it: it tracks your audience on Telegram, YouTube, Instagram and LinkedIn, spots signs of a hijack and your email in data breaches, checks comments and suspicious links, and shows how people and AI find you. Quiet while all is well."
-            },
-            "cta": {
-              "label": {
-                "ru": "Установить бота →",
-                "en": "Install the bot →"
-              },
-              "href": {
-                "ru": "/social-tracker",
-                "en": "/en/social-tracker"
-              }
-            }
-          },
-          {
-            "repo": "morgunovtech/FoundYou",
-            "tag": "WEB",
-            "version": "v1.7",
-            "name": "Found You",
-            "desc": {
-              "ru": "Проверка фото перед публикацией: что снимок выдаёт о вас — место, время, телефон и людей в кадре. Сервис сделает чистую копию, а файл никуда не загружается.",
-              "en": "A photo check before you post: what a picture gives away — the place, the time, your phone and the people in it. The app makes a clean copy, and the file never leaves your device."
-            },
-            "cta": {
-              "label": {
-                "ru": "Очистить фото →",
-                "en": "Clean photo →"
-              },
-              "href": {
-                "ru": "https://foundyou.morgunov.tech/",
-                "en": "https://foundyou.morgunov.tech/en/"
-              }
-            }
-          },
-          {
-            "repo": "morgunovtech/Fingerprint",
-            "tag": "WEB",
-            "version": "v3.3",
-            "name": "Fingerprint",
-            "desc": {
-              "ru": "Проверка приватности в браузере: что о вас узнают, пока открывается сайт, — шесть шагов от включения ноутбука до загруженной страницы, на ваших реальных данных и простыми словами. И что сделать на каждом шаге.",
-              "en": "A browser privacy check: what gets learned about you while a website opens — six steps from switching on your laptop to a loaded page, on your real data and in plain words, and what to do at each step."
-            },
-            "cta": {
-              "label": {
-                "ru": "Проверить браузер →",
-                "en": "Check browser →"
-              },
-              "href": {
-                "ru": "https://fprint.morgunov.tech/",
-                "en": "https://fprint.morgunov.tech/en/"
-              }
-            }
-          }
+        "repos": [
+          "morgunovtech/Tofs_DevOps_bot",
+          "morgunovtech/social-tracker-bot",
+          "morgunovtech/FoundYou",
+          "morgunovtech/Fingerprint"
         ]
       },
       "articles": {
         "title": {
-          "ru": "Статьи",
-          "en": "Articles"
-        },
-        "prose": {
-          "ru": "Мои посты о приватности из Telegram-канала — целиком и в одном месте.",
-          "en": "My Telegram channel posts on privacy — in full and in one place."
+          "ru": "Статьи о цифровой безопасности",
+          "en": "Articles on digital security"
         },
         "topic": "privacy",
         "more": {
@@ -2114,12 +2030,12 @@
       },
       "kit": {
         "title": {
-          "ru": "Джентльменский набор",
-          "en": "The essential kit"
+          "ru": "Проверенные приложения",
+          "en": "Vetted apps"
         },
         "prose": {
-          "ru": "Приложения, которые закрывают главные дыры: переписку, почту, пароли, сеть и файлы. Каждое прошло два фильтра:\n\n- **открытый код** — любой специалист может проверить, что программа делает на самом деле, а не верить на слово;\n- **независимый аудит** — сторонняя команда безопасности проверила продукт и опубликовала отчёт. Ссылка на отчёт — в строке приложения.\n\nОдно исключение вынесено в конец и помечено: блокировщик рекламы — аудированных среди блокировщиков нет.\n\nАудит — снимок на дату, а не гарантия навсегда. Обновляйте приложения и скачивайте их только с официального сайта: туда ведёт кнопка в строке приложения, а его адрес написан рядом с ней.",
-          "en": "Apps that close the main gaps: messages, mail, passwords, network and files. Each one passed two filters:\n\n- **open source** — anyone qualified can check what the program really does instead of taking it on trust;\n- **independent audit** — an outside security team examined the product and published a report. The link to the report is in the app’s row.\n\nOne exception sits at the end and is marked as such: an ad blocker — none of them has been audited.\n\nAn audit is a snapshot of one date, not a lifetime guarantee. Keep the apps updated and download them only from the official site: the button in the app’s row leads there, and its address is written next to it."
+          "ru": "Приложения для переписки, почты, паролей, сети и файлов. Только с открытым кодом и опубликованным независимым аудитом — единственное исключение помечено в своей строке. Кнопки ведут на официальные сайты.",
+          "en": "Apps for messages, mail, passwords, network and files. Open source with a published independent audit only — the one exception is marked in its row. The buttons lead to the official sites."
         },
         "groups": [
           {
@@ -2541,6 +2457,57 @@
                   },
                   "href": "https://tails.net/"
                 }
+              },
+              {
+                "name": "uBlock Origin",
+                "unaudited": true,
+                "tag": {
+                  "ru": "Блокировщик рекламы",
+                  "en": "Ad blocker"
+                },
+                "price": {
+                  "ru": "Бесплатно",
+                  "en": "Free"
+                },
+                "desc": {
+                  "ru": "Режет рекламу и трекеры в браузере. Публичного аудита нет ни у одного блокировщика рекламы; этот — самый надёжный из открытых: с 2015 года его делает один автор, без монетизации, у Mozilla он в «Рекомендуемых». В Firefox — полная версия, в Safari и Chrome — uBlock Origin Lite: он слабее против сайтов, которые обходят блокировку.",
+                  "en": "Blocks ads and trackers in the browser. No ad blocker has a public audit; this is the most trustworthy of the open-source ones: a single author has maintained it since 2015, with no monetisation, and Mozilla lists it as Recommended. Firefox gets the full version; Safari and Chrome get uBlock Origin Lite, which is weaker against sites that fight ad blocking."
+                },
+                "audits": [],
+                "source": {
+                  "label": {
+                    "ru": "GitHub · GPL-3.0",
+                    "en": "GitHub · GPL-3.0"
+                  },
+                  "href": "https://github.com/gorhill/uBlock"
+                },
+                "platforms": {
+                  "ru": "Firefox на Windows, macOS, Linux и Android · Lite: Safari на iOS и macOS, Chrome, Edge",
+                  "en": "Firefox on Windows, macOS, Linux and Android · Lite: Safari on iOS and macOS, Chrome, Edge"
+                },
+                "alternatives": [
+                  {
+                    "label": {
+                      "ru": "uBO Lite для Safari",
+                      "en": "uBO Lite for Safari"
+                    },
+                    "href": "https://apps.apple.com/app/ublock-origin-lite/id6745342698"
+                  },
+                  {
+                    "label": {
+                      "ru": "uBO Lite для Chrome",
+                      "en": "uBO Lite for Chrome"
+                    },
+                    "href": "https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh"
+                  }
+                ],
+                "cta": {
+                  "label": {
+                    "ru": "Установить →",
+                    "en": "Install →"
+                  },
+                  "href": "https://addons.mozilla.org/firefox/addon/ublock-origin/"
+                }
               }
             ]
           },
@@ -2690,69 +2657,6 @@
                     "en": "Download →"
                   },
                   "href": "https://standardnotes.com/"
-                }
-              }
-            ]
-          },
-          {
-            "heading": {
-              "ru": "Открытый код, аудита пока нет",
-              "en": "Open source, no audit yet"
-            },
-            "unaudited": true,
-            "note": {
-              "ru": "Рекламу в браузере режут только программы без публичного аудита — его нет ни у одной. Здесь — самая надёжная из открытых. Во всех приложениях сразу рекламу режет modDNS из группы «Сеть» — его аудит опубликован.",
-              "en": "No browser ad blocker has a public audit. This is the most trustworthy of the open-source ones. To block ads in every app at once, use modDNS from the “Network” group — its audit is published."
-            },
-            "items": [
-              {
-                "name": "uBlock Origin",
-                "tag": {
-                  "ru": "Блокировщик рекламы",
-                  "en": "Ad blocker"
-                },
-                "price": {
-                  "ru": "Бесплатно",
-                  "en": "Free"
-                },
-                "desc": {
-                  "ru": "Режет рекламу и трекеры в браузере. Его с 2015 года делает один автор, без монетизации; у Mozilla он в «Рекомендуемых». Независимого аудита нет. В Firefox — полная версия, в Safari и Chrome — uBlock Origin Lite: он слабее против сайтов, которые обходят блокировку.",
-                  "en": "Blocks ads and trackers in the browser. A single author has maintained it since 2015, with no monetisation, and Mozilla lists it as Recommended. No independent audit. Firefox gets the full version; Safari and Chrome get uBlock Origin Lite, which is weaker against sites that fight ad blocking."
-                },
-                "audits": [],
-                "source": {
-                  "label": {
-                    "ru": "GitHub · GPL-3.0",
-                    "en": "GitHub · GPL-3.0"
-                  },
-                  "href": "https://github.com/gorhill/uBlock"
-                },
-                "platforms": {
-                  "ru": "Firefox на Windows, macOS, Linux и Android · Lite: Safari на iOS и macOS, Chrome, Edge",
-                  "en": "Firefox on Windows, macOS, Linux and Android · Lite: Safari on iOS and macOS, Chrome, Edge"
-                },
-                "alternatives": [
-                  {
-                    "label": {
-                      "ru": "uBO Lite для Safari",
-                      "en": "uBO Lite for Safari"
-                    },
-                    "href": "https://apps.apple.com/app/ublock-origin-lite/id6745342698"
-                  },
-                  {
-                    "label": {
-                      "ru": "uBO Lite для Chrome",
-                      "en": "uBO Lite for Chrome"
-                    },
-                    "href": "https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh"
-                  }
-                ],
-                "cta": {
-                  "label": {
-                    "ru": "Установить →",
-                    "en": "Install →"
-                  },
-                  "href": "https://addons.mozilla.org/firefox/addon/ublock-origin/"
                 }
               }
             ]

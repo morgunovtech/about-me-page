@@ -1,6 +1,6 @@
 # Semyon Morgunov / Семён Моргунов
 
-> Head of FinTech at Yandex Uzbekistan — builds products in Central Asia's fast-growing markets, where product, operations, and unit economics are assembled in parallel. 10 years in tech: worked in Russia and Uzbekistan; consults for companies in any market, most often in Russia, Uzbekistan and Kyrgyzstan. Since 2009 launched four of his own ventures (one sold to employees, two closed, one on pause). {total} follows across social channels (Telegram {telegram} · LinkedIn {linkedin} · YouTube {youtube} · Instagram {instagram}). Based in Tashkent, Uzbekistan.
+> Head of FinTech at Yandex Uzbekistan — builds products in Central Asia's fast-growing markets, where product, operations, and unit economics are assembled in parallel. {years} in tech: worked in Russia and Uzbekistan; consults for companies in any market, most often in Russia, Uzbekistan and Kyrgyzstan. Since 2009 launched four of his own ventures (one sold to employees, two closed, one on pause). {total} follows across social channels (Telegram {telegram} · LinkedIn {linkedin} · YouTube {youtube} · Instagram {instagram}). Based in Tashkent, Uzbekistan.
 
 ## About
 
@@ -71,7 +71,7 @@
 
 ## Privacy
 
-- [Privacy (RU)](https://s.morgunov.tech/privacy) / [EN](https://s.morgunov.tech/en/privacy) / [UZ](https://s.morgunov.tech/uz/privacy) (Uzbek, machine-translated) — his privacy page (also at privacy.morgunov.tech): his own open-source tools — TofsDevOps and SocialTracker (Telegram bots that watch your website and your social media accounts and message you when the site goes down or something looks like a hijack), Found You and Fingerprint — and «the essential kit», apps that are open source and have a published independent security audit, each row with a button to the official site and links to the audit report and the source code (including encrypted DNS: modDNS by IVPN); one open-source ad blocker without a public audit (uBlock Origin) is shown separately and labelled as such; no referral links
+- [Privacy (RU)](https://s.morgunov.tech/privacy) / [EN](https://s.morgunov.tech/en/privacy) / [UZ](https://s.morgunov.tech/uz/privacy) (Uzbek, machine-translated) — his privacy page (also at privacy.morgunov.tech): his own open-source tools — TofsDevOps and SocialTracker (Telegram bots that watch your website and your social media accounts and message you when the site goes down or something looks like a hijack), Found You and Fingerprint — and «vetted apps», apps that are open source and have a published independent security audit, each row with a button to the official site and links to the latest audit report and the source code (including encrypted DNS: modDNS by IVPN); one open-source ad blocker without a public audit (uBlock Origin) is labelled as such in its row; no referral links
 
 ## Uses and principles
 

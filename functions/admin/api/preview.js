@@ -4,6 +4,7 @@ import { loadSubscribers, loadDoc, isArticlePage } from '../../_lib/content.js';
 import { renderArticlePage } from '../../_lib/render-article.js';
 import { loadHomeFeed, loadPublishedArticles } from '../../_lib/render-notes.js';
 import { renderPageJsonLd } from '../../_lib/jsonld.js';
+import { HOME_PAGES } from '../../_lib/facts.js';
 
 // Maps a page+lang to its static template. The raw template (fetched via the
 // ASSETS binding, bypassing the public middleware) is overlaid with the DRAFT
@@ -54,6 +55,7 @@ export async function onRequestPost({ request, env }) {
     doc._notes = notesDoc;
   }
   if (page === 'privacy') doc._articles = await loadPublishedArticles(env);
+  if (HOME_PAGES.has(page)) doc._home = await loadDoc(env, 'home');
   // Same per-page JSON-LD as the public render (_middleware.js) — the preview
   // must not show the home graph on /collaborate.
   const rendered = overlay(template, doc, lang, true, (d, l) => renderPageJsonLd(d, l, page));

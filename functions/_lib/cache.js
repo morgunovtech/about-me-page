@@ -20,8 +20,10 @@ async function contentVersion(env) {
 }
 
 // URLs a page's content feeds (purged together on save).
+// /consulting and /privacy show the homepage's own content (v4.13.0): the
+// years in tech it counts (facts.js) and its product cards («Мои инструменты»).
 export const PAGE_PATHS = {
-  home: ['/', '/en/', '/llms.txt', '/sitemap.xml'],
+  home: ['/', '/en/', '/llms.txt', '/sitemap.xml', '/consulting', '/en/consulting', '/privacy', '/en/privacy'],
   collaborate: ['/collaborate', '/en/collaborate', '/sitemap.xml'],
   consulting: ['/consulting', '/en/consulting', '/sitemap.xml'],
   uses: ['/uses', '/en/uses', '/sitemap.xml'],

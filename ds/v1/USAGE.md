@@ -45,12 +45,12 @@ Paste into any service's `<head>`. Load order matters:
 <link rel="preload" href="https://s.morgunov.tech/ds/v1/fonts.css?v=499be680" as="style" onload="this.onload=null;this.rel='stylesheet'" />
 <link rel="preload" href="https://s.morgunov.tech/ds/v1/tokens.css?v=50fa198d" as="style" onload="this.onload=null;this.rel='stylesheet'" />
 <link rel="preload" href="https://s.morgunov.tech/ds/v1/base.css?v=03b78c6e" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-<link rel="preload" href="https://s.morgunov.tech/ds/v1/components.css?v=418882f6" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+<link rel="preload" href="https://s.morgunov.tech/ds/v1/components.css?v=e3070e59" as="style" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript>
   <link rel="stylesheet" href="https://s.morgunov.tech/ds/v1/fonts.css?v=499be680" />
   <link rel="stylesheet" href="https://s.morgunov.tech/ds/v1/tokens.css?v=50fa198d" />
   <link rel="stylesheet" href="https://s.morgunov.tech/ds/v1/base.css?v=03b78c6e" />
-  <link rel="stylesheet" href="https://s.morgunov.tech/ds/v1/components.css?v=418882f6" />
+  <link rel="stylesheet" href="https://s.morgunov.tech/ds/v1/components.css?v=e3070e59" />
 </noscript>
 ```
 
@@ -143,7 +143,7 @@ look-alikes.
     </main>
 
     <footer class="v4-foot">
-      <span>morgunov.tech / service&nbsp;· 2026&nbsp;· <a class="v4-build" href="https://github.com/morgunovtech/SERVICE/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.12.2</a></span>
+      <span>morgunov.tech / service&nbsp;· 2026&nbsp;· <a class="v4-build" href="https://github.com/morgunovtech/SERVICE/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.13.0</a></span>
       <span class="v4-foot-privacy">Без cookies, трекеров и аналитики</span>
     </footer>
   </div>
@@ -170,8 +170,11 @@ no date, no commit, no icon, no button, no second line. Since v4.1.0 of the orig
 is plain text — 14px, sentence case, the secondary ink — and the privacy line is a **nameplate**:
 11px caps in a thin frame, the way a maker's plate sits on the back of a device (the one text of
 a page under 12px). It says what the service promises in a few words («Без cookies, трекеров и
-аналитики», «Everything is computed in your browser»); on a phone it sits under the line. The
-markup is unchanged: two spans. It has one slot, as the bar has its nav:
+аналитики», «Everything is computed in your browser»); on a phone it sits under the line. It may
+be a link to where the promise is explained — on s.morgunov.tech (v4.13.0) it is
+`<a class="v4-foot-privacy" href="/uses#principles">`, «Как устроен этот сайт»: no underline, the
+words and the frame take the orange under the pointer; a service keeps the span or links its own page. The
+markup: the line's span, then the plate. It has one slot, as the bar has its nav:
 after the build mark a page may put **up to two links of its own**, each as `&nbsp;· <a>label</a>`, plain
 text links (this site has one: «Сказать спасибо или сообщить об ошибке»). A third link does not fit the slot — it belongs
 on the page. A service with nothing to link leaves the slot empty, as the snippet above does.

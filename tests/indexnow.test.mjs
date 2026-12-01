@@ -16,7 +16,8 @@ test('the IndexNow key is served from the site root as itself, past Functions', 
 });
 
 test('indexNowUrls: pages only, absolute, once each', () => {
-  assert.deepEqual(indexNowUrls(PAGE_PATHS.home), ['https://s.morgunov.tech/', 'https://s.morgunov.tech/en/']);
+  // A home Save changes /consulting (the years) and /privacy (the cards) too (v4.13.0).
+  assert.deepEqual(indexNowUrls(PAGE_PATHS.home), ['/', '/en/', '/consulting', '/en/consulting', '/privacy', '/en/privacy'].map((p) => 'https://s.morgunov.tech' + p));
   const note = indexNowUrls(articlePaths('yubikey'));
   assert.ok(note.includes('https://s.morgunov.tech/notes/yubikey') && note.includes('https://s.morgunov.tech/en/notes/yubikey'));
   assert.ok(note.every((u) => !/\.(xml|txt)$/.test(u)), 'no sitemap, feeds or llms.txt');

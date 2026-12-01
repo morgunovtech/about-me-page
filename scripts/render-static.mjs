@@ -22,9 +22,22 @@ import { buildFeed } from '../functions/_lib/notes-feed.js';
 import { escapeHtml, escapeAttr, renderProse, safeHref } from '../functions/_lib/markdown.js';
 import { pick, resolvePath } from '../functions/_lib/i18n.js';
 import { ORIGIN } from '../functions/_lib/site.js';
+import { HOME_PAGES } from '../functions/_lib/facts.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const seed = JSON.parse(readFileSync(resolve(ROOT, 'content.seed.json'), 'utf8'));
+
+// The counted figures (functions/_lib/facts.js) need a «now». The edge uses its
+// clock; a twin uses the date of the release it ships with — the top entry of
+// CHANGELOG.md — so the twin is the same file on any day and `--check` does
+// not fail on the 1st of January.
+function releaseDate(changelog) {
+  const top = String(changelog).split('\n').find((l) => /^- v\d+\.\d+\.\d+/.test(l)) || '';
+  const m = /\((\d{4}-\d{2}-\d{2})\)/.exec(top);
+  if (!m) throw new Error('CHANGELOG.md: the top entry names no date (YYYY-MM-DD)');
+  return m[1];
+}
+const RELEASED = releaseDate(readFileSync(resolve(ROOT, 'CHANGELOG.md'), 'utf8'));
 
 const PAGES = [
   ['index.html', 'home', 'ru'],
@@ -73,6 +86,8 @@ function indentBefore(html, idx) {
 
 function processPage(html, page, lang) {
   const doc = clone(seed[page]);
+  doc._now = RELEASED;
+  if (HOME_PAGES.has(page)) doc._home = seed.home;
   // The «Публикации» block: the seed has no articles, so the twin holds the three
   // newest external materials (the live page adds published notes on top).
   if (page === 'home') {

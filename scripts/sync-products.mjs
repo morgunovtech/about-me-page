@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// Syncs the product cards (content.seed.json → home.sections.products and the
-// /privacy tools, privacy.sections.tools) with their GitHub repos. Zero dependencies; reads GitHub through `gh api`
-// (your gh login).
+// Syncs the product cards (content.seed.json → home.sections.products) with
+// their GitHub repos. /privacy «Мои инструменты» shows these same cards — it
+// names them by repo (v4.13.0) — so one sync covers both pages. Zero
+// dependencies; reads GitHub through `gh api` (your gh login).
 //
 //   node scripts/sync-products.mjs           # dry run: prints what would change
 //   node scripts/sync-products.mjs --write   # updates content.seed.json
 //
 // Then: `node scripts/render-static.mjs --write` (static twins) and, to put it
-// live, `node scripts/kv-push.mjs home` (and `privacy`) — the live pages render
-// from KV. A card on both pages gets the same version and description.
+// live, `node scripts/kv-push.mjs home` — the live pages render from KV.
 //
 // Per card with a `repo` field:
 // - version: the highest version the repo declares — latest release, tags,
@@ -99,10 +99,7 @@ export function ruFromReadme(md) {
 function main() {
   const seed = JSON.parse(readFileSync(SEED, 'utf8'));
   const touched = new Set();
-  const items = [
-    ...seed.home.sections.products.items.map((it) => ['home', it]),
-    ...((seed.privacy && seed.privacy.sections.tools.items) || []).map((it) => ['privacy', it]),
-  ];
+  const items = seed.home.sections.products.items.map((it) => ['home', it]);
   let changed = 0;
   const warn = [];
   for (const [page, it] of items) {

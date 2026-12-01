@@ -1059,6 +1059,19 @@ p.v4-prose,
   text-decoration-color: var(--v4-orange-text);
 }
 
+/* The plate may lead to the proof of its promise (s.morgunov.tech, v4.13.0:
+   «Как устроен этот сайт»). Its frame is its underline: under the pointer and
+   in focus the words and the frame take the orange, as the footer's links do. */
+.v4-foot a.v4-foot-privacy {
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.v4-foot a.v4-foot-privacy:hover,
+.v4-foot a.v4-foot-privacy:focus-visible {
+  border-color: var(--v4-orange-text);
+}
+
 /* The build mark: the release as a link to the changelog on GitHub — a word
    of the footer's line, in the line's own face. */
 .v4-foot .v4-build {
