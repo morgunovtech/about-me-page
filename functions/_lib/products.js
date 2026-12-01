@@ -49,7 +49,7 @@ const EMOJI = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}]/gu
 export const plain = (s) =>
   String(s || '')
     .replace(EMOJI, '')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // [text](url) → text
+    .replace(/\[([^\]\n]{1,300})\]\([^)\s]{1,2000}\)/g, '$1') // [text](url) → text (bounded: no backtracking blow-up)
     .replace(/\*\*|__|`/g, '')
     .replace(/[ \t]{2,}/g, ' ')
     .trim();
@@ -77,7 +77,7 @@ export function readmeLead(md) {
 
 // --- versions ---
 
-const SEMVER = /v?(\d+)\.(\d+)(?:\.(\d+))?/;
+const SEMVER = /v?(\d{1,9})\.(\d{1,9})(?:\.(\d{1,9}))?/;
 export const parseVersion = (s) => {
   const m = SEMVER.exec(String(s || ''));
   return m ? [+m[1], +m[2], +(m[3] || 0)] : null;
@@ -96,7 +96,7 @@ export function versionFrom(files, extra = []) {
   if (f['pyproject.toml']) add('pyproject.toml', (/^version\s*=\s*"([^"]+)"/m.exec(f['pyproject.toml']) || [])[1]);
   if (f['CHANGELOG.md']) add('CHANGELOG.md', (/^#{1,3}\s*\[?v?(\d+\.\d+(?:\.\d+)?)/m.exec(f['CHANGELOG.md']) || [])[1]);
   if (!found.length) return null;
-  const best = found.reduce((a, b) => (cmpVersion(b.v, a.v) > 0 ? b : a));
+  const best = found.reduce((a, b) => (cmpVersion(b.v, a.v) > 0 ? b : a), found[0]);
   return {
     version: `v${best.v[0]}.${best.v[1]}`,
     full: best.v.join('.'),
