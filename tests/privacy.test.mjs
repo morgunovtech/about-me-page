@@ -1,14 +1,15 @@
 // v1.6.0 — /privacy: the owner's privacy tools and «Джентльменский набор».
 // The page recommends software to strangers, so its promises are checks:
 // every app of the kit is open source AND has a published independent audit,
-// each proof is a link to a primary source, the «Сайт» line is the official
-// site, and nothing on the page is a referral link. (The kit was cards with a
-// spec table and a button; it is rows now — an app a row.)
+// each proof is a link to a primary source, the button of a row leads to the
+// official site and names its address, and nothing on the page is a referral
+// link. (The kit was cards with a spec table and a button; it is rows now — an
+// app a row, with one small button since v4.11.0.)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { renderers, plainLabel } from '../functions/_lib/render.js';
+import { renderers, plainLabel, kitHost } from '../functions/_lib/render.js';
 import { renderInline, escapeAttr } from '../functions/_lib/markdown.js';
 import { fillFromSeed, SEED_FILL } from '../functions/_lib/migrations.js';
 import { renderPageJsonLd } from '../functions/_lib/jsonld.js';
@@ -65,37 +66,43 @@ test('the page goes tools → articles → kit → contact, and the on-page line
   }
 });
 
-test('«Мои инструменты»: the live tools read as on the homepage — the same card, with no live dot; Good Pass is a pale card with no way in', () => {
+test('«Мои инструменты»: the homepage products, in its order, as the same cards — Good Pass left the page (v4.11.0)', () => {
   const tools = doc.sections.tools.items;
-  const home = Object.fromEntries(seed.home.sections.products.items.map((it) => [it.repo, it]));
-  const live = tools.filter((it) => !it.soon);
-  assert.deepEqual(live.map((it) => it.name), ['Fingerprint', 'Found You']);
-  for (const it of live) {
+  const products = seed.home.sections.products.items;
+  // The two bots watch a founder's site and accounts (the page was sent to founders after
+  // a wave of attacks on startups); the two web tools show what is visible about you.
+  assert.deepEqual(tools.map((it) => it.name), products.map((it) => it.name));
+  assert.deepEqual(tools.map((it) => it.name), ['TofsDevOps', 'SocialTracker', 'Found You', 'Fingerprint']);
+  for (const [i, it] of tools.entries()) {
     // sync-products.mjs writes both; a hand edit on one page only is a drift.
-    assert.equal(it.version, home[it.repo].version, it.name);
-    assert.deepEqual(it.desc, home[it.repo].desc, it.name);
-    assert.deepEqual(it.cta, home[it.repo].cta, it.name);
+    assert.equal(it.repo, products[i].repo, it.name);
+    assert.equal(it.version, products[i].version, it.name);
+    assert.deepEqual(it.desc, products[i].desc, it.name);
+    assert.deepEqual(it.cta, products[i].cta, it.name);
+    assert.equal(it.soon, undefined, it.name);
+    // The flag that asked for a pulsing dot is gone from the seed with the dot.
+    assert.equal(it.live, undefined, it.name);
   }
-  const soon = tools.filter((it) => it.soon);
-  assert.deepEqual(soon.map((it) => it.name), ['Good Pass']);
-  assert.equal(soon[0].repo, undefined, 'no repo: the sync and the subbotnik leave the soon card alone');
-  // The flag that asked for a pulsing dot is gone from the seed with the dot.
-  for (const it of tools) assert.equal(it.live, undefined, it.name);
+  assert.doesNotMatch(JSON.stringify(doc), /Good Pass|good-pass/i, 'nothing of Good Pass is left');
+  assert.doesNotMatch(JSON.stringify(doc.sections.tools), /парол|password/i, 'nor the password question in the lead');
+  assert.doesNotMatch(read('functions/_lib/render.js') + read('styles.css'), /soonCard|v4-product--soon/, 'nor its card');
   for (const lang of LANGS) {
+    assert.match(doc.sections.tools.prose[lang], lang === 'en' ? /^Two bots .* Two web tools .* All four are open source\.$/ : /^Два бота .* Два сервиса .* У всех четырёх открытый код\.$/, lang);
     const html = renderers.privacyTools(doc, lang);
-    // The head of a card (v4.2.0): the name, then quietly what it is and one fact — the version
-    // of a live tool, «скоро» for the one that is not ready. A live name links out; no button.
-    const heads = [...html.matchAll(/<div class="v4-product-head">\s*<h3 class="v4-product-name">(<a [^>]+>)?([^<]+)[\s\S]*?<\/h3>\s*<span class="v4-product-meta">([\s\S]*?)<\/span>\s*<\/div>/g)]
-      .map((m) => [m[2], Boolean(m[1]), m[3].replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')]);
-    const web = lang === 'en' ? 'Web' : 'Веб';
-    assert.deepEqual(heads, [...live.map((it) => [it.name, true, `${web} · ${it.version}`]), [soon[0].name, false, `${web} · ${lang === 'en' ? 'soon' : 'скоро'}`]], lang);
+    // The head of a card (v4.2.0): the name — the way in — then quietly what it is and its version.
+    const heads = [...html.matchAll(/<div class="v4-product-head">\s*<h3 class="v4-product-name">(<a href="([^"]+)"[^>]*>)?([^<]+)[\s\S]*?<\/h3>\s*<span class="v4-product-meta">([\s\S]*?)<\/span>\s*<\/div>/g)]
+      .map((m) => [m[3], m[2], m[4].replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')]);
+    const kind = { BOT: lang === 'en' ? 'Telegram bot' : 'Telegram-бот', WEB: lang === 'en' ? 'Web' : 'Веб' };
+    assert.deepEqual(heads, tools.map((it) => [it.name, it.cta.href[lang], `${kind[it.tag]} · ${it.version}`]), lang);
     assert.doesNotMatch(html, /v4-btn/, `${lang}: no buttons — the name is the way in`);
-    const card = html.slice(html.indexOf('v4-product--soon'));
-    assert.doesNotMatch(card, /<a |v4-btn|good-pass/, `${lang}: the soon card has no link and no button`);
-    // No card says «running» with a dot — the two live ones had one each: a tool under «Мои
-    // инструменты» with a version and a button says it by itself.
+    // No card says «running» with a dot.
     assert.doesNotMatch(html, /v4-live-dot|v4-product-tag-row|<span class="sr-only">(Работает|Live)<\/span>/, lang);
   }
+  // The bots open their pages on this site, in the page's language.
+  assert.deepEqual(tools.slice(0, 2).map((it) => it.cta.href), [
+    { ru: '/tofsdevops', en: '/en/tofsdevops' },
+    { ru: '/social-tracker', en: '/en/social-tracker' },
+  ]);
 });
 
 test('«Джентльменский набор»: open source, a published independent audit, the official site — every app', () => {
@@ -115,11 +122,12 @@ test('«Джентльменский набор»: open source, a published inde
     }
     assert.ok(it.source && https(it.source.href), `${name}: source code`);
     assert.ok(it.cta && https(it.cta.href), `${name}: official site`);
-    // The «Сайт» line of a row reads the domain it leads to, so a reader sees the address to
-    // download from. (A stored label may still end with the «→» of the button it was: a typed
-    // glyph is the renderer's to drop.)
-    const host = new URL(it.cta.href).hostname.replace(/^www\./, '');
-    for (const l of LANGS) assert.equal(plainLabel(it.cta.label[l]), host, `${name}: the site line reads its domain`);
+    // The button says what to do there — download, or install the one browser extension — and
+    // leaves the site, so its label ends with «→» (the CTA convention). The address beside it is
+    // the renderer's, read from the link itself: it cannot drift from where the button leads.
+    const verb = name === 'uBlock Origin' ? { ru: 'Установить →', en: 'Install →' } : { ru: 'Скачать →', en: 'Download →' };
+    assert.deepEqual(it.cta.label, verb, `${name}: the button's label`);
+    assert.ok(kitHost(it.cta.href), `${name}: the address of its site`);
     for (const l of LANGS) {
       for (const k of ['tag', 'price', 'desc', 'platforms']) assert.ok(String(it[k] && it[k][l]).trim(), `${name}: ${k}.${l}`);
     }
@@ -130,10 +138,10 @@ test('«Джентльменский набор»: open source, a published inde
   assert.doesNotMatch(JSON.stringify(doc), REFERRAL, 'no referral links on /privacy');
 });
 
-test('the kit is rows — an app a row: its name and kind, why this one, and the proof as plain off-site links; no button, no arrows', () => {
+test('the kit is rows — an app a row: its name and kind with one small button to the official site and its address, why this one, and the proof as plain off-site links', () => {
   const TERMS = {
-    ru: { site: 'Сайт', audit: 'Аудит', none: 'публичного нет', code: 'Код', os: 'Где работает', alt: 'Ещё' },
-    en: { site: 'Site', audit: 'Audit', none: 'none published', code: 'Code', os: 'Runs on', alt: 'Also' },
+    ru: { audit: 'Аудит', none: 'публичного нет', code: 'Код', os: 'Где работает', alt: 'Ещё' },
+    en: { audit: 'Audit', none: 'none published', code: 'Code', os: 'Runs on', alt: 'Also' },
   };
   const NEW_TAB = { ru: ' (откроется в новой вкладке)', en: ' (opens in a new tab)' };
   const items = kitItems();
@@ -149,44 +157,53 @@ test('the kit is rows — an app a row: its name and kind, why this one, and the
     rows.forEach((row, i) => {
       const it = items[i];
       const where = `${lang}: ${it.name}`;
-      // Left: the name — a link to the official site — and under it what the app is and what it costs.
-      assert.match(row, /^\s*<div class="v4-kit-id">\s*<h4 class="v4-kit-name">[\s\S]*?<\/h4>\s*<p class="v4-kit-kind">[^<]*<\/p>\s*<\/div>\s*<p class="v4-kit-desc">[\s\S]*?<\/p>\s*<dl class="v4-kit-facts">[\s\S]*<\/dl>\s*$/, where);
-      assert.ok(row.includes(`<h4 class="v4-kit-name">${link(it.cta.href, it.name)}</h4>`), where);
+      // Left: the name, what the app is and what it costs, and the way in.
+      assert.match(row, /^\s*<div class="v4-kit-id">\s*<h4 class="v4-kit-name">[^<]+<\/h4>\s*<p class="v4-kit-kind">[^<]*<\/p>\s*<p class="v4-kit-get">[\s\S]*?<\/p>\s*<\/div>\s*<p class="v4-kit-desc">[\s\S]*?<\/p>\s*<dl class="v4-kit-facts">[\s\S]*<\/dl>\s*$/, where);
+      assert.ok(row.includes(`<h4 class="v4-kit-name">${renderInline(it.name)}</h4>`), `${where}: the name is a title, not a second way to the same page`);
       assert.ok(row.includes(`<p class="v4-kit-kind">${renderInline(it.tag[lang])} · ${renderInline(it.price[lang])}</p>`), where);
+      // The way in: ONE small button to the official site — its label the action, «Скачать →»;
+      // a screen reader hears the app's name and the new tab — then the address it leads to, as
+      // a reader will see it in the address bar.
+      const label = it.cta.label[lang];
+      const named = `${plainLabel(label)} ${it.name}${NEW_TAB[lang]}`;
+      const host = new URL(it.cta.href).hostname.replace(/^www\./, '');
+      assert.ok(row.includes(`<p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="${escapeAttr(it.cta.href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeAttr(named)}">${label}</a> <span class="v4-kit-site">${host}</span></p>`), where);
+      assert.ok(named.startsWith(plainLabel(label)), `${where}: the visible label starts the name a screen reader hears`);
+      assert.equal((row.match(/class="v4-btn/g) || []).length, 1, `${where}: one button in a block`);
       // Middle: why this one.
       assert.ok(row.includes(`<p class="v4-kit-desc">${renderInline(it.desc[lang])}</p>`), where);
-      // Right: the proof, a fact a line — the official site by its domain, so a reader sees the
-      // address to download from; the independent audits; the source code; where it runs; what else.
-      const host = new URL(it.cta.href).hostname.replace(/^www\./, '');
+      // Right: the proof, a fact a line — the independent audits; the source code; where it
+      // runs; what else. The site is the button's, not a fact.
       const facts = [...row.matchAll(/<div><dt>([^<]+)<\/dt> <dd>([\s\S]*?)<\/dd><\/div>/g)].map((m) => [m[1], m[2]]);
       assert.deepEqual(facts, [
-        [t.site, link(it.cta.href, host)],
         [t.audit, it.audits.length ? it.audits.map((a) => link(a.href, a.label[lang])).join('; ') : t.none],
         [t.code, link(it.source.href, it.source.label[lang])],
         [t.os, renderInline(it.platforms[lang])],
         ...((it.alternatives || []).length ? [[t.alt, it.alternatives.map((a) => link(a.href, a.label[lang])).join(', ')]] : []),
       ], where);
-      assert.match(row, /<dl class="v4-kit-facts">(?:<div><dt>[^<]+<\/dt> <dd>[\s\S]*?<\/dd><\/div>)+<\/dl>\s*$/, `${where}: nothing in the list but its facts`);
-      // No button — the name and the «Сайт» line lead to the site — and no arrow after a link:
-      // every link of the row leaves the site, so an arrow at each said nothing.
-      assert.doesNotMatch(row, /v4-btn|v4-ne|[→↗]/, where);
-      for (const [a] of row.matchAll(/<a [^>]*>/g)) assert.match(a, /^<a href="https:\/\/[^"]+" target="_blank" rel="noopener noreferrer">$/, where);
-      assert.equal((row.match(/<a /g) || []).length, (row.match(/<span class="sr-only">/g) || []).length, `${where}: every link says it opens a new tab`);
+      const dl = row.slice(row.indexOf('<dl class="v4-kit-facts">'));
+      assert.match(dl, /^<dl class="v4-kit-facts">(?:<div><dt>[^<]+<\/dt> <dd>[\s\S]*?<\/dd><\/div>)+<\/dl>\s*$/, `${where}: nothing in the list but its facts`);
+      // No arrow after a link of the facts: every one of them leaves the site, so an arrow at
+      // each said nothing. The button's «→» is its label's.
+      assert.doesNotMatch(dl, /v4-btn|v4-ne|[→↗]/, where);
+      for (const [a] of dl.matchAll(/<a [^>]*>/g)) assert.match(a, /^<a href="https:\/\/[^"]+" target="_blank" rel="noopener noreferrer">$/, where);
+      assert.equal((dl.match(/<a /g) || []).length, (dl.match(/<span class="sr-only">/g) || []).length, `${where}: every link says it opens a new tab`);
     });
-    assert.doesNotMatch(html, /v4-btn|v4-product|v4-spec/, `${lang}: rows, not cards with a spec table and a button`);
+    assert.doesNotMatch(html, /v4-product|v4-spec|v4-ne|↗/, `${lang}: rows, not cards with a spec table`);
     assert.match(html, /<p class="v4-terms">/, 'the date the list was checked');
     // The text above the rows points at them in the page's own words: where the report is, and
-    // which line holds the address — named as the row names it.
+    // where the official site is — the button of the row, its address beside it.
     const prose = doc.sections.kit.prose[lang];
     assert.match(prose, lang === 'en' ? /The link to the report is in the app’s row\./ : /Ссылка на отчёт — в строке приложения\./, lang);
-    assert.ok(prose.includes(lang === 'en' ? `its address is in the “${t.site}” line.` : `его адрес указан в строке «${t.site}».`), lang);
-    assert.doesNotMatch(prose, /карточк|кнопк|\bcard\b|\bbutton\b/i, `${lang}: no card and no button to point at`);
+    assert.ok(prose.includes(lang === 'en' ? 'the button in the app’s row leads there, and its address is written next to it.' : 'туда ведёт кнопка в строке приложения, а его адрес написан рядом с ней.'), lang);
+    assert.doesNotMatch(prose, /карточк|«Сайт»|\bcard\b|“Site”/i, `${lang}: no card and no «Сайт» line to point at`);
   }
-  // The committed pages are the twins of that render: as many rows, no button among them.
+  // The committed pages are the twins of that render: as many rows, a button each.
   for (const f of ['privacy.html', 'en/privacy.html']) {
     const kit = read(f).split('<section id="kit"')[1].split('</section>')[0];
     assert.equal((kit.match(/<article class="v4-kit-row">/g) || []).length, items.length, f);
-    assert.doesNotMatch(kit, /v4-btn|v4-product|v4-ne|↗/, f);
+    assert.equal((kit.match(/<a class="v4-btn v4-btn--sm" href="https:/g) || []).length, items.length, f);
+    assert.doesNotMatch(kit, /v4-product|v4-ne|↗/, f);
   }
 });
 

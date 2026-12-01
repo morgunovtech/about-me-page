@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title data-cms-text="meta.title">Privacy: my tools and the essential kit — Semyon Morgunov</title>
-  <meta name="description" data-cms-content="meta.description" content="My tools show what websites see about you and what your photos give away. The essential kit: open-source apps with an independent audit, with links to the reports." />
+  <meta name="description" data-cms-content="meta.description" content="My tools watch over your website and accounts and show what websites see about you and what photos give away. The essential kit: open-source apps with an independent audit." />
   <meta name="author" content="Semyon Morgunov" />
   <meta name="theme-color" content="#edeae5" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)" />
@@ -19,7 +19,7 @@
   <link rel="alternate" hreflang="x-default" href="https://s.morgunov.tech/privacy" />
   <meta property="og:type" content="website" />
   <meta property="og:title" data-cms-content="share.title" content="Privacy: my tools and the essential kit — Semyon Morgunov" />
-  <meta property="og:description" data-cms-content="share.description" content="My tools show what websites see about you and what your photos give away. The essential kit: open-source apps with an independent audit, with links to the reports." />
+  <meta property="og:description" data-cms-content="share.description" content="My tools watch over your website and accounts and show what websites see about you and what photos give away. The essential kit: open-source apps with an independent audit." />
   <meta property="og:url" content="https://s.morgunov.tech/en/privacy" />
   <meta property="og:image" data-cms-abs="share.image" content="https://s.morgunov.tech/images/og-card-privacy-en.png" />
   <meta property="og:image:type" content="image/png" />
@@ -31,7 +31,7 @@
   <meta property="og:locale:alternate" content="ru_RU" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" data-cms-content="share.title" content="Privacy: my tools and the essential kit — Semyon Morgunov" />
-  <meta name="twitter:description" data-cms-content="share.description" content="My tools show what websites see about you and what your photos give away. The essential kit: open-source apps with an independent audit, with links to the reports." />
+  <meta name="twitter:description" data-cms-content="share.description" content="My tools watch over your website and accounts and show what websites see about you and what photos give away. The essential kit: open-source apps with an independent audit." />
   <meta name="twitter:image" data-cms-abs="share.image" content="https://s.morgunov.tech/images/og-card-privacy-en.png" />
   <meta name="twitter:image:alt" data-cms-content="share.imageAlt" content="Privacy — Semyon Morgunov" />
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly content" />
@@ -56,7 +56,7 @@
   <link rel="stylesheet" href="/ds/v1/tokens.css?v=50fa198d" />
   <link rel="stylesheet" href="/ds/v1/base.css?v=03b78c6e" />
   <link rel="stylesheet" href="/ds/v1/components.css?v=418882f6" />
-  <link rel="stylesheet" href="/styles.css?v=3b5c1f53" />
+  <link rel="stylesheet" href="/styles.css?v=c4ee92d4" />
   <script data-cfasync="false">
     (function () {
       var d = document.documentElement;
@@ -148,14 +148,21 @@
           <h2 class="v4-h2" data-cms-text="sections.tools.title">My tools</h2>
         </div>
         <div data-cms-list="privacyTools">
-  <p class="v4-tagline v4-tagline--compact">Three questions about yourself: what a website sees, what a photo gives away, and whether your password holds.</p>
+  <p class="v4-tagline v4-tagline--compact">Two bots watch over your website and your social media accounts: they message you when the site stops opening or something looks like a hijack. Two web tools show what any website sees about you and what a photo gives away. All four are open source.</p>
           <div class="v4-products">
             <article class="v4-product">
             <div class="v4-product-head">
-              <h3 class="v4-product-name"><a href="https://fprint.morgunov.tech/en/" target="_blank" rel="noopener noreferrer">Fingerprint<span class="v4-out" aria-hidden="true">&#8288;<span class="v4-ne">→</span></span><span class="sr-only"> (opens in a new tab)</span></a></h3>
-              <span class="v4-product-meta"><span>Web</span>&nbsp;· <a href="https://github.com/morgunovtech/Fingerprint/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" aria-label="What’s new in Fingerprint v3.3 (opens in a new tab)">v3.3</a></span>
+              <h3 class="v4-product-name"><a href="/en/tofsdevops">TofsDevOps</a></h3>
+              <span class="v4-product-meta"><span>Telegram bot</span>&nbsp;· <a href="https://github.com/morgunovtech/Tofs_DevOps_bot/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" aria-label="What’s new in TofsDevOps v3.13 (opens in a new tab)">v3.13</a></span>
             </div>
-            <p class="v4-product-desc">A browser privacy check: what gets learned about you while a website opens — six steps from switching on your laptop to a loaded page, on your real data and in plain words, and what to do at each step.</p>
+            <p class="v4-product-desc">Website monitoring for people who have never heard of DNS or a 502. If your site goes down, its certificate is about to expire or search engines and AI assistants stop seeing it, the bot tells you first and explains in plain words what to do. It fixes what it can and stays quiet while all is well.</p>
+          </article>
+            <article class="v4-product">
+            <div class="v4-product-head">
+              <h3 class="v4-product-name"><a href="/en/social-tracker">SocialTracker</a></h3>
+              <span class="v4-product-meta"><span>Telegram bot</span>&nbsp;· <a href="https://github.com/morgunovtech/social-tracker-bot/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" aria-label="What’s new in SocialTracker v1.22 (opens in a new tab)">v1.22</a></span>
+            </div>
+            <p class="v4-product-desc">A free, open-source Telegram bot for people who want to run their social media without getting stuck in it: it tracks your audience on Telegram, YouTube, Instagram and LinkedIn, spots signs of a hijack, checks comments and shows how people and AI find you. Quiet while all is well.</p>
           </article>
             <article class="v4-product">
             <div class="v4-product-head">
@@ -164,12 +171,12 @@
             </div>
             <p class="v4-product-desc">A photo check before you post: what a picture gives away — the place, the time, your phone and the people in it. The app makes a clean copy, and the file never leaves your device.</p>
           </article>
-            <article class="v4-product v4-product--soon">
+            <article class="v4-product">
             <div class="v4-product-head">
-              <h3 class="v4-product-name">Good Pass</h3>
-              <span class="v4-product-meta">Web&nbsp;· soon</span>
+              <h3 class="v4-product-name"><a href="https://fprint.morgunov.tech/en/" target="_blank" rel="noopener noreferrer">Fingerprint<span class="v4-out" aria-hidden="true">&#8288;<span class="v4-ne">→</span></span><span class="sr-only"> (opens in a new tab)</span></a></h3>
+              <span class="v4-product-meta"><span>Web</span>&nbsp;· <a href="https://github.com/morgunovtech/Fingerprint/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" aria-label="What’s new in Fingerprint v3.3 (opens in a new tab)">v3.3</a></span>
             </div>
-            <p class="v4-product-desc">Will show how strong a password really is, how long it takes to crack, whether it has leaked — and what to change to make it stronger.</p>
+            <p class="v4-product-desc">A browser privacy check: what gets learned about you while a website opens — six steps from switching on your laptop to a loaded page, on your real data and in plain words, and what to do at each step.</p>
           </article>
           </div>
 </div>
@@ -190,105 +197,116 @@
           <h2 class="v4-h2" data-cms-text="sections.kit.title">The essential kit</h2>
         </div>
         <div data-cms-list="privacyKit">
-  <div class="v4-prose"><p>Apps that close the main gaps: messages, mail, passwords, network and files. Each one passed two filters:</p><ul class="v4-list"><li><strong>open source</strong> — anyone qualified can check what the program really does instead of taking it on trust;</li><li><strong>independent audit</strong> — an outside security team examined the product and published a report. The link to the report is in the app’s row.</li></ul><p>One exception sits at the end and is marked as such: an ad blocker — none of them has been audited.</p><p>An audit is a snapshot of one date, not a lifetime guarantee. Keep the apps updated and download them only from the official site — its address is in the “Site” line.</p></div>
+  <div class="v4-prose"><p>Apps that close the main gaps: messages, mail, passwords, network and files. Each one passed two filters:</p><ul class="v4-list"><li><strong>open source</strong> — anyone qualified can check what the program really does instead of taking it on trust;</li><li><strong>independent audit</strong> — an outside security team examined the product and published a report. The link to the report is in the app’s row.</li></ul><p>One exception sits at the end and is marked as such: an ad blocker — none of them has been audited.</p><p>An audit is a snapshot of one date, not a lifetime guarantee. Keep the apps updated and download them only from the official site: the button in the app’s row leads there, and its address is written next to it.</p></div>
           <h3 class="v4-h3">Communication</h3>
           <div class="v4-kit">
             <article class="v4-kit-row">
               <div class="v4-kit-id">
-                <h4 class="v4-kit-name"><a href="https://signal.org/" target="_blank" rel="noopener noreferrer">Signal<span class="sr-only"> (opens in a new tab)</span></a></h4>
+                <h4 class="v4-kit-name">Signal</h4>
                 <p class="v4-kit-kind">Messenger · Free</p>
+                <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="https://signal.org/" target="_blank" rel="noopener noreferrer" aria-label="Download Signal (opens in a new tab)">Download →</a> <span class="v4-kit-site">signal.org</span></p>
               </div>
               <p class="v4-kit-desc">The standard for private messaging: chats, groups and calls are always end-to-end encrypted, and the server knows almost nothing about who talks to whom. Needs a phone number. The protocol has been verified; the app code has had no public audit.</p>
-              <dl class="v4-kit-facts"><div><dt>Site</dt> <dd><a href="https://signal.org/" target="_blank" rel="noopener noreferrer">signal.org<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Audit</dt> <dd><a href="https://www.usenix.org/system/files/usenixsecurity24-bhargavan.pdf" target="_blank" rel="noopener noreferrer">Cryspen and Inria, 2024 — protocol<span class="sr-only"> (opens in a new tab)</span></a>; <a href="https://eprint.iacr.org/2025/078" target="_blank" rel="noopener noreferrer">NYU and PQShield, 2025 — protocol<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/signalapp" target="_blank" rel="noopener noreferrer">GitHub · AGPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>iOS · Android · macOS · Windows · Linux</dd></div><div><dt>Also</dt> <dd><a href="https://simplex.chat/" target="_blank" rel="noopener noreferrer">SimpleX Chat<span class="sr-only"> (opens in a new tab)</span></a>, <a href="https://threema.com/" target="_blank" rel="noopener noreferrer">Threema<span class="sr-only"> (opens in a new tab)</span></a></dd></div></dl>
+              <dl class="v4-kit-facts"><div><dt>Audit</dt> <dd><a href="https://www.usenix.org/system/files/usenixsecurity24-bhargavan.pdf" target="_blank" rel="noopener noreferrer">Cryspen and Inria, 2024 — protocol<span class="sr-only"> (opens in a new tab)</span></a>; <a href="https://eprint.iacr.org/2025/078" target="_blank" rel="noopener noreferrer">NYU and PQShield, 2025 — protocol<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/signalapp" target="_blank" rel="noopener noreferrer">GitHub · AGPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>iOS · Android · macOS · Windows · Linux</dd></div><div><dt>Also</dt> <dd><a href="https://simplex.chat/" target="_blank" rel="noopener noreferrer">SimpleX Chat<span class="sr-only"> (opens in a new tab)</span></a>, <a href="https://threema.com/" target="_blank" rel="noopener noreferrer">Threema<span class="sr-only"> (opens in a new tab)</span></a></dd></div></dl>
             </article>
             <article class="v4-kit-row">
               <div class="v4-kit-id">
-                <h4 class="v4-kit-name"><a href="https://proton.me/mail" target="_blank" rel="noopener noreferrer">Proton Mail<span class="sr-only"> (opens in a new tab)</span></a></h4>
+                <h4 class="v4-kit-name">Proton Mail</h4>
                 <p class="v4-kit-kind">Email · Free plan</p>
+                <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="https://proton.me/mail" target="_blank" rel="noopener noreferrer" aria-label="Download Proton Mail (opens in a new tab)">Download →</a> <span class="v4-kit-site">proton.me</span></p>
               </div>
               <p class="v4-kit-desc">Mail is stored encrypted so that Proton itself cannot read it, and it is end-to-end encrypted between Proton mailboxes. Switzerland; the free plan has 1 GB. The latest published audit of the mail apps is from 2021.</p>
-              <dl class="v4-kit-facts"><div><dt>Site</dt> <dd><a href="https://proton.me/mail" target="_blank" rel="noopener noreferrer">proton.me<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Audit</dt> <dd><a href="https://proton.me/blog/security-audit" target="_blank" rel="noopener noreferrer">Securitum, 2021<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/ProtonMail" target="_blank" rel="noopener noreferrer">GitHub · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>iOS · Android · macOS · Windows · Linux · web</dd></div></dl>
+              <dl class="v4-kit-facts"><div><dt>Audit</dt> <dd><a href="https://proton.me/blog/security-audit" target="_blank" rel="noopener noreferrer">Securitum, 2021<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/ProtonMail" target="_blank" rel="noopener noreferrer">GitHub · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>iOS · Android · macOS · Windows · Linux · web</dd></div></dl>
             </article>
           </div>
           <h3 class="v4-h3">Passwords and sign-ins</h3>
           <div class="v4-kit">
             <article class="v4-kit-row">
               <div class="v4-kit-id">
-                <h4 class="v4-kit-name"><a href="https://bitwarden.com/" target="_blank" rel="noopener noreferrer">Bitwarden<span class="sr-only"> (opens in a new tab)</span></a></h4>
+                <h4 class="v4-kit-name">Bitwarden</h4>
                 <p class="v4-kit-kind">Password manager · Free; Premium $19.80/yr</p>
+                <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="https://bitwarden.com/" target="_blank" rel="noopener noreferrer" aria-label="Download Bitwarden (opens in a new tab)">Download →</a> <span class="v4-kit-site">bitwarden.com</span></p>
               </div>
               <p class="v4-kit-desc">Passwords on all your devices, with no device limit even on the free plan. Audited every year: four audits in 2025 alone, including a cryptography review by ETH Zurich.</p>
-              <dl class="v4-kit-facts"><div><dt>Site</dt> <dd><a href="https://bitwarden.com/" target="_blank" rel="noopener noreferrer">bitwarden.com<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Audit</dt> <dd><a href="https://bitwarden.com/help/is-bitwarden-audited/" target="_blank" rel="noopener noreferrer">Cure53, ETH Zurich and others, 2025<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/bitwarden/clients" target="_blank" rel="noopener noreferrer">GitHub · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>iOS · Android · macOS · Windows · Linux · browsers</dd></div><div><dt>Also</dt> <dd><a href="https://keepassxc.org/" target="_blank" rel="noopener noreferrer">KeePassXC<span class="sr-only"> (opens in a new tab)</span></a>, <a href="https://proton.me/pass" target="_blank" rel="noopener noreferrer">Proton Pass<span class="sr-only"> (opens in a new tab)</span></a></dd></div></dl>
+              <dl class="v4-kit-facts"><div><dt>Audit</dt> <dd><a href="https://bitwarden.com/help/is-bitwarden-audited/" target="_blank" rel="noopener noreferrer">Cure53, ETH Zurich and others, 2025<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/bitwarden/clients" target="_blank" rel="noopener noreferrer">GitHub · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>iOS · Android · macOS · Windows · Linux · browsers</dd></div><div><dt>Also</dt> <dd><a href="https://keepassxc.org/" target="_blank" rel="noopener noreferrer">KeePassXC<span class="sr-only"> (opens in a new tab)</span></a>, <a href="https://proton.me/pass" target="_blank" rel="noopener noreferrer">Proton Pass<span class="sr-only"> (opens in a new tab)</span></a></dd></div></dl>
             </article>
             <article class="v4-kit-row">
               <div class="v4-kit-id">
-                <h4 class="v4-kit-name"><a href="https://bitwarden.com/products/authenticator/" target="_blank" rel="noopener noreferrer">Bitwarden Authenticator<span class="sr-only"> (opens in a new tab)</span></a></h4>
+                <h4 class="v4-kit-name">Bitwarden Authenticator</h4>
                 <p class="v4-kit-kind">2FA codes · Free</p>
+                <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="https://bitwarden.com/products/authenticator/" target="_blank" rel="noopener noreferrer" aria-label="Download Bitwarden Authenticator (opens in a new tab)">Download →</a> <span class="v4-kit-site">bitwarden.com</span></p>
               </div>
               <p class="v4-kit-desc">One-time sign-in codes — a second lock on your mail, bank and social accounts, so a stolen password is no longer enough. Works without an account.</p>
-              <dl class="v4-kit-facts"><div><dt>Site</dt> <dd><a href="https://bitwarden.com/products/authenticator/" target="_blank" rel="noopener noreferrer">bitwarden.com<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Audit</dt> <dd><a href="https://bitwarden.com/assets/718YF2IWeVNARWs6nBgYzS/796a7e97eedc6d569773a1892284d034/2025_Mobile_App_Security_Assessment.pdf" target="_blank" rel="noopener noreferrer">Unit 42 (Palo Alto Networks), 2025<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/bitwarden" target="_blank" rel="noopener noreferrer">GitHub · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>iOS · Android</dd></div></dl>
+              <dl class="v4-kit-facts"><div><dt>Audit</dt> <dd><a href="https://bitwarden.com/assets/718YF2IWeVNARWs6nBgYzS/796a7e97eedc6d569773a1892284d034/2025_Mobile_App_Security_Assessment.pdf" target="_blank" rel="noopener noreferrer">Unit 42 (Palo Alto Networks), 2025<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/bitwarden" target="_blank" rel="noopener noreferrer">GitHub · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>iOS · Android</dd></div></dl>
             </article>
           </div>
           <h3 class="v4-h3">Network</h3>
           <div class="v4-kit">
             <article class="v4-kit-row">
               <div class="v4-kit-id">
-                <h4 class="v4-kit-name"><a href="https://mullvad.net/" target="_blank" rel="noopener noreferrer">Mullvad VPN<span class="sr-only"> (opens in a new tab)</span></a></h4>
+                <h4 class="v4-kit-name">Mullvad VPN</h4>
                 <p class="v4-kit-kind">VPN · €5 / month</p>
+                <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="https://mullvad.net/" target="_blank" rel="noopener noreferrer" aria-label="Download Mullvad VPN (opens in a new tab)">Download →</a> <span class="v4-kit-site">mullvad.net</span></p>
               </div>
               <p class="v4-kit-desc">Hides your IP address from websites and your traffic from your internet provider and public Wi-Fi. No e-mail or phone needed to sign up: the account is just a number. The apps and servers are audited regularly. Sweden; there is no free plan.</p>
-              <dl class="v4-kit-facts"><div><dt>Site</dt> <dd><a href="https://mullvad.net/" target="_blank" rel="noopener noreferrer">mullvad.net<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Audit</dt> <dd><a href="https://www.x41-dsec.de/static/reports/X41-Mullvad-Audit-Public-Report-2024-12-10.pdf" target="_blank" rel="noopener noreferrer">X41 D-Sec, 2024 — apps<span class="sr-only"> (opens in a new tab)</span></a>; <a href="https://mullvad.net/en/blog/fourth-infrastructure-audit-completed-by-cure53" target="_blank" rel="noopener noreferrer">Cure53, 2024 — servers<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/mullvad/mullvadvpn-app" target="_blank" rel="noopener noreferrer">GitHub · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>Windows · macOS · Linux · iOS · Android</dd></div><div><dt>Also</dt> <dd><a href="https://protonvpn.com/" target="_blank" rel="noopener noreferrer">Proton VPN<span class="sr-only"> (opens in a new tab)</span></a></dd></div></dl>
+              <dl class="v4-kit-facts"><div><dt>Audit</dt> <dd><a href="https://www.x41-dsec.de/static/reports/X41-Mullvad-Audit-Public-Report-2024-12-10.pdf" target="_blank" rel="noopener noreferrer">X41 D-Sec, 2024 — apps<span class="sr-only"> (opens in a new tab)</span></a>; <a href="https://mullvad.net/en/blog/fourth-infrastructure-audit-completed-by-cure53" target="_blank" rel="noopener noreferrer">Cure53, 2024 — servers<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/mullvad/mullvadvpn-app" target="_blank" rel="noopener noreferrer">GitHub · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>Windows · macOS · Linux · iOS · Android</dd></div><div><dt>Also</dt> <dd><a href="https://protonvpn.com/" target="_blank" rel="noopener noreferrer">Proton VPN<span class="sr-only"> (opens in a new tab)</span></a></dd></div></dl>
             </article>
             <article class="v4-kit-row">
               <div class="v4-kit-id">
-                <h4 class="v4-kit-name"><a href="https://moddns.net/" target="_blank" rel="noopener noreferrer">modDNS<span class="sr-only"> (opens in a new tab)</span></a></h4>
+                <h4 class="v4-kit-name">modDNS</h4>
                 <p class="v4-kit-kind">DNS · In IVPN Plus — $8 / month</p>
+                <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="https://moddns.net/" target="_blank" rel="noopener noreferrer" aria-label="Download modDNS (opens in a new tab)">Download →</a> <span class="v4-kit-site">moddns.net</span></p>
               </div>
               <p class="v4-kit-desc">Encrypts your DNS queries — they show which sites you open — so your internet provider and public Wi-Fi cannot read them. It also blocks ads and trackers by blocklists in every app at once, not only in the browser. The whole server is open source. Needs an IVPN account; the audit covered security, not a no-logs promise.</p>
-              <dl class="v4-kit-facts"><div><dt>Site</dt> <dd><a href="https://moddns.net/" target="_blank" rel="noopener noreferrer">moddns.net<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Audit</dt> <dd><a href="https://www.ivpn.net/resources/IVP-08-report.pdf" target="_blank" rel="noopener noreferrer">Cure53, 2025<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/ivpn/moddns" target="_blank" rel="noopener noreferrer">GitHub · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>iOS · Android · macOS · Windows</dd></div></dl>
+              <dl class="v4-kit-facts"><div><dt>Audit</dt> <dd><a href="https://www.ivpn.net/resources/IVP-08-report.pdf" target="_blank" rel="noopener noreferrer">Cure53, 2025<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/ivpn/moddns" target="_blank" rel="noopener noreferrer">GitHub · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>iOS · Android · macOS · Windows</dd></div></dl>
             </article>
             <article class="v4-kit-row">
               <div class="v4-kit-id">
-                <h4 class="v4-kit-name"><a href="https://www.torproject.org/" target="_blank" rel="noopener noreferrer">Tor Browser<span class="sr-only"> (opens in a new tab)</span></a></h4>
+                <h4 class="v4-kit-name">Tor Browser</h4>
                 <p class="v4-kit-kind">Browser · Free</p>
+                <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="https://www.torproject.org/" target="_blank" rel="noopener noreferrer" aria-label="Download Tor Browser (opens in a new tab)">Download →</a> <span class="v4-kit-site">torproject.org</span></p>
               </div>
               <p class="v4-kit-desc">Hides your IP address and makes all its users look alike, so websites cannot recognise you by your browser fingerprint. Slower than a regular browser — keep it for what is really worth hiding. Where Tor is blocked, connect through bridges, which are built in.</p>
-              <dl class="v4-kit-facts"><div><dt>Site</dt> <dd><a href="https://www.torproject.org/" target="_blank" rel="noopener noreferrer">torproject.org<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Audit</dt> <dd><a href="https://blog.torproject.org/code-audit-tor-ecosystem-components/" target="_blank" rel="noopener noreferrer">Radically Open Security, 2023<span class="sr-only"> (opens in a new tab)</span></a>; <a href="https://blog.torproject.org/security-audit-report-tor-browser-ooni/" target="_blank" rel="noopener noreferrer">Cure53, 2023<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://gitlab.torproject.org/tpo/applications/tor-browser" target="_blank" rel="noopener noreferrer">GitLab · MPL-2.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>Windows · macOS · Linux · Android</dd></div></dl>
+              <dl class="v4-kit-facts"><div><dt>Audit</dt> <dd><a href="https://blog.torproject.org/code-audit-tor-ecosystem-components/" target="_blank" rel="noopener noreferrer">Radically Open Security, 2023<span class="sr-only"> (opens in a new tab)</span></a>; <a href="https://blog.torproject.org/security-audit-report-tor-browser-ooni/" target="_blank" rel="noopener noreferrer">Cure53, 2023<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://gitlab.torproject.org/tpo/applications/tor-browser" target="_blank" rel="noopener noreferrer">GitLab · MPL-2.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>Windows · macOS · Linux · Android</dd></div></dl>
             </article>
             <article class="v4-kit-row">
               <div class="v4-kit-id">
-                <h4 class="v4-kit-name"><a href="https://tails.net/" target="_blank" rel="noopener noreferrer">Tails<span class="sr-only"> (opens in a new tab)</span></a></h4>
+                <h4 class="v4-kit-name">Tails</h4>
                 <p class="v4-kit-kind">Operating system · Free</p>
+                <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="https://tails.net/" target="_blank" rel="noopener noreferrer" aria-label="Download Tails (opens in a new tab)">Download →</a> <span class="v4-kit-site">tails.net</span></p>
               </div>
               <p class="v4-kit-desc">An operating system on a USB stick: boot a computer from it, all traffic goes through Tor, and nothing is left behind when you shut down. For when more is at stake than ads. It does not run on Macs with Apple chips.</p>
-              <dl class="v4-kit-facts"><div><dt>Site</dt> <dd><a href="https://tails.net/" target="_blank" rel="noopener noreferrer">tails.net<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Audit</dt> <dd><a href="https://tails.net/news/audit_by_ROS_2024/" target="_blank" rel="noopener noreferrer">Radically Open Security, 2024<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://gitlab.tails.net/tails/tails" target="_blank" rel="noopener noreferrer">GitLab · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>PCs, from a USB stick (x86-64)</dd></div></dl>
+              <dl class="v4-kit-facts"><div><dt>Audit</dt> <dd><a href="https://tails.net/news/audit_by_ROS_2024/" target="_blank" rel="noopener noreferrer">Radically Open Security, 2024<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://gitlab.tails.net/tails/tails" target="_blank" rel="noopener noreferrer">GitLab · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>PCs, from a USB stick (x86-64)</dd></div></dl>
             </article>
           </div>
           <h3 class="v4-h3">Files and notes</h3>
           <div class="v4-kit">
             <article class="v4-kit-row">
               <div class="v4-kit-id">
-                <h4 class="v4-kit-name"><a href="https://ente.com/" target="_blank" rel="noopener noreferrer">Ente Photos<span class="sr-only"> (opens in a new tab)</span></a></h4>
+                <h4 class="v4-kit-name">Ente Photos</h4>
                 <p class="v4-kit-kind">Photos · 10 GB free</p>
+                <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="https://ente.com/" target="_blank" rel="noopener noreferrer" aria-label="Download Ente Photos (opens in a new tab)">Download →</a> <span class="v4-kit-site">ente.com</span></p>
               </div>
               <p class="v4-kit-desc">A replacement for Google Photos and iCloud with end-to-end encryption: photos are encrypted on your phone, and the server never sees them. Both the encryption in the apps and the server have been audited.</p>
-              <dl class="v4-kit-facts"><div><dt>Site</dt> <dd><a href="https://ente.com/" target="_blank" rel="noopener noreferrer">ente.com<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Audit</dt> <dd><a href="https://ente.com/blog/cryptography-audit" target="_blank" rel="noopener noreferrer">Cure53 and Symbolic Software, 2023<span class="sr-only"> (opens in a new tab)</span></a>; <a href="https://ente.com/blog/cern-audit" target="_blank" rel="noopener noreferrer">Cure53, 2025 — server<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/ente/ente" target="_blank" rel="noopener noreferrer">GitHub · AGPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>iOS · Android · macOS · Windows · Linux · web</dd></div><div><dt>Also</dt> <dd><a href="https://proton.me/drive" target="_blank" rel="noopener noreferrer">Proton Drive<span class="sr-only"> (opens in a new tab)</span></a></dd></div></dl>
+              <dl class="v4-kit-facts"><div><dt>Audit</dt> <dd><a href="https://ente.com/blog/cryptography-audit" target="_blank" rel="noopener noreferrer">Cure53 and Symbolic Software, 2023<span class="sr-only"> (opens in a new tab)</span></a>; <a href="https://ente.com/blog/cern-audit" target="_blank" rel="noopener noreferrer">Cure53, 2025 — server<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/ente/ente" target="_blank" rel="noopener noreferrer">GitHub · AGPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>iOS · Android · macOS · Windows · Linux · web</dd></div><div><dt>Also</dt> <dd><a href="https://proton.me/drive" target="_blank" rel="noopener noreferrer">Proton Drive<span class="sr-only"> (opens in a new tab)</span></a></dd></div></dl>
             </article>
             <article class="v4-kit-row">
               <div class="v4-kit-id">
-                <h4 class="v4-kit-name"><a href="https://cryptomator.org/" target="_blank" rel="noopener noreferrer">Cryptomator<span class="sr-only"> (opens in a new tab)</span></a></h4>
+                <h4 class="v4-kit-name">Cryptomator</h4>
                 <p class="v4-kit-kind">Cloud encryption · Free on desktop</p>
+                <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="https://cryptomator.org/" target="_blank" rel="noopener noreferrer" aria-label="Download Cryptomator (opens in a new tab)">Download →</a> <span class="v4-kit-site">cryptomator.org</span></p>
               </div>
               <p class="v4-kit-desc">Encrypts your files before they reach Dropbox, Google Drive or iCloud, so the cloud stores only ciphertext. The audit is old — 2017 — and covered the cryptographic core.</p>
-              <dl class="v4-kit-facts"><div><dt>Site</dt> <dd><a href="https://cryptomator.org/" target="_blank" rel="noopener noreferrer">cryptomator.org<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Audit</dt> <dd><a href="https://cryptomator.org/audits/2017-11-27%20crypto%20cure53.pdf" target="_blank" rel="noopener noreferrer">Cure53, 2017<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/cryptomator/cryptomator" target="_blank" rel="noopener noreferrer">GitHub · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>Windows · macOS · Linux · iOS · Android</dd></div></dl>
+              <dl class="v4-kit-facts"><div><dt>Audit</dt> <dd><a href="https://cryptomator.org/audits/2017-11-27%20crypto%20cure53.pdf" target="_blank" rel="noopener noreferrer">Cure53, 2017<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/cryptomator/cryptomator" target="_blank" rel="noopener noreferrer">GitHub · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>Windows · macOS · Linux · iOS · Android</dd></div></dl>
             </article>
             <article class="v4-kit-row">
               <div class="v4-kit-id">
-                <h4 class="v4-kit-name"><a href="https://standardnotes.com/" target="_blank" rel="noopener noreferrer">Standard Notes<span class="sr-only"> (opens in a new tab)</span></a></h4>
+                <h4 class="v4-kit-name">Standard Notes</h4>
                 <p class="v4-kit-kind">Notes · Free plan</p>
+                <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="https://standardnotes.com/" target="_blank" rel="noopener noreferrer" aria-label="Download Standard Notes (opens in a new tab)">Download →</a> <span class="v4-kit-site">standardnotes.com</span></p>
               </div>
               <p class="v4-kit-desc">End-to-end encrypted notes on all your devices. Owned by Proton since 2024 and still open source. The server was last audited in 2022, the encryption in the apps in 2020.</p>
-              <dl class="v4-kit-facts"><div><dt>Site</dt> <dd><a href="https://standardnotes.com/" target="_blank" rel="noopener noreferrer">standardnotes.com<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Audit</dt> <dd><a href="https://standardnotes.com/help/2/has-standard-notes-completed-a-third-party-security-audit" target="_blank" rel="noopener noreferrer">Cure53, 2022 and Trail of Bits, 2020<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/standardnotes/app" target="_blank" rel="noopener noreferrer">GitHub · AGPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>iOS · Android · macOS · Windows · Linux · web</dd></div></dl>
+              <dl class="v4-kit-facts"><div><dt>Audit</dt> <dd><a href="https://standardnotes.com/help/2/has-standard-notes-completed-a-third-party-security-audit" target="_blank" rel="noopener noreferrer">Cure53, 2022 and Trail of Bits, 2020<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Code</dt> <dd><a href="https://github.com/standardnotes/app" target="_blank" rel="noopener noreferrer">GitHub · AGPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>iOS · Android · macOS · Windows · Linux · web</dd></div></dl>
             </article>
           </div>
           <h3 class="v4-h3">Open source, no audit yet</h3>
@@ -296,11 +314,12 @@
           <div class="v4-kit">
             <article class="v4-kit-row">
               <div class="v4-kit-id">
-                <h4 class="v4-kit-name"><a href="https://addons.mozilla.org/firefox/addon/ublock-origin/" target="_blank" rel="noopener noreferrer">uBlock Origin<span class="sr-only"> (opens in a new tab)</span></a></h4>
+                <h4 class="v4-kit-name">uBlock Origin</h4>
                 <p class="v4-kit-kind">Ad blocker · Free</p>
+                <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="https://addons.mozilla.org/firefox/addon/ublock-origin/" target="_blank" rel="noopener noreferrer" aria-label="Install uBlock Origin (opens in a new tab)">Install →</a> <span class="v4-kit-site">addons.mozilla.org</span></p>
               </div>
               <p class="v4-kit-desc">Blocks ads and trackers in the browser. A single author has maintained it since 2015, with no monetisation, and Mozilla lists it as Recommended. No independent audit. Firefox gets the full version; Safari and Chrome get uBlock Origin Lite, which is weaker against sites that fight ad blocking.</p>
-              <dl class="v4-kit-facts"><div><dt>Site</dt> <dd><a href="https://addons.mozilla.org/firefox/addon/ublock-origin/" target="_blank" rel="noopener noreferrer">addons.mozilla.org<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Audit</dt> <dd>none published</dd></div><div><dt>Code</dt> <dd><a href="https://github.com/gorhill/uBlock" target="_blank" rel="noopener noreferrer">GitHub · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>Firefox on Windows, macOS, Linux and Android · Lite: Safari on iOS and macOS, Chrome, Edge</dd></div><div><dt>Also</dt> <dd><a href="https://apps.apple.com/app/ublock-origin-lite/id6745342698" target="_blank" rel="noopener noreferrer">uBO Lite for Safari<span class="sr-only"> (opens in a new tab)</span></a>, <a href="https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh" target="_blank" rel="noopener noreferrer">uBO Lite for Chrome<span class="sr-only"> (opens in a new tab)</span></a></dd></div></dl>
+              <dl class="v4-kit-facts"><div><dt>Audit</dt> <dd>none published</dd></div><div><dt>Code</dt> <dd><a href="https://github.com/gorhill/uBlock" target="_blank" rel="noopener noreferrer">GitHub · GPL-3.0<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>Runs on</dt> <dd>Firefox on Windows, macOS, Linux and Android · Lite: Safari on iOS and macOS, Chrome, Edge</dd></div><div><dt>Also</dt> <dd><a href="https://apps.apple.com/app/ublock-origin-lite/id6745342698" target="_blank" rel="noopener noreferrer">uBO Lite for Safari<span class="sr-only"> (opens in a new tab)</span></a>, <a href="https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh" target="_blank" rel="noopener noreferrer">uBO Lite for Chrome<span class="sr-only"> (opens in a new tab)</span></a></dd></div></dl>
             </article>
           </div>
           <p class="v4-terms">Checked on 25 November 2026. No referral links here.</p>
@@ -325,7 +344,7 @@
     </main>
 
     <footer class="v4-foot">
-      <span><a class="v4-build" href="https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.10.9</a>&nbsp;· <a href="/en/thanks">Say thanks or report a bug</a></span>
+      <span><a class="v4-build" href="https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.11.0</a>&nbsp;· <a href="/en/thanks">Say thanks or report a bug</a></span>
       <span class="v4-foot-privacy">No cookies, no trackers, no analytics</span>
     </footer>
   </div>

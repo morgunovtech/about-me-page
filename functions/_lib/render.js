@@ -297,19 +297,9 @@ export function channelItem(it, lang, doc) {
 }
 
 // --- /privacy (structured) ---
-// «Мои инструменты»: the live tools are the homepage product cards (the same
-// card, version and description synced from GitHub by sync-products.mjs); a
-// tool that is not ready yet is a pale card — «скоро» in place of the version,
-// no link, no button.
-function soonCard(it, lang) {
-  return `<article class="v4-product v4-product--soon">
-          <div class="v4-product-head">
-            <h3 class="v4-product-name">${renderInline(it.name)}</h3>
-            <span class="v4-product-meta">${kindLabel(it.tag, lang)}&nbsp;· ${escapeHtml(lang === 'en' ? 'soon' : 'скоро')}</span>
-          </div>
-          <p class="v4-product-desc">${renderInline(pick(it.desc, lang))}</p>
-        </article>`;
-}
+// «Мои инструменты» are the homepage product cards — the same card, version
+// and description synced from GitHub by sync-products.mjs. (Until v4.11.0 a
+// tool that was not ready, Good Pass, stood there as a pale «скоро» card.)
 
 // An off-site link inside a block of facts or a line of meta. `mark: false`
 // leaves the «↗» out where every link of the block leaves the site (the kit's
@@ -322,34 +312,52 @@ function extLink(l, lang, { mark = true } = {}) {
 }
 
 const KIT_TERMS = {
-  ru: { site: 'Сайт', audit: 'Аудит', none: 'публичного нет', code: 'Код', os: 'Где работает', alt: 'Ещё' },
-  en: { site: 'Site', audit: 'Audit', none: 'none published', code: 'Code', os: 'Runs on', alt: 'Also' },
+  ru: { audit: 'Аудит', none: 'публичного нет', code: 'Код', os: 'Где работает', alt: 'Ещё' },
+  en: { audit: 'Audit', none: 'none published', code: 'Code', os: 'Runs on', alt: 'Also' },
 };
 
+// The address a kit row's button leads to, as a reader checks it in the
+// address bar: the host without «www.».
+export function kitHost(href) {
+  try { return new URL(href).hostname.replace(/^www\./, ''); } catch { return ''; }
+}
+
 // «Джентльменский набор»: one ROW per app — everything about it on one line of
-// the page. Left: the name (a link to the official site), what it is and what
-// it costs. Middle: why this one. Right: the proof as links — the official
-// site by its domain, so a reader sees the address to download from, the
+// the page. Left: the name, what it is and what it costs, and the one way in —
+// a small button to the official site («Скачать →», the action is the doc's
+// `cta.label`) with the site's address beside it, so a reader sees where the
+// download comes from. Middle: why this one. Right: the proof as links — the
 // independent audits, the source code, the platforms, the alternatives.
-// (They were cards with a spec table and a button: 500px each, two a row.)
+// (v4.11.0: the name was the link and the address a «Сайт» line among the
+// facts — nothing told a reader where to press. The owner chose the button.)
 function kitRow(it, lang) {
-  const t = KIT_TERMS[lang === 'en' ? 'en' : 'ru'];
+  const l = lang === 'en' ? 'en' : 'ru';
+  const t = KIT_TERMS[l];
   const href = it.cta ? safeHref(pick(it.cta.href, lang) || it.cta.href) : '';
   const name = renderInline(it.name);
   const kind = [pick(it.tag, lang), pick(it.price, lang)].filter(Boolean).map((x) => renderInline(x)).join(' · ');
-  const link = (l) => extLink(l, lang, { mark: false });
+  const link = (x) => extLink(x, lang, { mark: false });
   const rows = [];
-  if (href) rows.push([t.site, link({ label: plainLabel(pick(it.cta.label, lang)), href })]);
   // A row without an audit says so in the same place — it only appears in a
   // group marked `unaudited` (tests/privacy.test.mjs keeps it there).
   rows.push([t.audit, (it.audits || []).length ? it.audits.map(link).join('; ') : t.none]);
   if (it.source) rows.push([t.code, link(it.source)]);
   if (it.platforms) rows.push([t.os, renderInline(pick(it.platforms, lang))]);
   if ((it.alternatives || []).length) rows.push([t.alt, it.alternatives.map(link).join(', ')]);
+  // The button reads as every button that leaves the site, «Скачать →»; a
+  // screen reader hears which app it is for and that a new tab opens, not
+  // «Скачать» twelve times (the visible label is the start of that name).
+  const label = href ? String(pick(it.cta.label, lang) || '') : '';
+  const host = href ? kitHost(href) : '';
+  const named = `${plainLabel(label)} ${plainLabel(it.name)}${NEW_TAB[l]}`;
+  const get = href
+    ? `\n              <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeAttr(named)}">${escapeHtml(label)}</a>${
+      host ? ` <span class="v4-kit-site">${escapeHtml(host)}</span>` : ''}</p>`
+    : '';
   return `<article class="v4-kit-row">
             <div class="v4-kit-id">
-              <h4 class="v4-kit-name">${href ? `<a href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer">${name}<span class="sr-only">${NEW_TAB[lang === 'en' ? 'en' : 'ru']}</span></a>` : name}</h4>${
-      kind ? `\n              <p class="v4-kit-kind">${kind}</p>` : ''}
+              <h4 class="v4-kit-name">${name}</h4>${
+      kind ? `\n              <p class="v4-kit-kind">${kind}</p>` : ''}${get}
             </div>
             <p class="v4-kit-desc">${renderInline(pick(it.desc, lang))}</p>
             <dl class="v4-kit-facts">${rows.map(([dt, dd]) => `<div><dt>${dt}</dt> <dd>${dd}</dd></div>`).join('')}</dl>
@@ -744,8 +752,7 @@ export const renderers = {
   privacyTools: (doc, lang) => {
     const s = doc.sections.tools || {};
     const lead = pick(s.prose, lang);
-    const cards = (s.items || []).map((it, i) =>
-      (it.soon ? soonCard(it, lang) : productCard(it, lang, false, 'sections.tools.items.' + i)));
+    const cards = (s.items || []).map((it, i) => productCard(it, lang, false, 'sections.tools.items.' + i));
     return `${lead ? `<p class="v4-tagline v4-tagline--compact">${renderInline(lead)}</p>\n        ` : ''}<div class="v4-products">
           ${cards.join('\n          ')}
         </div>`;

@@ -1958,8 +1958,8 @@
         "en": "Privacy: my tools and the essential kit — Semyon Morgunov"
       },
       "description": {
-        "ru": "Мои инструменты покажут, что о вас видят сайты и что выдают фото. Джентльменский набор — приложения с открытым кодом и независимым аудитом, со ссылками на отчёты.",
-        "en": "My tools show what websites see about you and what your photos give away. The essential kit: open-source apps with an independent audit, with links to the reports."
+        "ru": "Мои инструменты присмотрят за сайтом и аккаунтами и покажут, что о вас видят сайты и выдают фото. Джентльменский набор — приложения с открытым кодом и независимым аудитом.",
+        "en": "My tools watch over your website and accounts and show what websites see about you and what photos give away. The essential kit: open-source apps with an independent audit."
       }
     },
     "share": {
@@ -1968,8 +1968,8 @@
         "en": "Privacy: my tools and the essential kit — Semyon Morgunov"
       },
       "description": {
-        "ru": "Мои инструменты покажут, что о вас видят сайты и что выдают фото. Джентльменский набор — приложения с открытым кодом и независимым аудитом, со ссылками на отчёты.",
-        "en": "My tools show what websites see about you and what your photos give away. The essential kit: open-source apps with an independent audit, with links to the reports."
+        "ru": "Мои инструменты присмотрят за сайтом и аккаунтами и покажут, что о вас видят сайты и выдают фото. Джентльменский набор — приложения с открытым кодом и независимым аудитом.",
+        "en": "My tools watch over your website and accounts and show what websites see about you and what photos give away. The essential kit: open-source apps with an independent audit."
       },
       "image": {
         "ru": "/images/og-card-privacy-ru.png",
@@ -2005,27 +2005,47 @@
           "en": "My tools"
         },
         "prose": {
-          "ru": "Три вопроса о себе: что видит сайт, что выдаёт фото и выдержит ли пароль.",
-          "en": "Three questions about yourself: what a website sees, what a photo gives away, and whether your password holds."
+          "ru": "Два бота присматривают за вашим сайтом и аккаунтами в соцсетях: напишут, если сайт перестал открываться или что-то похоже на угон. Два сервиса покажут, что о вас видит любой сайт и что выдаёт фото. У всех четырёх открытый код.",
+          "en": "Two bots watch over your website and your social media accounts: they message you when the site stops opening or something looks like a hijack. Two web tools show what any website sees about you and what a photo gives away. All four are open source."
         },
         "items": [
           {
-            "repo": "morgunovtech/Fingerprint",
-            "tag": "WEB",
-            "version": "v3.3",
-            "name": "Fingerprint",
+            "repo": "morgunovtech/Tofs_DevOps_bot",
+            "tag": "BOT",
+            "version": "v3.13",
+            "name": "TofsDevOps",
             "desc": {
-              "ru": "Проверка приватности в браузере: что о вас узнают, пока открывается сайт, — шесть шагов от включения ноутбука до загруженной страницы, на ваших реальных данных и простыми словами. И что сделать на каждом шаге.",
-              "en": "A browser privacy check: what gets learned about you while a website opens — six steps from switching on your laptop to a loaded page, on your real data and in plain words, and what to do at each step."
+              "ru": "Мониторинг сайтов для тех, кто не знает, что такое DNS и ошибка 502. Если сайт перестал открываться, сертификат скоро истечёт или поисковики и ИИ-ассистенты перестали его видеть, бот напишет первым и объяснит простыми словами, что делать. Что может, чинит сам; пока всё в порядке, молчит.",
+              "en": "Website monitoring for people who have never heard of DNS or a 502. If your site goes down, its certificate is about to expire or search engines and AI assistants stop seeing it, the bot tells you first and explains in plain words what to do. It fixes what it can and stays quiet while all is well."
             },
             "cta": {
               "label": {
-                "ru": "Проверить браузер →",
-                "en": "Check browser →"
+                "ru": "Установить бота →",
+                "en": "Install the bot →"
               },
               "href": {
-                "ru": "https://fprint.morgunov.tech/",
-                "en": "https://fprint.morgunov.tech/en/"
+                "ru": "/tofsdevops",
+                "en": "/en/tofsdevops"
+              }
+            }
+          },
+          {
+            "repo": "morgunovtech/social-tracker-bot",
+            "tag": "BOT",
+            "version": "v1.22",
+            "name": "SocialTracker",
+            "desc": {
+              "ru": "Бесплатный Telegram-бот с открытым кодом для тех, кто хочет вести соцсети, но не хочет в них залипать: следит за ростом аудитории в Telegram, YouTube, Instagram и LinkedIn, замечает признаки угона, проверяет комментарии и показывает, как вас находят люди и ИИ. Пока всё в порядке — молчит.",
+              "en": "A free, open-source Telegram bot for people who want to run their social media without getting stuck in it: it tracks your audience on Telegram, YouTube, Instagram and LinkedIn, spots signs of a hijack, checks comments and shows how people and AI find you. Quiet while all is well."
+            },
+            "cta": {
+              "label": {
+                "ru": "Установить бота →",
+                "en": "Install the bot →"
+              },
+              "href": {
+                "ru": "/social-tracker",
+                "en": "/en/social-tracker"
               }
             }
           },
@@ -2050,12 +2070,23 @@
             }
           },
           {
-            "soon": true,
+            "repo": "morgunovtech/Fingerprint",
             "tag": "WEB",
-            "name": "Good Pass",
+            "version": "v3.3",
+            "name": "Fingerprint",
             "desc": {
-              "ru": "Покажет, насколько пароль силён на самом деле, сколько времени уйдёт на его перебор, не утёк ли он, — и что изменить, чтобы он стал сильнее.",
-              "en": "Will show how strong a password really is, how long it takes to crack, whether it has leaked — and what to change to make it stronger."
+              "ru": "Проверка приватности в браузере: что о вас узнают, пока открывается сайт, — шесть шагов от включения ноутбука до загруженной страницы, на ваших реальных данных и простыми словами. И что сделать на каждом шаге.",
+              "en": "A browser privacy check: what gets learned about you while a website opens — six steps from switching on your laptop to a loaded page, on your real data and in plain words, and what to do at each step."
+            },
+            "cta": {
+              "label": {
+                "ru": "Проверить браузер →",
+                "en": "Check browser →"
+              },
+              "href": {
+                "ru": "https://fprint.morgunov.tech/",
+                "en": "https://fprint.morgunov.tech/en/"
+              }
             }
           }
         ]
@@ -2087,8 +2118,8 @@
           "en": "The essential kit"
         },
         "prose": {
-          "ru": "Приложения, которые закрывают главные дыры: переписку, почту, пароли, сеть и файлы. Каждое прошло два фильтра:\n\n- **открытый код** — любой специалист может проверить, что программа делает на самом деле, а не верить на слово;\n- **независимый аудит** — сторонняя команда безопасности проверила продукт и опубликовала отчёт. Ссылка на отчёт — в строке приложения.\n\nОдно исключение вынесено в конец и помечено: блокировщик рекламы — аудированных среди блокировщиков нет.\n\nАудит — снимок на дату, а не гарантия навсегда. Обновляйте приложения и скачивайте их только с официального сайта — его адрес указан в строке «Сайт».",
-          "en": "Apps that close the main gaps: messages, mail, passwords, network and files. Each one passed two filters:\n\n- **open source** — anyone qualified can check what the program really does instead of taking it on trust;\n- **independent audit** — an outside security team examined the product and published a report. The link to the report is in the app’s row.\n\nOne exception sits at the end and is marked as such: an ad blocker — none of them has been audited.\n\nAn audit is a snapshot of one date, not a lifetime guarantee. Keep the apps updated and download them only from the official site — its address is in the “Site” line."
+          "ru": "Приложения, которые закрывают главные дыры: переписку, почту, пароли, сеть и файлы. Каждое прошло два фильтра:\n\n- **открытый код** — любой специалист может проверить, что программа делает на самом деле, а не верить на слово;\n- **независимый аудит** — сторонняя команда безопасности проверила продукт и опубликовала отчёт. Ссылка на отчёт — в строке приложения.\n\nОдно исключение вынесено в конец и помечено: блокировщик рекламы — аудированных среди блокировщиков нет.\n\nАудит — снимок на дату, а не гарантия навсегда. Обновляйте приложения и скачивайте их только с официального сайта: туда ведёт кнопка в строке приложения, а его адрес написан рядом с ней.",
+          "en": "Apps that close the main gaps: messages, mail, passwords, network and files. Each one passed two filters:\n\n- **open source** — anyone qualified can check what the program really does instead of taking it on trust;\n- **independent audit** — an outside security team examined the product and published a report. The link to the report is in the app’s row.\n\nOne exception sits at the end and is marked as such: an ad blocker — none of them has been audited.\n\nAn audit is a snapshot of one date, not a lifetime guarantee. Keep the apps updated and download them only from the official site: the button in the app’s row leads there, and its address is written next to it."
         },
         "groups": [
           {
@@ -2156,8 +2187,8 @@
                 ],
                 "cta": {
                   "label": {
-                    "ru": "signal.org",
-                    "en": "signal.org"
+                    "ru": "Скачать →",
+                    "en": "Download →"
                   },
                   "href": "https://signal.org/"
                 }
@@ -2198,8 +2229,8 @@
                 },
                 "cta": {
                   "label": {
-                    "ru": "proton.me",
-                    "en": "proton.me"
+                    "ru": "Скачать →",
+                    "en": "Download →"
                   },
                   "href": "https://proton.me/mail"
                 }
@@ -2264,8 +2295,8 @@
                 ],
                 "cta": {
                   "label": {
-                    "ru": "bitwarden.com",
-                    "en": "bitwarden.com"
+                    "ru": "Скачать →",
+                    "en": "Download →"
                   },
                   "href": "https://bitwarden.com/"
                 }
@@ -2306,8 +2337,8 @@
                 },
                 "cta": {
                   "label": {
-                    "ru": "bitwarden.com",
-                    "en": "bitwarden.com"
+                    "ru": "Скачать →",
+                    "en": "Download →"
                   },
                   "href": "https://bitwarden.com/products/authenticator/"
                 }
@@ -2372,8 +2403,8 @@
                 ],
                 "cta": {
                   "label": {
-                    "ru": "mullvad.net",
-                    "en": "mullvad.net"
+                    "ru": "Скачать →",
+                    "en": "Download →"
                   },
                   "href": "https://mullvad.net/"
                 }
@@ -2414,8 +2445,8 @@
                 },
                 "cta": {
                   "label": {
-                    "ru": "moddns.net",
-                    "en": "moddns.net"
+                    "ru": "Скачать →",
+                    "en": "Download →"
                   },
                   "href": "https://moddns.net/"
                 }
@@ -2463,8 +2494,8 @@
                 },
                 "cta": {
                   "label": {
-                    "ru": "torproject.org",
-                    "en": "torproject.org"
+                    "ru": "Скачать →",
+                    "en": "Download →"
                   },
                   "href": "https://www.torproject.org/"
                 }
@@ -2505,8 +2536,8 @@
                 },
                 "cta": {
                   "label": {
-                    "ru": "tails.net",
-                    "en": "tails.net"
+                    "ru": "Скачать →",
+                    "en": "Download →"
                   },
                   "href": "https://tails.net/"
                 }
@@ -2571,8 +2602,8 @@
                 ],
                 "cta": {
                   "label": {
-                    "ru": "ente.com",
-                    "en": "ente.com"
+                    "ru": "Скачать →",
+                    "en": "Download →"
                   },
                   "href": "https://ente.com/"
                 }
@@ -2613,8 +2644,8 @@
                 },
                 "cta": {
                   "label": {
-                    "ru": "cryptomator.org",
-                    "en": "cryptomator.org"
+                    "ru": "Скачать →",
+                    "en": "Download →"
                   },
                   "href": "https://cryptomator.org/"
                 }
@@ -2655,8 +2686,8 @@
                 },
                 "cta": {
                   "label": {
-                    "ru": "standardnotes.com",
-                    "en": "standardnotes.com"
+                    "ru": "Скачать →",
+                    "en": "Download →"
                   },
                   "href": "https://standardnotes.com/"
                 }
@@ -2718,8 +2749,8 @@
                 ],
                 "cta": {
                   "label": {
-                    "ru": "addons.mozilla.org",
-                    "en": "addons.mozilla.org"
+                    "ru": "Установить →",
+                    "en": "Install →"
                   },
                   "href": "https://addons.mozilla.org/firefox/addon/ublock-origin/"
                 }
