@@ -6,6 +6,7 @@
 #   4. inline critical CSS ↔ external layer (check-critical.py)
 #   5. static twins ≡ seed render (render-static.mjs --check)
 #   6. the hand-written text of the static pages is typeset (typo-static.mjs --check)
+#   6a. /uz/privacy is the build of privacy.html and its translation memory (translate-uz.mjs --check)
 #   7. the Functions bundle the way Pages builds it (skip with NO_BUILD=1)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -39,6 +40,10 @@ echo "  ok"
 
 echo "→ typo-static.mjs --check (/thanks, /social-tracker, /tofsdevops, /404 and the footers are typeset)"
 node scripts/typo-static.mjs --check >/dev/null
+echo "  ok"
+
+echo "→ translate-uz.mjs --check (/uz/privacy is privacy.html in Uzbek, from the memory)"
+node scripts/translate-uz.mjs --check >/dev/null
 echo "  ok"
 
 # Bundle Functions the way Pages does — catches cross-module import errors that
