@@ -133,7 +133,7 @@
           <h1 class="v4-h1" id="hero-title">TofsDevOps</h1>
           <div class="v4-prose">
             <p class="v4-tagline">Website monitoring for people who have never heard of DNS or a 502.</p>
-            <p>Watches your sites, fixes what it can, checks whether search engines and AI assistants can see you&nbsp;— and stays quiet while everything is fine. For people who don’t know what DNS or a 502&nbsp;error is: every alert says what happened, what it means for your visitors and what to do&nbsp;— for your hosting: Cloudflare, Vercel, Netlify, GitHub Pages or your own server.</p>
+            <p>Watches your sites, fixes what it can, checks whether search engines and AI assistants can see you&nbsp;— and stays quiet while everything is fine. Every alert says what happened, what it means for your visitors and what to do&nbsp;— for your hosting: Cloudflare, Vercel, Netlify, GitHub Pages or your own server.</p>
           </div>
           <div class="v4-cta-row">
             <a class="v4-btn v4-btn-primary" href="https://github.com/morgunovtech/Tofs_DevOps_bot/blob/main/README.md#install--two-ways" target="_blank" rel="noopener noreferrer">Install&nbsp;→</a>
@@ -157,7 +157,7 @@
           <div class="v4-body-aside"></div>
           <div>
             <div class="v4-prose">
-              <ul class="v4-list"><li><strong>Your site goes down&nbsp;— you know first.</strong> A check every 5&nbsp;minutes, and before it wakes you, the bot asks a second location outside; downtime in minutes, not percentages.</li><li><strong>Certificate, domain, DNS.</strong> It warns you if the certificate hasn’t renewed 10&nbsp;days before it expires, reminds you to renew the domain, and raises the alarm when the NS records change&nbsp;— that’s what a hijack looks like.</li><li><strong>Your Cloudflare account.</strong> A message with sound if a DNS record or a redirect rule is deleted, DNSSEC, NS or the SSL mode change, an API token is created, or someone signs in from a new address. It needs a read-only token.</li><li><strong>Whether search engines and AI assistants can see you:</strong> noindex, robots.txt, how much text there is without JavaScript, the sitemap, requests from GPTBot, ClaudeBot or PerplexityBot being refused, broken links in llms.txt. Each item comes with what it puts at risk for you and the steps for your hosting.</li><li><strong>Mail on your domain:</strong> who receives it, whether port 25 is open from outside, SPF, DKIM and DMARC&nbsp;— with a ready-made record, so your emails don’t land in spam.</li><li><strong>Security from the outside and broken links:</strong> <code>/.git</code> or <code>/.env</code> open to anyone, http without a redirect to https, missing security headers&nbsp;— with a ready-made block for your hosting; pages that answer with an error, and links to nowhere.</li><li><strong>Fixes what it can on its own:</strong> rebuilds the site on Cloudflare Pages and purges the cache; on your own server it restarts the container&nbsp;— only if you gave it access to Docker.</li><li><strong>Quiet while everything is fine:</strong> one morning message, a report on Sundays, quiet hours. A red circle means act now, with sound; an orange one means not today, without sound.</li></ul>
+              <ul class="v4-list"><li><strong>Your site goes down&nbsp;— you know first.</strong> A check every 5&nbsp;minutes, and before it wakes you, the bot asks a second location outside; downtime in minutes, not percentages.</li><li><strong>Certificate, domain, DNS.</strong> It warns you if the certificate hasn’t renewed 10&nbsp;days before it expires, reminds you to renew the domain, and raises the alarm when the NS records change&nbsp;— that’s what a hijack looks like.</li><li><strong>Your Cloudflare account.</strong> A message with sound if a DNS record or a redirect rule is deleted, DNSSEC, NS or the SSL mode change, an API token is created, or someone signs in from a new address. The bot asks for the token itself: a button in the chat opens Cloudflare’s form with the rights already ticked&nbsp;— all read-only except the cache purge.</li><li><strong>Whether search engines and AI assistants can see you:</strong> noindex, robots.txt, how much text there is without JavaScript, the sitemap, requests from GPTBot, ClaudeBot or PerplexityBot being refused, broken links in llms.txt. Each item comes with what it puts at risk for you and the steps for your hosting. Connect Google Search Console, Yandex.Webmaster and Bing, and the bot tells you whether the site is in their index and passes on Google’s remarks on its structured data. A site you keep out of search on purpose takes one button, and its ban stops being an alarm.</li><li><strong>Mail on your domain:</strong> who receives it, whether port 25 is open from outside, SPF, DKIM and DMARC&nbsp;— with a ready-made record, so your emails don’t land in spam.</li><li><strong>Security from the outside and broken links:</strong> <code>/.git</code> or <code>/.env</code> open to anyone, http without a redirect to https, missing security headers&nbsp;— with a ready-made block for your hosting; pages that answer with an error, and links to nowhere.</li><li><strong>Fixes what it can on its own:</strong> rebuilds a Cloudflare Pages site that went down, once you give it the deploy hook, and purges the cache when you press the button; on your own server it restarts the container&nbsp;— only if you gave it access to Docker.</li><li><strong>Quiet while everything is fine:</strong> one morning message, a report on Sundays, quiet hours. A red circle means act now, with sound; an orange one means not today, without sound.</li></ul>
             </div>
           </div>
         </div>
@@ -170,7 +170,7 @@
           <div class="v4-body-aside"></div>
           <div>
             <div class="v4-prose">
-              <p>The bot runs on your side. The addresses of your sites go to a few free public services: a check from another location, a snapshot of the page, Chrome’s speed data, the domain registry. Each one can be turned off. Internal addresses&nbsp;— 192.168…, .local and the like&nbsp;— go nowhere. On Sundays the bot sends a copy of its database to your private chat, without tokens or secrets.</p>
+              <p>The bot runs on your side. The addresses of your sites go to a few free public services: a check from another location, a snapshot of the page, Chrome’s speed data, the domain registry. Each one except the domain registry can be turned off. Internal addresses&nbsp;— 192.168…, .local and the like&nbsp;— go nowhere. On Sundays the bot sends a copy of its database to your private chat, without tokens or secrets.</p>
             </div>
             <div class="v4-more"><a href="https://github.com/morgunovtech/Tofs_DevOps_bot/blob/main/README.md#what-leaves-your-server" target="_blank" rel="noopener noreferrer"><span>What goes where&nbsp;— the full table on GitHub</span><span class="v4-out" aria-hidden="true">&#8288;<span class="v4-ne">→</span></span><span class="sr-only"> (opens in a new tab)</span></a></div>
           </div>
@@ -200,9 +200,9 @@
               <p>Two ways&nbsp;— Railway or your own server with Docker.</p>
               <h3 class="v4-h3">Railway&nbsp;— about 5&nbsp;minutes</h3>
               <p><strong>Step 1.</strong> Create a bot with <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a> and copy its token.</p>
-              <p><strong>Step 2.</strong> Press <a href="https://railway.com/deploy/tofsdevops?referralCode=7hTMqE" target="_blank" rel="noopener noreferrer">the Railway button</a>&nbsp;— the form has one field, the token; the database, the address and the rest are already in the template.</p>
+              <p><strong>Step 2.</strong> Press <a href="https://railway.com/deploy/tofsdevops?referralCode=7hTMqE" target="_blank" rel="noopener noreferrer">the Railway button</a>, then Configure&nbsp;— Deploy stays grey until you do&nbsp;— and paste the token, the only field; the database, the address and the rest are already in the template.</p>
               <p class="v4-terms">The link carries my referral code: your price is the same. Without the code: <a href="https://railway.com/deploy/tofsdevops" target="_blank" rel="noopener noreferrer">railway.com/deploy/tofsdevops</a>.</p>
-              <p><strong>Step 3.</strong> Press <code>/start</code>&nbsp;— the bot asks for your first site right in the chat and offers a test alert and an outside watchdog.</p>
+              <p><strong>Step 3.</strong> Send <code>/start</code> to the bot in a private chat&nbsp;— the first person to do so becomes its owner; the bot asks for your first site right in the chat and offers a test alert and an outside watchdog.</p>
               <h3 class="v4-h3">Your own server with Docker&nbsp;— one command</h3>
               <p><code>curl -fsSL https://raw.githubusercontent.com/<wbr>morgunovtech/<wbr>Tofs_DevOps_bot/<wbr>main/<wbr>scripts/<wbr>install.sh | sh</code></p>
               <p>It asks for the token, writes two files and starts the bot; running it again updates it. A server in Russia often can’t reach api.telegram.org directly&nbsp;— set a proxy, <code>TELEGRAM_PROXY</code> in <code>.env</code>.</p>
@@ -241,7 +241,7 @@
     </main>
 
     <footer class="v4-foot">
-      <span><a class="v4-build" href="https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.12.1</a>&nbsp;· <a href="/en/thanks">Say thanks or report a bug</a></span>
+      <span><a class="v4-build" href="https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.12.2</a>&nbsp;· <a href="/en/thanks">Say thanks or report a bug</a></span>
       <span class="v4-foot-privacy">No cookies, no trackers, no analytics</span>
     </footer>
   </div>
@@ -265,7 +265,7 @@
       "mainEntity": {
         "@id": "https://s.morgunov.tech/en/tofsdevops#app"
       },
-      "dateModified": "2026-11-27",
+      "dateModified": "2026-12-01",
       "breadcrumb": {
         "@id": "https://s.morgunov.tech/en/tofsdevops#breadcrumb"
       }
