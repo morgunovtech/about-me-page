@@ -33,7 +33,8 @@ export const MEMORY = 'scripts/uz/privacy.json';
 const ORIGIN = 'https://s.morgunov.tech';
 const API = 'https://websocket.tahrirchi.uz/translate-v2';
 const MODEL = 'sayqalchi'; // Tilmoch's better model (0.35 UZS a character)
-const CYR = /[Ѐ-ӿ]/;
+const CYR = /[\u0400-\u04ff]/;
+const VERSION = /\bv\d+(?:\.\d+)+\b/g;
 const TAG = /(<(?:[^<>"']|"[^"]*"|'[^']*')*>)/;
 const INLINE = new Set(['a', 'abbr', 'b', 'br', 'code', 'em', 'i', 'mark', 's', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'wbr']);
 const VOID = new Set(['br', 'wbr', 'img', 'input', 'meta', 'link', 'hr', 'source']);
@@ -210,12 +211,17 @@ const hasCyr = (run) => run.some((p) => p.text != null && CYR.test(p.text));
 // are collected in `missing` (html / text) instead of being translated.
 export function build(ru, memory, missing = { html: new Set(), text: new Set() }) {
   const used = { html: new Set(), text: new Set() };
+  // A version inside a text («Что нового в TofsDevOps v3.14») is kept out of
+  // the key as {0}, {1}…, as the runs keep it out as a stand-in: a release must
+  // not need a new translation.
   const text = (s) => {
-    const k = names(s.trim());
-    if (!CYR.test(k)) return s.replace(s.trim(), k);
+    const versions = [];
+    const k = names(s.trim()).replace(VERSION, (v) => `{${versions.push(v) - 1}}`);
+    const back = (t) => t.replace(/\{(\d+)\}/g, (m, i) => versions[i] ?? m);
+    if (!CYR.test(k)) return s.replace(s.trim(), back(k));
     used.text.add(k);
     if (!(k in memory.text)) { missing.text.add(k); return s; }
-    return s.replace(s.trim(), memory.text[k]);
+    return s.replace(s.trim(), back(memory.text[k]));
   };
   let s = prepare(ru);
   const head = s.slice(0, s.indexOf('<body'));
