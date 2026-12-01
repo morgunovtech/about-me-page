@@ -107,10 +107,13 @@ test('withLiveProducts(): version and both languages from the record; everything
   assert.deepEqual(out.sections.products.items.map((it) => it.name), home.sections.products.items.map((it) => it.name));
 });
 
-test('withLiveProducts(): /privacy tools too; items without a repo and other pages untouched', () => {
-  const privacy = withLiveProducts(clone(seed.privacy), LIVE);
-  assert.equal(privacy.sections.tools.items[0].version, 'v3.15');
-  assert.equal(privacy.sections.tools.items[0].desc.en, 'New text.');
+test('withLiveProducts(): a card list in `tools` too; items without a repo and other pages untouched', () => {
+  // /privacy names its cards by repo and shows the home doc's (v4.13.0), so the
+  // seed's privacy doc has nothing to overlay; a `tools` list of cards still works.
+  assert.equal(withLiveProducts(clone(seed.privacy), LIVE).sections.tools.repos.length, seed.privacy.sections.tools.repos.length);
+  const tools = withLiveProducts({ sections: { tools: { items: clone(seed.home.sections.products.items) } } }, LIVE);
+  assert.equal(tools.sections.tools.items[0].version, 'v3.15');
+  assert.equal(tools.sections.tools.items[0].desc.en, 'New text.');
   const doc = { sections: { products: { items: [{ name: 'X', version: 'v1.0', desc: { ru: 'а', en: 'a' } }] } } };
   assert.equal(withLiveProducts(doc, LIVE), doc, 'no repo → nothing to follow');
   const uses = clone(seed.uses);
@@ -135,7 +138,9 @@ test('the live entry reaches the card, its CHANGELOG label and the JSON-LD; the 
     assert.equal(list.itemListElement[0].item.softwareVersion, '3.15', lang);
     assert.match(list.itemListElement[0].item.description, /^Text|^Текст/, lang);
   }
-  const privacy = withLiveProducts(clone(seed.privacy), live);
+  // /privacy shows the homepage's cards (v4.13.0): _middleware.js attaches the
+  // live-overlaid home doc as `_home`.
+  const privacy = { ...clone(seed.privacy), _home: home };
   assert.match(renderers.privacyTools(privacy, 'en'), />v3\.15<\/a>/);
 });
 
@@ -151,6 +156,7 @@ test('only the public render lays the live cards over the doc — /admin shows a
   assert.match(mw, /import \{[^}]*withLiveProducts[^}]*\} from '\.\/_lib\/products\.js'/);
   assert.match(mw, /hasCards = isHome \|\| route\.page === 'privacy'/);
   assert.match(mw, /const doc = live \? withLiveProducts\(loaded, live\.record\) : loaded;/);
+  assert.match(mw, /const homeDoc = live && homeLoaded \? withLiveProducts\(homeLoaded, live\.record\) : homeLoaded;/);
   assert.match(mw, /scheduleRefresh\(context, live,/);
   // loadDoc (used by /admin's content API, the sitemap, llms.txt) stays the doc.
   assert.doesNotMatch(read('functions/_lib/content.js'), /products\.js|withLiveProducts/);
