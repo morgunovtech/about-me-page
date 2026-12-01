@@ -11,7 +11,7 @@ import { build, prepare, apostrophes, loadMemory, SRC, OUT } from '../scripts/tr
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const page = read(OUT);
-const CYR = /[Ѐ-ӿ]/;
+const CYR = /[\u0400-\u04ff]/;
 const OKINA = String.fromCharCode(0x2018);
 const TUTUQ = String.fromCharCode(0x2019);
 
@@ -25,12 +25,21 @@ test('uz/privacy.html is the build of privacy.html and the memory — every stri
   assert.deepEqual(Object.keys(m.text).sort(), [...r.used.text].sort());
 });
 
+test('a release needs no new translation: versions are not part of the memory\'s keys (v4.12.1)', () => {
+  // Every version on the page — the build mark, the products' versions and their screen-reader
+  // labels — bumped: the memory still covers every string.
+  const bumped = read(SRC).replace(/\bv(\d+)\.(\d+)(?:\.(\d+))?\b/g, (m, a, b) => `v${a}.${Number(b) + 7}.9`);
+  assert.notEqual(bumped, read(SRC));
+  const r = build(bumped, loadMemory());
+  assert.deepEqual([...r.missing.html, ...r.missing.text], []);
+});
+
 test('nothing Russian is left for a reader — but the name of the Russian language in its own menu', () => {
   const text = page
     .replace(/<a [^>]*\slang="ru"[^>]*>[^<]*<\/a>/g, '')
     .replace(/<script\b[\s\S]*?<\/script>/g, '')
     .replace(/<!--[\s\S]*?-->/g, '');
-  const left = [...text.matchAll(/[^<>"]*[Ѐ-ӿ][^<>"]*/g)].map((m) => m[0].trim()).slice(0, 5);
+  const left = [...text.matchAll(/[^<>"]*[\u0400-\u04ff][^<>"]*/g)].map((m) => m[0].trim()).slice(0, 5);
   assert.deepEqual(left, [], 'Cyrillic in the text or an attribute');
   const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page)[1]);
   assert.doesNotMatch(JSON.stringify(ld), CYR, 'JSON-LD');
