@@ -4,15 +4,19 @@
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { dirname, resolve, join } from 'node:path';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = 's.morgunov.tech';
 // The pages the CMS manages (functions/_lib/content.js) and the seed-only notes doc.
 export const PAGES = ['home', 'collaborate', 'consulting', 'uses', 'privacy'];
 
+// npx by its full path — the one that ships with the Node running this script —
+// not whatever a PATH entry happens to resolve first (as kv-patch-notes.mjs).
+const NPX = join(dirname(process.execPath), process.platform === 'win32' ? 'npx.cmd' : 'npx');
+
 export const wrangler = (...a) =>
-  execFileSync('npx', ['wrangler', 'kv', 'key', ...a, '--binding', 'CONTENT', '--remote'], {
+  execFileSync(NPX, ['wrangler', 'kv', 'key', ...a, '--binding', 'CONTENT', '--remote'], {
     cwd: ROOT,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
