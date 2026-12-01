@@ -126,8 +126,10 @@ export async function renderSitemap(env) {
     { loc: '/en/social-tracker', ru: '/social-tracker', en: '/en/social-tracker', lastmod: '2026-11-27' },
     { loc: '/tofsdevops', ru: '/tofsdevops', en: '/en/tofsdevops', lastmod: '2026-11-27' },
     { loc: '/en/tofsdevops', ru: '/tofsdevops', en: '/en/tofsdevops', lastmod: '2026-11-27' },
-    { loc: '/privacy', ru: '/privacy', en: '/en/privacy', lastmod: mod(privacy, '2026-11-25') },
-    { loc: '/en/privacy', ru: '/privacy', en: '/en/privacy', lastmod: mod(privacy, '2026-11-25') },
+    // /uz/privacy (v4.12.0): the one page in Uzbek, a static machine translation — a test.
+    { loc: '/privacy', ru: '/privacy', en: '/en/privacy', uz: '/uz/privacy', lastmod: mod(privacy, '2026-11-25') },
+    { loc: '/en/privacy', ru: '/privacy', en: '/en/privacy', uz: '/uz/privacy', lastmod: mod(privacy, '2026-11-25') },
+    { loc: '/uz/privacy', ru: '/privacy', en: '/en/privacy', uz: '/uz/privacy', lastmod: mod(privacy, '2026-11-25') },
     { loc: '/notes', ru: '/notes', en: '/en/notes', lastmod: notesMod },
     { loc: '/en/notes', ru: '/notes', en: '/en/notes', lastmod: notesMod },
   ];
@@ -151,6 +153,7 @@ export async function renderSitemap(env) {
   const body = urls.map((u) => {
     const alts = [`<xhtml:link rel="alternate" hreflang="ru" href="${ORIGIN}${u.ru}" />`];
     if (u.en) alts.push(`<xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}${u.en}" />`);
+    if (u.uz) alts.push(`<xhtml:link rel="alternate" hreflang="uz" href="${ORIGIN}${u.uz}" />`);
     alts.push(`<xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${u.ru}" />`);
     return `  <url>\n    <loc>${ORIGIN}${u.loc}</loc>\n    ${alts.join('\n    ')}${u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ''}\n  </url>`;
   }).join('\n');

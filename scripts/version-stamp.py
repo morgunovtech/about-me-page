@@ -50,6 +50,8 @@ HTML_FILES = [
     "en/tofsdevops.html",
     "privacy.html",
     "en/privacy.html",
+    # Built from privacy.html by translate-uz.mjs: stamped with it, so the build stays its twin.
+    "uz/privacy.html",
     "404.html",
     # Not HTML, but they carry the same ?v= references: the DS integration
     # guide (absolute URLs) and the /admin shell (admin-app.js/css).

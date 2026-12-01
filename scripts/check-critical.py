@@ -41,7 +41,7 @@ HTML_PAGES = [
     "social-tracker.html", "en/social-tracker.html",
     "tofsdevops.html", "en/tofsdevops.html",
     "uses.html", "en/uses.html",
-    "privacy.html", "en/privacy.html",
+    "privacy.html", "en/privacy.html", "uz/privacy.html",
     "404.html",
 ]
 
