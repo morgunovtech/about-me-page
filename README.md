@@ -63,7 +63,7 @@ python3 scripts/check-critical.py          # inline critical CSS ↔ ds/v1 + sty
 node scripts/render-static.mjs --check     # every hook of a template is the seed's twin: lists, JSON-LD and the leaves (--write regenerates)
 node scripts/typo-static.mjs --check       # /thanks, /social-tracker, /tofsdevops, /404 and the footers are typeset (--write puts the no-break spaces in)
 python3 scripts/version-stamp.py           # build SHA + content-hash ?v= cache busters
-node scripts/sync-products.mjs --write     # product cards' versions + descriptions from their GitHub repos
+node scripts/sync-products.mjs --write     # the seed's product cards from GitHub (the live cards follow GitHub by themselves)
 node scripts/kv-push.mjs home --yes        # put the seed doc live in KV, like an /admin Save (dry run without --yes)
 node scripts/kv-patch-notes.mjs scripts/patches/FILE.json --yes   # exact text corrections to notes, which live only in KV (dry run without --yes)
 ```
@@ -106,6 +106,10 @@ Add a gitignored `.dev.vars` with `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, and o
 ### SocialBot (live subscriber numbers)
 
 The site exposes `POST /api/ingest/subscribers` (header `Authorization: Bearer <SOCIALBOT_INGEST_TOKEN>`, body `{telegram, youtube, linkedin, updatedAt}`) → KV `stats:subscribers`. The bot ([social-tracker-bot](https://github.com/morgunovtech/social-tracker-bot), on Railway) pushes on its own schedule; set the same token as a Railway env var. The site only reads; the bot only writes. No cron on the site.
+
+### Product cards (live from GitHub)
+
+The product cards on `/`, `/en/`, `/privacy` and `/en/privacy` follow their repos by themselves: on a page render, when the KV record `stats:products` is missing or older than an hour, the edge reads `README.md`, `README.ru.md`, `CHANGELOG.md`, `pyproject.toml` and `package.json` of each repo's `main` from `raw.githubusercontent.com` after the response (no GitHub API, no token) and rewrites the record; a lock key `stats:products:lock` (300 s) keeps concurrent requests from fetching twice. Only production writes it (previews share the KV namespace and only read it). Without the record the cards render from the doc as before. `functions/_lib/products.js`.
 
 ## What it creates outside the repo
 

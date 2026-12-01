@@ -7,6 +7,7 @@
 
 import { loadDoc, loadSubscribers } from './_lib/content.js';
 import { HOME_PAGES } from './_lib/facts.js';
+import { loadLiveProducts, reposOf, scheduleRefresh, withLiveProducts } from './_lib/products.js';
 import { loadHomeFeed, loadPublishedArticles } from './_lib/render-notes.js';
 import { overlay } from './_lib/overlay.js';
 import { renderPageJsonLd } from './_lib/jsonld.js';
@@ -124,7 +125,11 @@ async function handle(context) {
     // homepage's product cards: both read the home doc (facts.js, v4.13.0).
     const isHome = route.page === 'home';
     const isCollab = route.page === 'collaborate';
-    const [response, doc, subs, feed, articles, notesDoc, homeDoc] = await Promise.all([
+    // The product cards (home «Свои проекты»; /privacy shows the same cards from
+    // the home doc) follow GitHub by themselves (v4.14.0, _lib/products.js): the
+    // live record in KV gives every card with a `repo` its version and description.
+    const hasCards = isHome || route.page === 'privacy';
+    const [response, loaded, subs, feed, articles, notesDoc, homeLoaded, live] = await Promise.all([
       next(),
       loadDoc(env, route.page),
       isHome || isCollab ? loadSubscribers(env) : null,
@@ -132,11 +137,21 @@ async function handle(context) {
       route.page === 'privacy' || isCollab ? loadPublishedArticles(env) : null,
       isCollab ? loadDoc(env, 'notes') : null,
       HOME_PAGES.has(route.page) ? loadDoc(env, 'home') : null,
+      hasCards ? loadLiveProducts(env) : null,
     ]);
+    if (live) {
+      // A missing or hour-old record is refreshed after the response; this page
+      // renders with what the record holds now (the edge cache needs no purge:
+      // the next render picks the new record up).
+      void scheduleRefresh(context, live, async () => reposOf(await loadDoc(env, 'home')));
+    }
     if (!(response.headers.get('content-type') || '').includes('text/html')) {
       return response;
     }
-    if (!doc) return response; // no content anywhere → serve the static template
+    if (!loaded) return response; // no content anywhere → serve the static template
+    // The live cards go into copies of the paths they change; the loaded doc keeps its own.
+    const doc = live ? withLiveProducts(loaded, live.record) : loaded;
+    const homeDoc = live && homeLoaded ? withLiveProducts(homeLoaded, live.record) : homeLoaded;
     if (subs) doc._live = { subscribers: subs };
     if (feed) doc._feed = feed;
     if (articles) doc._articles = articles;

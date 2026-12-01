@@ -8,9 +8,10 @@
 //   node scripts/kv-push.mjs home --yes    # write it
 //   node scripts/kv-push.mjs uses --create # first KV doc for a page that renders from the seed
 //
-// Use it after a content change committed to the seed (scripts/sync-products.mjs,
-// a copy fix) — a KV doc wins over the seed, so the seed alone never reaches the
-// live page. It replaces the whole doc: an /admin edit that is not in the seed
+// Use it after a content change committed to the seed (a copy fix) — a KV doc
+// wins over the seed, so the seed alone never reaches the live page. Not for the
+// product cards' versions and descriptions: since v4.13.0 the live pages take
+// them from GitHub by themselves (functions/_lib/products.js). It replaces the whole doc: an /admin edit that is not in the seed
 // is lost, which is why the dry run lists every field that changes. The old doc
 // stays in /admin's version history (and is backed up to a temp file).
 // The edge cache is not purged from here (it lives inside the worker): the

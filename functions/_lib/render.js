@@ -254,8 +254,10 @@ function kindLabel(tag, lang) {
 // A product of mine (the homepage, /privacy «Мои инструменты»), v4.2.0: one
 // line — the name, which is the link to the product, and after it, quieter,
 // what it is and its version («Бот · v3.13»); then the description. No
-// button: the name is the action (owner, 2026-11-26). The version is synced
-// from GitHub by scripts/sync-products.mjs; the doc's `cta` gives the address.
+// button: the name is the action (owner, 2026-11-26). The version and the
+// description follow GitHub: on the public render from the live record
+// (_lib/products.js, v4.13.0), in the seed through scripts/sync-products.mjs;
+// the doc's `cta` gives the address.
 // The version links the product's CHANGELOG.md on GitHub (v4.6.0), the way the
 // footer's build mark links this site's: a word of the line, no arrow; a screen
 // reader hears what is behind it.
@@ -321,9 +323,10 @@ export function channelItem(it, lang, doc) {
 // --- /privacy (structured) ---
 // «Мои инструменты» are the homepage's product cards themselves (v4.13.0): the
 // section names them by repo, and the cards come from the home doc — one card
-// per product, synced from GitHub by sync-products.mjs, never a copy to keep
-// in step. (Until v4.11.0 a tool that was not ready, Good Pass, stood there
-// as a pale «скоро» card; until v4.13.0 the cards were copies in this doc.)
+// per product, its version and description following GitHub (_lib/products.js,
+// v4.14.0), never a copy to keep in step. (Until v4.11.0 a tool that was not
+// ready, Good Pass, stood there as a pale «скоро» card; until v4.13.0 the cards
+// were copies in this doc.)
 
 // An off-site link inside a block of facts or a line of meta. `mark: false`
 // leaves the «↗» out where every link of the block leaves the site (the kit's
