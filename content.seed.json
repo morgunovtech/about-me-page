@@ -345,8 +345,8 @@
             "version": "v1.25",
             "name": "SocialTracker",
             "desc": {
-              "ru": "Бесплатный Telegram-бот с открытым кодом для тех, кто хочет вести соцсети, но не хочет в них залипать: следит за ростом аудитории в Telegram, YouTube, Instagram и LinkedIn, замечает признаки угона, проверяет комментарии и показывает, как вас находят люди и ИИ. Пока всё в порядке — молчит.",
-              "en": "A free, open-source Telegram bot for people who want to run their social media without getting stuck in it: it tracks your audience on Telegram, YouTube, Instagram and LinkedIn, spots signs of a hijack, checks comments and shows how people and AI find you. Quiet while all is well."
+              "ru": "Бесплатный Telegram-бот с открытым кодом для тех, кто хочет вести соцсети, но не хочет в них залипать: следит за ростом аудитории в Telegram, YouTube, Instagram и LinkedIn, замечает признаки угона и утечки почты, проверяет комментарии и подозрительные ссылки и показывает, как вас находят люди и ИИ. Пока всё в порядке — молчит.",
+              "en": "A free, open-source Telegram bot for people who want to run their social media without getting stuck in it: it tracks your audience on Telegram, YouTube, Instagram and LinkedIn, spots signs of a hijack and your email in data breaches, checks comments and suspicious links, and shows how people and AI find you. Quiet while all is well."
             },
             "cta": {
               "label": {
@@ -2035,8 +2035,8 @@
             "version": "v1.25",
             "name": "SocialTracker",
             "desc": {
-              "ru": "Бесплатный Telegram-бот с открытым кодом для тех, кто хочет вести соцсети, но не хочет в них залипать: следит за ростом аудитории в Telegram, YouTube, Instagram и LinkedIn, замечает признаки угона, проверяет комментарии и показывает, как вас находят люди и ИИ. Пока всё в порядке — молчит.",
-              "en": "A free, open-source Telegram bot for people who want to run their social media without getting stuck in it: it tracks your audience on Telegram, YouTube, Instagram and LinkedIn, spots signs of a hijack, checks comments and shows how people and AI find you. Quiet while all is well."
+              "ru": "Бесплатный Telegram-бот с открытым кодом для тех, кто хочет вести соцсети, но не хочет в них залипать: следит за ростом аудитории в Telegram, YouTube, Instagram и LinkedIn, замечает признаки угона и утечки почты, проверяет комментарии и подозрительные ссылки и показывает, как вас находят люди и ИИ. Пока всё в порядке — молчит.",
+              "en": "A free, open-source Telegram bot for people who want to run their social media without getting stuck in it: it tracks your audience on Telegram, YouTube, Instagram and LinkedIn, spots signs of a hijack and your email in data breaches, checks comments and suspicious links, and shows how people and AI find you. Quiet while all is well."
             },
             "cta": {
               "label": {

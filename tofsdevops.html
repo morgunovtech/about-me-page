@@ -137,7 +137,7 @@
           <h1 class="v4-h1" id="hero-title">TofsDevOps</h1>
           <div class="v4-prose">
             <p class="v4-tagline">Мониторинг сайтов для тех, кто не&nbsp;знает, что такое DNS и&nbsp;ошибка 502.</p>
-            <p>Следит за&nbsp;вашими сайтами, чинит, что может, проверяет, видят ли вас поисковики и&nbsp;ИИ-ассистенты,&nbsp;— и&nbsp;молчит, пока всё в&nbsp;порядке. Для тех, кто не&nbsp;знает, что такое DNS и&nbsp;ошибка 502: каждая тревога говорит, что случилось, что это значит для посетителей и&nbsp;что делать&nbsp;— под ваш хостинг: Cloudflare, Vercel, Netlify, GitHub Pages или свой сервер.</p>
+            <p>Следит за&nbsp;вашими сайтами, чинит, что может, проверяет, видят ли вас поисковики и&nbsp;ИИ-ассистенты,&nbsp;— и&nbsp;молчит, пока всё в&nbsp;порядке. Каждая тревога говорит, что случилось, что это значит для посетителей и&nbsp;что делать&nbsp;— под ваш хостинг: Cloudflare, Vercel, Netlify, GitHub Pages или свой сервер.</p>
           </div>
           <div class="v4-cta-row">
             <a class="v4-btn v4-btn-primary" href="https://github.com/morgunovtech/Tofs_DevOps_bot/blob/main/docs/SETUP.md" target="_blank" rel="noopener noreferrer">Установить&nbsp;→</a>
@@ -161,7 +161,7 @@
           <div class="v4-body-aside"></div>
           <div>
             <div class="v4-prose">
-              <ul class="v4-list"><li><strong>Сайт лёг&nbsp;— вы узнаёте первыми.</strong> Проверка каждые 5&nbsp;минут, и&nbsp;прежде чем будить, бот спрашивает вторую точку снаружи; простой&nbsp;— в&nbsp;минутах, а&nbsp;не&nbsp;в&nbsp;процентах.</li><li><strong>Сертификат, домен, DNS.</strong> Предупредит, если сертификат не&nbsp;обновился за&nbsp;10&nbsp;дней до&nbsp;конца, напомнит о&nbsp;продлении домена и&nbsp;поднимет тревогу, когда сменились NS-записи&nbsp;— так выглядит угон.</li><li><strong>Ваш аккаунт Cloudflare.</strong> Сообщение со&nbsp;звуком, если удалили DNS-запись или правило редиректа, сменились DNSSEC, NS или режим SSL, создан API-токен или кто-то вошёл с&nbsp;нового адреса. Нужен токен только на&nbsp;чтение.</li><li><strong>Видят ли вас поисковики и&nbsp;ИИ-ассистенты:</strong> noindex, robots.txt, сколько текста без JavaScript, sitemap, отказ запросу от&nbsp;GPTBot, ClaudeBot или PerplexityBot, битые ссылки в&nbsp;llms.txt. Каждый пункт&nbsp;— с&nbsp;тем, чем это вам грозит, и&nbsp;шагами для вашего хостинга.</li><li><strong>Почта на&nbsp;вашем домене:</strong> кто её принимает, открыт ли порт 25&nbsp;снаружи, SPF, DKIM и&nbsp;DMARC&nbsp;— с&nbsp;готовой записью, чтобы письма не&nbsp;уходили в&nbsp;спам.</li><li><strong>Безопасность снаружи и&nbsp;битые ссылки:</strong> открытые всем <code>/.git</code> или <code>/.env</code>, http без перехода на&nbsp;https, нет защитных заголовков&nbsp;— с&nbsp;готовым блоком для вашего хостинга; страницы, которые отвечают ошибкой, и&nbsp;ссылки в&nbsp;никуда.</li><li><strong>Чинит сам, что может:</strong> пересобирает сайт на&nbsp;Cloudflare Pages и&nbsp;чистит кеш; на&nbsp;своём сервере перезапускает контейнер&nbsp;— только если вы дали ему доступ к&nbsp;Docker.</li><li><strong>Молчит, пока всё в&nbsp;порядке:</strong> одно утреннее сообщение, отчёт по&nbsp;воскресеньям, тихие часы. Красный кружок&nbsp;— нужно действие сейчас, со&nbsp;звуком; оранжевый&nbsp;— не&nbsp;сегодня, без звука.</li></ul>
+              <ul class="v4-list"><li><strong>Сайт лёг&nbsp;— вы узнаёте первыми.</strong> Проверка каждые 5&nbsp;минут, и&nbsp;прежде чем будить, бот спрашивает вторую точку снаружи; простой&nbsp;— в&nbsp;минутах, а&nbsp;не&nbsp;в&nbsp;процентах.</li><li><strong>Сертификат, домен, DNS.</strong> Предупредит, если сертификат не&nbsp;обновился за&nbsp;10&nbsp;дней до&nbsp;конца, напомнит о&nbsp;продлении домена и&nbsp;поднимет тревогу, когда сменились NS-записи&nbsp;— так выглядит угон.</li><li><strong>Ваш аккаунт Cloudflare.</strong> Сообщение со&nbsp;звуком, если удалили DNS-запись или правило редиректа, сменились DNSSEC, NS или режим SSL, создан API-токен или кто-то вошёл с&nbsp;нового адреса. Токен бот попросит сам: кнопка в&nbsp;чате открывает форму Cloudflare, где нужные права уже отмечены,&nbsp;— все, кроме сброса кеша, только на&nbsp;чтение.</li><li><strong>Видят ли вас поисковики и&nbsp;ИИ-ассистенты:</strong> noindex, robots.txt, сколько текста без JavaScript, sitemap, отказ запросу от&nbsp;GPTBot, ClaudeBot или PerplexityBot, битые ссылки в&nbsp;llms.txt. Каждый пункт&nbsp;— с&nbsp;тем, чем это вам грозит, и&nbsp;шагами для вашего хостинга. Подключите Google Search Console, Яндекс.Вебмастер и&nbsp;Bing&nbsp;— бот скажет, есть ли сайт в&nbsp;их индексе, и&nbsp;передаст замечания Google к&nbsp;разметке страниц. Сайт, закрытый от&nbsp;поиска нарочно, отмечается одной кнопкой&nbsp;— и&nbsp;его запрет больше не&nbsp;тревога.</li><li><strong>Почта на&nbsp;вашем домене:</strong> кто её принимает, открыт ли порт 25&nbsp;снаружи, SPF, DKIM и&nbsp;DMARC&nbsp;— с&nbsp;готовой записью, чтобы письма не&nbsp;уходили в&nbsp;спам.</li><li><strong>Безопасность снаружи и&nbsp;битые ссылки:</strong> открытые всем <code>/.git</code> или <code>/.env</code>, http без перехода на&nbsp;https, нет защитных заголовков&nbsp;— с&nbsp;готовым блоком для вашего хостинга; страницы, которые отвечают ошибкой, и&nbsp;ссылки в&nbsp;никуда.</li><li><strong>Чинит сам, что может:</strong> пересобирает упавший сайт на&nbsp;Cloudflare Pages, если дать ему deploy hook, а&nbsp;кеш сбрасывает по&nbsp;вашей кнопке; на&nbsp;своём сервере перезапускает контейнер&nbsp;— только если вы дали ему доступ к&nbsp;Docker.</li><li><strong>Молчит, пока всё в&nbsp;порядке:</strong> одно утреннее сообщение, отчёт по&nbsp;воскресеньям, тихие часы. Красный кружок&nbsp;— нужно действие сейчас, со&nbsp;звуком; оранжевый&nbsp;— не&nbsp;сегодня, без звука.</li></ul>
             </div>
           </div>
         </div>
@@ -174,7 +174,7 @@
           <div class="v4-body-aside"></div>
           <div>
             <div class="v4-prose">
-              <p>Бот работает у&nbsp;вас. Адреса ваших сайтов уходят в&nbsp;несколько бесплатных публичных сервисов: проверка с&nbsp;другой точки, снимок страницы, данные Chrome о&nbsp;скорости, реестр доменов. Каждый можно выключить. Внутренние адреса&nbsp;— 192.168…, .local и&nbsp;подобные&nbsp;— не&nbsp;уходят никуда. По&nbsp;воскресеньям бот присылает копию базы в&nbsp;ваш личный чат, без токенов и&nbsp;секретов.</p>
+              <p>Бот работает у&nbsp;вас. Адреса ваших сайтов уходят в&nbsp;несколько бесплатных публичных сервисов: проверка с&nbsp;другой точки, снимок страницы, данные Chrome о&nbsp;скорости, реестр доменов. Каждый, кроме реестра доменов, можно выключить. Внутренние адреса&nbsp;— 192.168…, .local и&nbsp;подобные&nbsp;— не&nbsp;уходят никуда. По&nbsp;воскресеньям бот присылает копию базы в&nbsp;ваш личный чат, без токенов и&nbsp;секретов.</p>
             </div>
             <div class="v4-more"><a href="https://github.com/morgunovtech/Tofs_DevOps_bot/blob/main/README.ru.md#что-уходит-с-вашего-сервера" target="_blank" rel="noopener noreferrer"><span>Что и&nbsp;куда уходит&nbsp;— полная таблица на&nbsp;GitHub</span><span class="v4-out" aria-hidden="true">&#8288;<span class="v4-ne">→</span></span><span class="sr-only"> (откроется в&nbsp;новой вкладке)</span></a></div>
           </div>
@@ -204,9 +204,9 @@
               <p>Два пути&nbsp;— Railway или свой сервер с&nbsp;Docker.</p>
               <h3 class="v4-h3">Railway&nbsp;— минут 5</h3>
               <p><strong>Шаг 1.</strong> Создайте бота у&nbsp;<a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a> и&nbsp;скопируйте токен.</p>
-              <p><strong>Шаг 2.</strong> Нажмите <a href="https://railway.com/deploy/tofsdevops?referralCode=7hTMqE" target="_blank" rel="noopener noreferrer">кнопку Railway</a>&nbsp;— в&nbsp;форме одно поле, токен; база, адрес и&nbsp;остальное уже в&nbsp;шаблоне.</p>
+              <p><strong>Шаг 2.</strong> Нажмите <a href="https://railway.com/deploy/tofsdevops?referralCode=7hTMqE" target="_blank" rel="noopener noreferrer">кнопку Railway</a>, затем Configure&nbsp;— до&nbsp;этого Deploy серая&nbsp;— и&nbsp;вставьте токен: это единственное поле; база, адрес и&nbsp;остальное уже в&nbsp;шаблоне.</p>
               <p class="v4-terms">Ссылка с&nbsp;моим реферальным кодом: для вас цена та же; без кода&nbsp;— <a href="https://railway.com/deploy/tofsdevops" target="_blank" rel="noopener noreferrer">railway.com/deploy/tofsdevops</a>.</p>
-              <p><strong>Шаг 3.</strong> Нажмите <code>/start</code>&nbsp;— бот попросит первый сайт прямо в&nbsp;чате, предложит пробную тревогу и&nbsp;внешнего сторожа.</p>
+              <p><strong>Шаг 3.</strong> Отправьте боту <code>/start</code> в&nbsp;личном чате&nbsp;— первый, кто это сделает, станет владельцем; бот попросит первый сайт прямо в&nbsp;чате, предложит пробную тревогу и&nbsp;внешнего сторожа.</p>
               <h3 class="v4-h3">Свой сервер с&nbsp;Docker&nbsp;— одна команда</h3>
               <p><code>curl -fsSL https://raw.githubusercontent.com/<wbr>morgunovtech/<wbr>Tofs_DevOps_bot/<wbr>main/<wbr>scripts/<wbr>install.sh | sh</code></p>
               <p>Спросит токен, запишет два файла и&nbsp;запустит бота; повторный запуск обновляет. Сервер в&nbsp;России: оттуда до&nbsp;api.telegram.org часто не&nbsp;достучаться напрямую&nbsp;— задайте прокси, <code>TELEGRAM_PROXY</code> в&nbsp;<code>.env</code>.</p>
@@ -245,7 +245,7 @@
     </main>
 
     <footer class="v4-foot">
-      <span><a class="v4-build" href="https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.12.1</a>&nbsp;· <a href="/thanks">Сказать спасибо или сообщить об&nbsp;ошибке</a></span>
+      <span><a class="v4-build" href="https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.12.2</a>&nbsp;· <a href="/thanks">Сказать спасибо или сообщить об&nbsp;ошибке</a></span>
       <span class="v4-foot-privacy">Без cookies, трекеров и&nbsp;аналитики</span>
     </footer>
   </div>
@@ -269,7 +269,7 @@
       "mainEntity": {
         "@id": "https://s.morgunov.tech/tofsdevops#app"
       },
-      "dateModified": "2026-11-27",
+      "dateModified": "2026-12-01",
       "breadcrumb": {
         "@id": "https://s.morgunov.tech/tofsdevops#breadcrumb"
       }
