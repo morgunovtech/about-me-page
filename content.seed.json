@@ -2663,9 +2663,10 @@
           }
         ],
         "note": {
-          "ru": "Список проверен 25 ноября 2026 года. Реферальных ссылок здесь нет.",
-          "en": "Checked on 25 November 2026. No referral links here."
-        }
+          "ru": "Ссылки проверены {checked}. Реферальных ссылок здесь нет.",
+          "en": "Links checked on {checked}. No referral links here."
+        },
+        "checked": "2026-11-25"
       },
       "contact": {
         "title": {
