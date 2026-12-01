@@ -11,7 +11,8 @@
 // The list container itself gets data-edit-list (set in overlay.js).
 // edit=false (the public render) emits none of these → output is byte-identical.
 
-import { pick, NEW_TAB, outMark, fmtDate } from './i18n.js';
+import { pick, NEW_TAB, outMark, fmtDate, pluralRu } from './i18n.js';
+import { factsOf, fillFacts } from './facts.js';
 import { viewsLabel, noteKind } from './notes-feed.js';
 import { noteUrl } from './articles.js';
 import { escapeHtml, escapeAttr, isExternal, safeHref, renderInline, renderCtx, renderProse } from './markdown.js';
@@ -121,30 +122,41 @@ export function counters(doc, lang) {
   return out;
 }
 
-// Russian plural for a counted noun: 1 подписчик · 2 подписчика · 5 подписчиков.
-export function pluralRu(n, forms) {
-  const a = Math.abs(Math.floor(n)) % 100;
-  const b = a % 10;
-  if (a > 10 && a < 20) return forms[2];
-  if (b > 1 && b < 5) return forms[1];
-  if (b === 1) return forms[0];
-  return forms[2];
-}
+// pluralRu lives in i18n.js (facts.js declines «лет» with it); re-exported for
+// the callers that import it from here.
+export { pluralRu };
 
 // The subscribers total is live, so its RU unit must agree with whatever
 // number arrives («6 069 подписчиков», «5 772 подписчика»). Recognised nouns
 // are declined from the stored unit; anything else (and EN) passes through.
-const RU_PLURALS = [['подписчик', 'подписчика', 'подписчиков'], ['подписка', 'подписки', 'подписок']];
+// The counted figures (v4.13.0) decline too: «лет в IT» (21 год, 22 года),
+// «своих проектов» (1 свой проект, 3 своих проекта) — a form may be a phrase.
+const RU_PLURALS = [
+  ['подписчик', 'подписчика', 'подписчиков'],
+  ['подписка', 'подписки', 'подписок'],
+  ['год', 'года', 'лет'],
+  ['свой проект', 'своих проекта', 'своих проектов'],
+];
 export function unitFor(unit, lang, total) {
   if (lang !== 'ru' || total == null) return unit;
   const n = Number(String(total).replace(/\D/g, ''));
   if (!Number.isFinite(n) || !String(total).replace(/\D/g, '')) return unit;
-  // The counted noun is the first word: «подписчиков в Telegram» (/collaborate)
-  // declines «подписчиков» and keeps the rest.
-  const [head, ...rest] = String(unit).trim().split(' ');
-  const forms = RU_PLURALS.find((f) => f.includes(head));
-  return forms ? [pluralRu(n, forms), ...rest].join(' ') : unit;
+  // The counted noun opens the unit: «подписчиков в Telegram» (/collaborate)
+  // declines «подписчиков» and keeps the rest. Words may be joined by a no-break space.
+  const text = String(unit).trim();
+  const words = text.replace(/\u00a0/g, ' ');
+  for (const forms of RU_PLURALS) {
+    const form = forms.find((f) => words === f || words.startsWith(f + ' '));
+    if (form) return pluralRu(n, forms) + text.slice(form.length);
+  }
+  return unit;
 }
+
+// A figure the site counts (v4.13.0, facts.js): «лет в IT» from the career,
+// «своих проектов» from the two project lists. The number is never typed, so
+// the editor offers no leaf for it; the unit and the aside stay editable, and
+// the aside may name the figures ({since}, {live}).
+const COUNTED = { years: 'years', projects: 'projects' };
 
 function statBlock(s, lang, doc, edit, path) {
   if (s.kind === 'subscribers') {
@@ -162,11 +174,17 @@ function statBlock(s, lang, doc, edit, path) {
   // A figure may lead to the section that holds what it counts («8 своих
   // проектов» → #projects, v4.6.0): the figure and its words are one link.
   const href = !edit && s.href ? safeHref(pick(s.href, lang) || s.href) : '';
-  const figure = `<div class="v4-stat-value"${eText(edit, path + '.value')}>${escapeHtml(pick(s.value, lang))}</div>
-        <div class="v4-stat-unit"${eText(edit, path + '.unit')}>${escapeHtml(pick(s.unit, lang))}</div>`;
+  const counted = COUNTED[s.kind];
+  const f = counted ? factsOf(doc) : null;
+  const n = f ? f[counted] : null;
+  const value = n != null ? fmtNum(n, lang) : escapeHtml(pick(s.value, lang));
+  const unit = pick(s.unit, lang);
+  const aside = pick(s.aside, lang);
+  const figure = `<div class="v4-stat-value"${n != null ? '' : eText(edit, path + '.value')}>${value}</div>
+        <div class="v4-stat-unit"${eText(edit, path + '.unit')}>${escapeHtml(edit || n == null ? unit : unitFor(unit, lang, n))}</div>`;
   return `<div class="v4-stat"${eItem(edit, path)}>
         ${href ? `<a class="v4-stat-link" href="${escapeAttr(href)}">${figure}</a>` : figure}
-        <div class="v4-stat-aside"${eText(edit, path + '.aside')}>${escapeHtml(pick(s.aside, lang))}</div>
+        <div class="v4-stat-aside"${eText(edit, path + '.aside')}>${escapeHtml(edit ? aside : fillFacts(aside, factsOf(doc), lang))}</div>
       </div>`;
 }
 
@@ -256,7 +274,11 @@ function productCard(it, lang, edit, path) {
   const ver = log
     ? `<a href="${escapeAttr(log)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeAttr(what + NEW_TAB[lang === 'en' ? 'en' : 'ru'])}">${version}</a>`
     : `<span${eText(edit, path + '.version')}>${version}</span>`;
-  return `<article class="v4-product"${eItem(edit, path)}>
+  // The whole card is the way in (v4.13.0, owner: a reader who does not see
+  // where to press still lands on the product): the name's link reaches over
+  // the card (.v4-product--link in styles.css), the version stays its own link.
+  const whole = !edit && href ? ' v4-product--link' : '';
+  return `<article class="v4-product${whole}"${eItem(edit, path)}>
           <div class="v4-product-head">
             <h3 class="v4-product-name"${eText(edit, path + '.name')}>${link}</h3>
             <span class="v4-product-meta"><span${eText(edit, path + '.tag')}>${kind}</span>${
@@ -297,9 +319,11 @@ export function channelItem(it, lang, doc) {
 }
 
 // --- /privacy (structured) ---
-// «Мои инструменты» are the homepage product cards — the same card, version
-// and description synced from GitHub by sync-products.mjs. (Until v4.11.0 a
-// tool that was not ready, Good Pass, stood there as a pale «скоро» card.)
+// «Мои инструменты» are the homepage's product cards themselves (v4.13.0): the
+// section names them by repo, and the cards come from the home doc — one card
+// per product, synced from GitHub by sync-products.mjs, never a copy to keep
+// in step. (Until v4.11.0 a tool that was not ready, Good Pass, stood there
+// as a pale «скоро» card; until v4.13.0 the cards were copies in this doc.)
 
 // An off-site link inside a block of facts or a line of meta. `mark: false`
 // leaves the «↗» out where every link of the block leaves the site (the kit's
@@ -311,25 +335,35 @@ function extLink(l, lang, { mark = true } = {}) {
   return `<a href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer">${renderInline(pick(l.label, lang))}${tail}</a>`;
 }
 
+// The words of a kit row's facts (v4.13.0, owner: «Платформа», «Аналоги»).
 const KIT_TERMS = {
-  ru: { audit: 'Аудит', none: 'публичного нет', code: 'Код', os: 'Где работает', alt: 'Ещё' },
-  en: { audit: 'Audit', none: 'none published', code: 'Code', os: 'Runs on', alt: 'Also' },
+  ru: { audit: 'Аудит', none: 'публичного нет', code: 'Код', os: 'Платформа', alt: 'Аналоги' },
+  en: { audit: 'Audit', none: 'none published', code: 'Code', os: 'Platform', alt: 'Alternatives' },
 };
 
-// The address a kit row's button leads to, as a reader checks it in the
-// address bar: the host without «www.».
-export function kitHost(href) {
-  try { return new URL(href).hostname.replace(/^www\./, ''); } catch { return ''; }
+// The newest audit of an app (v4.13.0, owner: the latest one is enough): the
+// one whose label names the latest year; of two from the same year, the one
+// listed first. The doc keeps them all.
+export function latestAudit(audits) {
+  let best = null;
+  let bestYear = -1;
+  for (const a of audits || []) {
+    const years = String(pick(a && a.label, 'en') || '').match(/\b(?:19|20)\d{2}\b/g) || [];
+    const year = years.length ? Math.max(...years.map(Number)) : 0;
+    if (year > bestYear) { best = a; bestYear = year; }
+  }
+  return best;
 }
 
-// «Джентльменский набор»: one ROW per app — everything about it on one line of
-// the page. Left: the name, what it is and what it costs, and the one way in —
-// a small button to the official site («Скачать →», the action is the doc's
-// `cta.label`) with the site's address beside it, so a reader sees where the
-// download comes from. Middle: why this one. Right: the proof as links — the
-// independent audits, the source code, the platforms, the alternatives.
-// (v4.11.0: the name was the link and the address a «Сайт» line among the
-// facts — nothing told a reader where to press. The owner chose the button.)
+// «Проверенные приложения»: one ROW per app — everything about it on one line
+// of the page. Left: the name, what it is and what it costs, and the one way
+// in — a small button to the official site («Скачать →», the action is the
+// doc's `cta.label`). Middle: why this one. Right: the proof as links — the
+// latest independent audit, the source code, the platforms, the alternatives.
+// The section's lead says every button leads to the official site (v4.13.0:
+// the site's address beside each button was dropped, owner). An app with no
+// public audit says so in its own row — `unaudited: true` on the item; until
+// v4.13.0 it stood alone in a group of its own with a note.
 function kitRow(it, lang) {
   const l = lang === 'en' ? 'en' : 'ru';
   const t = KIT_TERMS[l];
@@ -338,9 +372,8 @@ function kitRow(it, lang) {
   const kind = [pick(it.tag, lang), pick(it.price, lang)].filter(Boolean).map((x) => renderInline(x)).join(' · ');
   const link = (x) => extLink(x, lang, { mark: false });
   const rows = [];
-  // A row without an audit says so in the same place — it only appears in a
-  // group marked `unaudited` (tests/privacy.test.mjs keeps it there).
-  rows.push([t.audit, (it.audits || []).length ? it.audits.map(link).join('; ') : t.none]);
+  const audit = latestAudit(it.audits);
+  rows.push([t.audit, audit ? link(audit) : t.none]);
   if (it.source) rows.push([t.code, link(it.source)]);
   if (it.platforms) rows.push([t.os, renderInline(pick(it.platforms, lang))]);
   if ((it.alternatives || []).length) rows.push([t.alt, it.alternatives.map(link).join(', ')]);
@@ -348,11 +381,9 @@ function kitRow(it, lang) {
   // screen reader hears which app it is for and that a new tab opens, not
   // «Скачать» twelve times (the visible label is the start of that name).
   const label = href ? String(pick(it.cta.label, lang) || '') : '';
-  const host = href ? kitHost(href) : '';
   const named = `${plainLabel(label)} ${plainLabel(it.name)}${NEW_TAB[l]}`;
   const get = href
-    ? `\n              <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeAttr(named)}">${escapeHtml(label)}</a>${
-      host ? ` <span class="v4-kit-site">${escapeHtml(host)}</span>` : ''}</p>`
+    ? `\n              <p class="v4-kit-get"><a class="v4-btn v4-btn--sm" href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeAttr(named)}">${escapeHtml(label)}</a></p>`
     : '';
   return `<article class="v4-kit-row">
             <div class="v4-kit-id">
@@ -567,12 +598,15 @@ export const renderers = {
             </div>`;
   },
 
-  collabAbout: (doc, lang) => {
+  // The lead opens with the years in tech: `{years}` (facts.js), the homepage's
+  // figure: _middleware.js attaches the home doc to this one as `_home`.
+  collabAbout: (doc, lang, edit) => {
     const s = doc.sections.about;
+    const prose = pick(s.prose, lang);
     return `<div class="v4-body">
           <div class="v4-body-aside"></div>
           <div class="v4-prose">
-            ${renderProse(pick(s.prose, lang))}
+            ${renderProse(edit ? prose : fillFacts(prose, factsOf(doc), lang))}
             ${liList(s.points, lang, 'v4-list v4-list--spaced')}
             <p class="v4-collab-clients">${renderInline(pick(s.clients, lang))}</p>
             ${s.proof ? `<p class="v4-collab-clients">${renderInline(pick(s.proof, lang))}</p>` : ''}
@@ -748,24 +782,27 @@ export const renderers = {
       k ? `\n        <p class="v4-terms" id="consulting">${escapeHtml(pick(k.text, lang))} <a href="${escapeAttr(safeHref(pick(k.href, lang)))}">${escapeHtml(pick(k.label, lang))}<span aria-hidden="true">&nbsp;→</span></a></p>` : ''}`;
   },
 
-  // /privacy «Мои инструменты»: a lead line, then the cards.
+  // /privacy «Мои инструменты»: the homepage's product cards, named by repo in
+  // `repos` (v4.13.0) — the home doc is attached as `_home` (_middleware.js,
+  // the /admin preview, the static twins). No lead: the cards say it.
   privacyTools: (doc, lang) => {
     const s = doc.sections.tools || {};
-    const lead = pick(s.prose, lang);
-    const cards = (s.items || []).map((it, i) => productCard(it, lang, false, 'sections.tools.items.' + i));
-    return `${lead ? `<p class="v4-tagline v4-tagline--compact">${renderInline(lead)}</p>\n        ` : ''}<div class="v4-products">
+    const home = doc._home && doc._home.sections && doc._home.sections.products;
+    const all = (home && home.items) || [];
+    const cards = (s.repos || [])
+      .map((repo) => all.find((it) => it && it.repo === repo))
+      .filter(Boolean)
+      .map((it) => productCard(it, lang, false, ''));
+    return `<div class="v4-products">
           ${cards.join('\n          ')}
         </div>`;
   },
 
-  // /privacy «Джентльменский набор»: how the list was made (block prose), the
-  // cards in groups by task, then the date the list was checked. A group may
-  // carry a note under its caption — the group of the open-source tools that
-  // have no audit yet explains why it is there.
+  // /privacy «Проверенные приложения» (the kit): how the list is made (block
+  // prose), the rows in groups by task, then the date the list was checked.
   privacyKit: (doc, lang) => {
     const s = doc.sections.kit || {};
-    const groups = (s.groups || []).map((g) => `<h3 class="v4-h3">${renderInline(pick(g.heading, lang))}</h3>${
-      pick(g.note, lang) ? `\n        <p class="v4-kit-note">${renderInline(pick(g.note, lang))}</p>` : ''}
+    const groups = (s.groups || []).map((g) => `<h3 class="v4-h3">${renderInline(pick(g.heading, lang))}</h3>
         <div class="v4-kit">
           ${(g.items || []).map((it) => kitRow(it, lang)).join('\n          ')}
         </div>`).join('\n        ');

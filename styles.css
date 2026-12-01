@@ -640,6 +640,37 @@
   color: var(--v4-orange-text);
 }
 
+/* A product of mine is one link (v4.13.0, owner: a reader who does not see
+   where to press still lands on the product). The name's link reaches over
+   the whole card, so a press anywhere on it opens the product, and the
+   pointer over the card is the pointer over the name: the name takes the
+   orange, as it did alone — the card itself still answers nothing. The
+   version is its own link (the changelog) above that layer. A keyboard
+   reaches the name, and the focus ring frames the card it opens. */
+.v4-product--link {
+  position: relative;
+}
+
+.v4-product--link .v4-product-name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.v4-product--link .v4-product-meta a {
+  position: relative;
+  z-index: 1;
+}
+
+.v4-page .v4-product--link .v4-product-name a:focus-visible {
+  outline: none;
+}
+
+.v4-page .v4-product--link .v4-product-name a:focus-visible::after {
+  outline: 2px solid var(--v4-orange);
+  outline-offset: 2px;
+}
+
 .v4-product-desc {
   flex: 1;
   margin: 0 0 24px;
@@ -855,12 +886,27 @@
   text-align: right;
 }
 
+/* Two buttons (/collaborate: e-mail and Telegram, v4.9.0) stand one under the
+   other at the width of the wider one, on the same right edge as the lines
+   under them. As a wrapping row they fell into two widths, each pinned to
+   the left, under a line pinned to the right (owner, 2026-12-01). */
+.v4-contact-act .v4-cta-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
 .v4-contact-reply,
 .v4-contact-alt {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
   color: var(--v4-muted);
+}
+
+/* The line under the sentence (the place and languages) keeps a gap from it. */
+.v4-contact-note + .v4-contact-reply {
+  margin-top: 8px;
 }
 
 .v4-contact-alt + .v4-contact-reply {
@@ -928,17 +974,6 @@
   margin-top: 48px;
 }
 
-/* A note under the caption of a group (why the last group is an exception):
-   the secondary line, so the group reads like the others — a caption, the
-   rule, the rows. */
-.v4-h3 + .v4-kit-note {
-  max-width: 78ch;
-  margin: 0 0 12px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--v4-muted);
-}
-
 .v4-kit-row {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr) minmax(0, 340px);
@@ -968,22 +1003,10 @@
   color: var(--v4-muted);
 }
 
-/* The one way in: a small button to the official site and, beside it, the
-   site's address in the secondary line — what a reader checks in the address
-   bar. A long address goes under the button. */
+/* The one way in: a small button to the official site. The section's lead
+   says every button leads there (v4.13.0: the address beside the button went). */
 .v4-kit-get {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
   margin: 12px 0 0;
-}
-
-.v4-kit-site {
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--v4-muted);
-  overflow-wrap: anywhere;
 }
 
 .v4-kit-desc {
@@ -991,7 +1014,7 @@
   max-width: 62ch;
 }
 
-/* The proof: a line a fact — «Аудит: …», «Код: …», «Где работает: …» — the
+/* The proof: a line a fact — «Аудит: …», «Код: …», «Платформа: …» — the
    term in the secondary ink, the value a link. */
 .v4-kit-facts {
   display: flex;

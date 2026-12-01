@@ -59,8 +59,8 @@
   <link rel="stylesheet" href="/ds/v1/fonts.css?v=499be680" />
   <link rel="stylesheet" href="/ds/v1/tokens.css?v=50fa198d" />
   <link rel="stylesheet" href="/ds/v1/base.css?v=03b78c6e" />
-  <link rel="stylesheet" href="/ds/v1/components.css?v=418882f6" />
-  <link rel="stylesheet" href="/styles.css?v=c4ee92d4" />
+  <link rel="stylesheet" href="/ds/v1/components.css?v=e3070e59" />
+  <link rel="stylesheet" href="/styles.css?v=2b7b0081" />
   <script data-cfasync="false">
     (function () {
       var d = document.documentElement;
@@ -356,13 +356,15 @@
           <div class="v4-body-aside"></div>
           <div class="v4-prose" data-cms-list="usesPrinciples">
   <h3 class="v4-h3">Зачем он</h3>
-              <p>Это не визитка и не портфолио. Здесь я собираю то, что делаю, пишу и чем пользуюсь, и отношусь к сайту как к продукту: у него есть версии, история изменений и пользователь. Пользователь в первую очередь я сам, но надеюсь, что пригодится и вам.</p><p>Отсюда простое правило: у каждого решения должна быть причина. «Потому что у всех так» и «потому что красиво» — не причины.</p>
+              <p>Это не визитка и не портфолио. Здесь я собираю то, что делаю, пишу и чем пользуюсь, и отношусь к сайту как к продукту: у него есть версии, история изменений и пользователь. Пользователь в первую очередь я сам, но надеюсь, что пригодится и вам.</p>
               <h3 class="v4-h3">Что для меня важно</h3>
-              <ul class="v4-list"><li><strong>Приватность.</strong> На сайте нет cookies, трекеров и аналитики. Я делаю сервисы про приватность и не могу при этом следить за читателями. Проверить легко: DevTools → Network.</li><li><strong>Честность.</strong> Версия в подвале ведёт на историю изменений. Реферальные ссылки помечены. Рядом с общим числом подписчиков — сколько их на каждой площадке.</li><li><strong>Доступность.</strong> Есть режим высокого контраста, текст читается с телефона без зума, всё работает с клавиатуры.</li><li><strong>Ничего лишнего.</strong> Никаких всплывающих окон, рассылок, чат-ботов и анимаций ради анимаций. Один акцентный цвет и одна кнопка в блоке.</li></ul>
+              <ul class="v4-list"><li><strong>Приватность.</strong> На сайте нет cookies, трекеров и аналитики. Я делаю сервисы про приватность и не могу при этом следить за читателями. Проверить легко: DevTools → Network.</li><li><strong>Честность.</strong> Версия в подвале ведёт на историю изменений. Реферальные ссылки помечены. Рядом с общим числом подписчиков — сколько их на каждой площадке.</li><li><strong>Доступность.</strong> Есть режим высокого контраста, текст читается с телефона без зума, всё работает с клавиатуры.</li><li><strong>Ничего лишнего.</strong> Никаких всплывающих окон, рассылок, чат-ботов и анимаций ради анимаций. Один акцентный цвет и одна кнопка в блоке.</li><li><strong>Внимание — в последнюю очередь.</strong> Мои боты молчат, пока всё хорошо. Если нужно ваше участие — объясняют, что произошло и что сделать.</li><li><strong>Модульность.</strong> Сервисы работают поодиночке и вместе: SocialTracker подключается к TofsDevOps, и всё главное видно в одном сообщении.</li></ul>
               <h3 class="v4-h3">Откуда такой вид</h3>
               <p>Ориентир — Дитер Рамс и Braun: бумажный фон, чёрный текст, один оранжевый акцент и сетка без украшений. Мне близка его мысль, что хороший дизайн — это как можно меньше дизайна.</p><p>Шрифт — IBM Plex: у него открытая лицензия и одна из лучших кириллиц среди бесплатных шрифтов. Оранжевый здесь не бренд, а сигнал: им отмечено то, что активно прямо сейчас, — текущая страница и выбранная тема.</p>
+              <h3 class="v4-h3">Что обновляется само</h3>
+              <ul class="v4-list"><li><strong>Цифры.</strong> Годы в IT и число проектов сайт считает сам — по списку мест работы и проектов на главной.</li><li><strong>Подписчики.</strong> Раз в день <a href="/social-tracker">SocialTracker</a> собирает числа в Telegram, LinkedIn, YouTube и Instagram и присылает их сайту. Резкий провал на одной площадке сайт принимает только со второго раза, так что сбой чтения на страницу не попадает.</li><li><strong>Проекты.</strong> Название, описание и версия карточки берутся из README и релизов на GitHub, а на «Приватности» стоят те же карточки, что на главной.</li><li><strong>Публикации.</strong> Три последние на главной, темы и RSS собираются из ленты сами. Заметку из админки можно сразу отправить в Telegram-канал.</li><li><strong>Поисковики.</strong> После каждой правки Bing и Яндекс узнают о ней по IndexNow, не дожидаясь обхода.</li><li><strong>Присмотр.</strong> За доступностью сайта, сертификатом и видимостью в поиске следит <a href="/tofsdevops">TofsDevOps</a> и пишет мне, если что-то не так.</li></ul>
               <h3 class="v4-h3">Как это сделано</h3>
-              <p>Обычные HTML, CSS и немного JavaScript, без фреймворков и сборщиков. Сайт живёт на Cloudflare Pages, тексты лежат в базе Cloudflare, и я правлю их в своей админке прямо на странице.</p><p>Код пишу вместе с Claude Code. Принципы и решения — мои, исполнение — его. Без чёткого брифа ИИ выдаёт что-то среднее, с брифом — то, что нужно.</p><p>Код открыт: вот <a href="https://github.com/morgunovtech/about-me-page" target="_blank" rel="noopener noreferrer">репозиторий на GitHub</a>, а у каждой версии есть запись в <a href="https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">истории изменений</a>. Если что-то сломано или читается странно — <a href="/thanks#bug">напишите мне</a>.</p>
+              <p>Обычные HTML, CSS и немного JavaScript — без фреймворков, сборщиков и npm-зависимостей. Сайт живёт на Cloudflare Pages: страницы собираются на серверах Cloudflare из текстов в хранилище KV и кэшируются там же. Тексты я правлю в своей админке прямо на странице, и правка видна сразу, без деплоя.</p><p>Дизайн-система одна на всё семейство: те же шрифты, цвета и шапка у <a href="https://fprint.morgunov.tech/" target="_blank" rel="noopener noreferrer">Fingerprint</a>, <a href="https://foundyou.morgunov.tech/" target="_blank" rel="noopener noreferrer">Found You</a> и статус-страницы TofsDevOps.</p><p>Код пишу вместе с Claude Code. Принципы и решения — мои, исполнение — его. Каждое изменение проходит через pull request и автоматические проверки: тесты, сверку русской и английской версий, поиск утёкших ключей.</p><p>Код открыт: вот <a href="https://github.com/morgunovtech/about-me-page" target="_blank" rel="noopener noreferrer">репозиторий на GitHub</a>, а у каждой версии есть запись в <a href="https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">истории изменений</a>. Если что-то сломано или читается странно — <a href="/thanks#bug">напишите мне</a>.</p>
 </div>
         </div>
       </section>
@@ -370,8 +372,8 @@
     </main>
 
     <footer class="v4-foot">
-      <span><a class="v4-build" href="https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.12.2</a>&nbsp;· <a href="/thanks">Сказать спасибо или сообщить об&nbsp;ошибке</a></span>
-      <span class="v4-foot-privacy">Без cookies, трекеров и&nbsp;аналитики</span>
+      <span><a class="v4-build" href="https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.13.0</a>&nbsp;· <a href="/thanks">Сказать спасибо или сообщить об&nbsp;ошибке</a></span>
+      <a class="v4-foot-privacy" href="/uses#principles">Без cookies, трекеров и&nbsp;аналитики</a>
     </footer>
   </div>
   <script type="application/ld+json" data-cms-jsonld>

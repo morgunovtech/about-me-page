@@ -19,6 +19,16 @@ export function pick(v, lang) {
   return v;
 }
 
+// Russian plural for a counted noun: 1 подписчик · 2 подписчика · 5 подписчиков.
+export function pluralRu(n, forms) {
+  const a = Math.abs(Math.floor(n)) % 100;
+  const b = a % 10;
+  if (a > 10 && a < 20) return forms[2];
+  if (b > 1 && b < 5) return forms[1];
+  if (b === 1) return forms[0];
+  return forms[2];
+}
+
 // Resolve a dotted path ("hero.tagline", "sections.about.prose") into the doc.
 export function resolvePath(doc, path) {
   return path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), doc);

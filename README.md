@@ -14,7 +14,7 @@ Pure static HTML/CSS/JS. **No build step, no npm, no framework.** Hosted on Clou
   - **`/consulting`** — consulting formats and prices, strategic consulting, how I work;
   - **`/collaborate`** — partnerships & media: what I am open to outside paid consulting;
   - **`/uses`** — hardware, software and how this site is built (`/about` redirects here);
-  - **`/privacy`** — my privacy tools and the essential kit: open-source apps with a published independent audit (`privacy.morgunov.tech` redirects here — a Redirect Rule in the zone);
+  - **`/privacy`** — my privacy tools and vetted apps: open source, with a published independent audit (`privacy.morgunov.tech` redirects here — a Redirect Rule in the zone);
   - **`/thanks`** — how to say thanks and where to report a mistake;
   - **`/social-tracker`** — the page of my open-source Telegram bot [SocialTracker](https://github.com/morgunovtech/social-tracker-bot): what it does, your data, the cost, how to install it;
   - **`/tofsdevops`** — the page of my open-source Telegram bot [TofsDevOps](https://github.com/morgunovtech/Tofs_DevOps_bot): what it does, your data, the cost, two ways to install it

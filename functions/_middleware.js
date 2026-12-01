@@ -6,6 +6,7 @@
 // asset layer / CDN cache.
 
 import { loadDoc, loadSubscribers } from './_lib/content.js';
+import { HOME_PAGES } from './_lib/facts.js';
 import { loadHomeFeed, loadPublishedArticles } from './_lib/render-notes.js';
 import { overlay } from './_lib/overlay.js';
 import { renderPageJsonLd } from './_lib/jsonld.js';
@@ -119,15 +120,18 @@ async function handle(context) {
     // «Публикации» block (the three newest /notes feed entries); /collaborate
     // its «Аудитория» figures (v4.6.0) and «Примеры работ», picked from the
     // published notes and the `notes` doc's external materials (v4.7.0).
+    // /consulting names the years in tech (`{years}`), /privacy shows the
+    // homepage's product cards: both read the home doc (facts.js, v4.13.0).
     const isHome = route.page === 'home';
     const isCollab = route.page === 'collaborate';
-    const [response, doc, subs, feed, articles, notesDoc] = await Promise.all([
+    const [response, doc, subs, feed, articles, notesDoc, homeDoc] = await Promise.all([
       next(),
       loadDoc(env, route.page),
       isHome || isCollab ? loadSubscribers(env) : null,
       isHome ? loadHomeFeed(env, route.lang) : null,
       route.page === 'privacy' || isCollab ? loadPublishedArticles(env) : null,
       isCollab ? loadDoc(env, 'notes') : null,
+      HOME_PAGES.has(route.page) ? loadDoc(env, 'home') : null,
     ]);
     if (!(response.headers.get('content-type') || '').includes('text/html')) {
       return response;
@@ -137,6 +141,7 @@ async function handle(context) {
     if (feed) doc._feed = feed;
     if (articles) doc._articles = articles;
     if (notesDoc) doc._notes = notesDoc;
+    if (homeDoc) doc._home = homeDoc;
     doc._build = buildOf(env);
 
     const transformed = overlay(response, doc, route.lang, false, (d, l) => renderPageJsonLd(d, l, route.page));

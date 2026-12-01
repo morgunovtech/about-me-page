@@ -3,6 +3,7 @@
 // share/meta tags. Mirrors the schema the site already publishes.
 
 import { pick } from './i18n.js';
+import { factsOf, fillFacts } from './facts.js';
 import { ORIGIN } from './site.js';
 
 const HERO_IMAGE = ORIGIN + '/images/Hero_Photo.webp';
@@ -50,7 +51,8 @@ export function renderJsonLd(doc, lang) {
     name: pick(doc.hero.name, lang),
     alternateName: pick(seo.alternateName, lang),
     jobTitle: seo.jobTitle,
-    description: pick(seo.personDescription, lang),
+    // «{years} in tech» — the figure the stats strip shows (facts.js).
+    description: fillFacts(pick(seo.personDescription, lang), factsOf(doc), lang),
     // One entity, one canonical url — the RU homepage — on both languages
     // (the WebPage node carries the language-specific url).
     url: ORIGIN + '/',

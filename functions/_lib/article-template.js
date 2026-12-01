@@ -77,12 +77,12 @@ const T = {
   },
 };
 
-const STYLES_VER = 'v=c4ee92d4';
+const STYLES_VER = 'v=2b7b0081';
 const SCRIPT_VER = 'v=f2317f0d';
 const FONTS_VER = 'v=499be680';
 const TOKENS_VER = 'v=50fa198d';
 const BASE_VER = 'v=03b78c6e';
-const COMPONENTS_VER = 'v=418882f6';
+const COMPONENTS_VER = 'v=e3070e59';
 
 const L = (lang) => (lang === 'en' ? 'en' : 'ru');
 const p = (lang, path) => (L(lang) === 'en' ? '/en' : '') + path;
@@ -219,7 +219,7 @@ function footChrome(lang, build) {
   // never starts with «·».
   return typo(`    <footer class="v4-foot">
       <span><a class="v4-build" href="${CHANGELOG_URL}" target="_blank" rel="noopener noreferrer">v${VERSION}</a> · <a href="${p(l, '/thanks')}">${t.thanks}</a></span>
-      <span class="v4-foot-privacy">${t.privacy}</span>
+      <a class="v4-foot-privacy" href="${p(l, '/uses')}#principles">${t.privacy}</a>
     </footer>`, l);
 }
 
