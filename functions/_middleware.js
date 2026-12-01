@@ -8,6 +8,7 @@
 import { loadDoc, loadSubscribers } from './_lib/content.js';
 import { HOME_PAGES } from './_lib/facts.js';
 import { loadLiveProducts, reposOf, scheduleRefresh, withLiveProducts } from './_lib/products.js';
+import { loadKitCheck, scheduleKitRefresh } from './_lib/kit.js';
 import { loadHomeFeed, loadPublishedArticles } from './_lib/render-notes.js';
 import { overlay } from './_lib/overlay.js';
 import { renderPageJsonLd } from './_lib/jsonld.js';
@@ -129,7 +130,9 @@ async function handle(context) {
     // the home doc) follow GitHub by themselves (v4.14.0, _lib/products.js): the
     // live record in KV gives every card with a `repo` its version and description.
     const hasCards = isHome || route.page === 'privacy';
-    const [response, loaded, subs, feed, articles, notesDoc, homeLoaded, live] = await Promise.all([
+    // /privacy's kit says when its links were last checked (v4.15.0, _lib/kit.js).
+    const isPrivacy = route.page === 'privacy';
+    const [response, loaded, subs, feed, articles, notesDoc, homeLoaded, live, kit] = await Promise.all([
       next(),
       loadDoc(env, route.page),
       isHome || isCollab ? loadSubscribers(env) : null,
@@ -138,6 +141,7 @@ async function handle(context) {
       isCollab ? loadDoc(env, 'notes') : null,
       HOME_PAGES.has(route.page) ? loadDoc(env, 'home') : null,
       hasCards ? loadLiveProducts(env) : null,
+      isPrivacy ? loadKitCheck(env) : null,
     ]);
     if (live) {
       // A missing or hour-old record is refreshed after the response; this page
@@ -145,6 +149,7 @@ async function handle(context) {
       // the next render picks the new record up).
       void scheduleRefresh(context, live, async () => reposOf(await loadDoc(env, 'home')));
     }
+    if (kit) void scheduleKitRefresh(context, kit);
     if (!(response.headers.get('content-type') || '').includes('text/html')) {
       return response;
     }
@@ -157,6 +162,7 @@ async function handle(context) {
     if (articles) doc._articles = articles;
     if (notesDoc) doc._notes = notesDoc;
     if (homeDoc) doc._home = homeDoc;
+    if (kit && kit.record) doc._kit = kit.record;
     doc._build = buildOf(env);
 
     const transformed = overlay(response, doc, route.lang, false, (d, l) => renderPageJsonLd(d, l, route.page));

@@ -13,6 +13,7 @@
 
 import { pick, NEW_TAB, outMark, fmtDate, pluralRu } from './i18n.js';
 import { factsOf, fillFacts } from './facts.js';
+import { kitCheckedDay } from './kit.js';
 import { viewsLabel, noteKind } from './notes-feed.js';
 import { noteUrl } from './articles.js';
 import { escapeHtml, escapeAttr, isExternal, safeHref, renderInline, renderCtx, renderProse } from './markdown.js';
@@ -261,7 +262,15 @@ function kindLabel(tag, lang) {
 // The version links the product's CHANGELOG.md on GitHub (v4.6.0), the way the
 // footer's build mark links this site's: a word of the line, no arrow; a screen
 // reader hears what is behind it.
+// A card with a `repo` takes its version and description from GitHub
+// (v4.14.0, _lib/products.js) on the public page, whatever the doc says: in
+// the editor those two are no leaves to type into, and the pointer says where
+// they are edited (v4.15.0). The name, the caption and the link stay the doc's.
+const FROM_GITHUB = 'Из GitHub: правится в README и CHANGELOG репозитория';
+const fromGitHub = (edit) => (edit ? ` title="${FROM_GITHUB}"` : '');
+
 function productCard(it, lang, edit, path) {
+  const synced = !!it.repo;
   const href = it.cta ? safeHref(pick(it.cta.href, lang) || it.cta.href) : '';
   const name = renderInline(it.name);
   const link = !edit && href
@@ -275,7 +284,7 @@ function productCard(it, lang, edit, path) {
     : `Что нового в ${plainLabel(it.name)} ${plainLabel(it.version)}`;
   const ver = log
     ? `<a href="${escapeAttr(log)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeAttr(what + NEW_TAB[lang === 'en' ? 'en' : 'ru'])}">${version}</a>`
-    : `<span${eText(edit, path + '.version')}>${version}</span>`;
+    : `<span${synced ? fromGitHub(edit) : eText(edit, path + '.version')}>${version}</span>`;
   // The whole card is the way in (v4.13.0, owner: a reader who does not see
   // where to press still lands on the product): the name's link reaches over
   // the card (.v4-product--link in styles.css), the version stays its own link.
@@ -286,7 +295,7 @@ function productCard(it, lang, edit, path) {
             <span class="v4-product-meta"><span${eText(edit, path + '.tag')}>${kind}</span>${
       version ? `&nbsp;· ${ver}` : ''}</span>
           </div>
-          <p class="v4-product-desc"${eText(edit, path + '.desc')}>${renderInline(pick(it.desc, lang))}</p>
+          <p class="v4-product-desc"${synced ? fromGitHub(edit) : eText(edit, path + '.desc')}>${renderInline(pick(it.desc, lang))}</p>
         </article>`;
 }
 
@@ -802,16 +811,20 @@ export const renderers = {
   },
 
   // /privacy «Проверенные приложения» (the kit): how the list is made (block
-  // prose), the rows in groups by task, then the date the list was checked.
+  // prose), the rows in groups by task, then the date its links were checked.
   privacyKit: (doc, lang) => {
     const s = doc.sections.kit || {};
     const groups = (s.groups || []).map((g) => `<h3 class="v4-h3">${renderInline(pick(g.heading, lang))}</h3>
         <div class="v4-kit">
           ${(g.items || []).map((it) => kitRow(it, lang)).join('\n          ')}
         </div>`).join('\n        ');
-    const note = pick(s.note, lang);
+    // «Ссылки проверены {checked}» (v4.15.0): the day of the last green weekly
+    // link check (_lib/kit.js), else the doc's own `checked`.
+    const day = kitCheckedDay(doc);
+    const when = day ? `<time datetime="${day}">${escapeHtml(fmtDate(day, lang))}</time>` : '';
+    const note = renderInline(pick(s.note, lang) || '').replace('{checked}', when);
     return `<div class="v4-prose">${renderProse(pick(s.prose, lang))}</div>
-        ${groups}${note ? `\n        <p class="v4-terms">${renderInline(note)}</p>` : ''}`;
+        ${groups}${note ? `\n        <p class="v4-terms">${note}</p>` : ''}`;
   },
 
   // /privacy «Статьи»: the published notes of the doc's `topic` (newest first),

@@ -50,7 +50,8 @@ test('product cards (v4.2.0): TofsDevOps first, bots then web apps; one line —
   assert.equal(renderers.products(flagged, 'ru', false), renderers.products(seed.home, 'ru', false));
   // The editor gets plain, editable leaves — no link to click through; the kind as stored.
   const edit = renderers.products(seed.home, 'ru', true);
-  assert.match(edit, /<span class="v4-product-meta"><span data-cms-text="sections\.products\.items\.0\.tag">BOT<\/span>&nbsp;· <span data-cms-text="sections\.products\.items\.0\.version">v\d+\.\d+<\/span><\/span>/);
+  // v4.15.0: the version of a card with a repo comes from GitHub — no leaf in the editor, a hover says where it is edited.
+  assert.match(edit, /<span class="v4-product-meta"><span data-cms-text="sections\.products\.items\.0\.tag">BOT<\/span>&nbsp;· <span title="Из GitHub: правится в README и CHANGELOG репозитория">v\d+\.\d+<\/span><\/span>/);
   assert.doesNotMatch(edit, /\.year"/);
   assert.doesNotMatch(edit, /<h3 class="v4-product-name"[^>]*><a /);
 });

@@ -206,9 +206,9 @@ export async function loadLiveProducts(env) {
   }
 }
 
-export function isFresh(record, now = Date.now()) {
+export function isFresh(record, now = Date.now(), maxAge = MAX_AGE) {
   const t = record && Date.parse(record.fetchedAt);
-  return Number.isFinite(t) && now - t < MAX_AGE * 1000;
+  return Number.isFinite(t) && now - t < maxAge * 1000;
 }
 
 // Fetch every repo and write the record. A repo that did not answer, or whose
@@ -247,22 +247,33 @@ export function mayRefresh(url) {
   return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h.endsWith('.localhost');
 }
 
-// From a public render: when the record is missing or stale, refresh it after
-// the response (ctx.waitUntil), never before it. `getRepos` is called only
-// when a refresh runs (it loads both card docs). → the job's promise | null.
-export function scheduleRefresh(ctx, live, getRepos, { fetchImpl = fetch, now = Date.now() } = {}) {
+// The shape every live record of the edge shares (the product cards; the
+// date of the kit's link check, _lib/kit.js): from a public render, when the
+// record is missing or stale, `run` refreshes it after the response
+// (ctx.waitUntil), never before it, once per lock, and only where mayRefresh.
+// `live` is what a load* function returned ({ record, ok }). → the job | null.
+export function refreshLater(ctx, live, { maxAge, lockKey, lockTtl, now = Date.now(), run }) {
   const env = ctx && ctx.env;
-  if (!live || !live.ok || !env || !env.CONTENT || isFresh(live.record, now)) return null;
+  if (!live || !live.ok || !env || !env.CONTENT || isFresh(live.record, now, maxAge)) return null;
   if (typeof ctx.waitUntil !== 'function' || !mayRefresh(ctx.request && ctx.request.url)) return null;
   const job = (async () => {
     try {
-      if (await env.CONTENT.get(LOCK_KEY)) return null;
-      await env.CONTENT.put(LOCK_KEY, String(now), { expirationTtl: LOCK_TTL });
-      return await refreshProducts(env, await getRepos(), { fetchImpl, now, prev: live.record });
+      if (await env.CONTENT.get(lockKey)) return null;
+      await env.CONTENT.put(lockKey, String(now), { expirationTtl: lockTtl });
+      return await run();
     } catch {
       return null; // the page is served; the next stale render tries again
     }
   })();
   ctx.waitUntil(job);
   return job;
+}
+
+// The product cards' record. `getRepos` is called only when a refresh runs
+// (it loads both card docs).
+export function scheduleRefresh(ctx, live, getRepos, { fetchImpl = fetch, now = Date.now() } = {}) {
+  return refreshLater(ctx, live, {
+    maxAge: MAX_AGE, lockKey: LOCK_KEY, lockTtl: LOCK_TTL, now,
+    run: async () => refreshProducts(ctx.env, await getRepos(), { fetchImpl, now, prev: live.record }),
+  });
 }

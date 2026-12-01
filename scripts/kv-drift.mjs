@@ -5,7 +5,8 @@
 // Save, and an /admin edit never reaches git by itself. This lists, page by
 // page, every field where the live doc and the seed differ — the two
 // directions look the same here, the dry run of kv-push.mjs tells them apart —
-// and how fresh the numbers pushed from outside are.
+// and how fresh the numbers pushed from outside and the records the edge
+// keeps by itself (stats:products, stats:kit) are.
 //
 //   node scripts/kv-drift.mjs     # exit 0 when in step, 1 on drift or stale numbers
 //
@@ -51,6 +52,31 @@ if (!subs) {
   const ok = Number.isFinite(hours) && hours <= STALE_HOURS;
   if (!ok) problems++;
   console.log(`${ok ? 'ok    ' : 'STALE '} stats:subscribers: pushed ${subs.updatedAt} (${Number.isFinite(hours) ? Math.round(hours) + ' h ago' : 'unknown'}) — ${counts}${held}`);
+}
+
+// The records the edge keeps by itself (v4.14.0, v4.15.0): the product cards
+// from GitHub, refreshed hourly on a visit; the date of the last green weekly
+// check of the kit's links (stale when no run has passed for two weeks: a
+// link is broken, or the workflow stopped).
+const age = (iso) => (Date.now() - Date.parse(iso)) / 36e5;
+const products = kvGet('stats:products');
+if (!products) {
+  console.log('ok     stats:products: no record yet — the cards show the doc until a visit fills it');
+} else {
+  const h = age(products.fetchedAt);
+  const ok = Number.isFinite(h) && h <= 48;
+  if (!ok) problems++;
+  const repos = Object.entries(products.items || {}).map(([r, e]) => `${r.split('/')[1]} ${e.version || '?'}`).join(' · ');
+  console.log(`${ok ? 'ok    ' : 'STALE '} stats:products: fetched ${products.fetchedAt} (${Number.isFinite(h) ? Math.round(h) + ' h ago' : 'unknown'}) — ${repos}`);
+}
+const kit = kvGet('stats:kit');
+if (!kit || !kit.checkedAt) {
+  console.log('ok     stats:kit: no green run read yet — /privacy shows the doc\'s own date');
+} else {
+  const d = age(kit.checkedAt) / 24;
+  const ok = Number.isFinite(d) && d <= 15;
+  if (!ok) problems++;
+  console.log(`${ok ? 'ok    ' : 'STALE '} stats:kit: links last checked ${kit.checkedAt.slice(0, 10)} (${Number.isFinite(d) ? Math.round(d) + ' d ago' : 'unknown'})${ok ? '' : ' — see the Kit links runs on GitHub'}`);
 }
 
 process.exit(problems ? 1 : 0);
