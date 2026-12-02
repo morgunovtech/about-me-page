@@ -70,13 +70,16 @@ if (!products) {
   console.log(`${ok ? 'ok    ' : 'STALE '} stats:products: fetched ${products.fetchedAt} (${Number.isFinite(h) ? Math.round(h) + ' h ago' : 'unknown'}) — ${repos}`);
 }
 const kit = kvGet('stats:kit');
+// Why the last ask of GitHub gave no date (v4.15.1): an HTTP status (403 — the
+// shared rate limit without GITHUB_API_TOKEN), 'no-run', 'bad-answer', 'network'.
+const why = kit && kit.error ? ` · last try ${kit.triedAt || '?'} failed: ${kit.error}` : '';
 if (!kit || !kit.checkedAt) {
-  console.log('ok     stats:kit: no green run read yet — /privacy shows the doc\'s own date');
+  console.log(`ok     stats:kit: no green run read yet — /privacy shows the doc's own date${why}`);
 } else {
   const d = age(kit.checkedAt) / 24;
   const ok = Number.isFinite(d) && d <= 15;
   if (!ok) problems++;
-  console.log(`${ok ? 'ok    ' : 'STALE '} stats:kit: links last checked ${kit.checkedAt.slice(0, 10)} (${Number.isFinite(d) ? Math.round(d) + ' d ago' : 'unknown'})${ok ? '' : ' — see the Kit links runs on GitHub'}`);
+  console.log(`${ok ? 'ok    ' : 'STALE '} stats:kit: links last checked ${kit.checkedAt.slice(0, 10)} (${Number.isFinite(d) ? Math.round(d) + ' d ago' : 'unknown'})${ok ? '' : ' — see the Kit links runs on GitHub'}${why}`);
 }
 
 process.exit(problems ? 1 : 0);
