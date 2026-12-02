@@ -11,6 +11,7 @@ import { pick, resolvePath } from './i18n.js';
 import { renderProse, safeHref, typo, typoText } from './markdown.js';
 import { renderJsonLd } from './jsonld.js';
 import { ORIGIN, BUILD } from './site.js';
+import { cardUrl } from './share-cards.js';
 const absolutize = (p) => (!p ? p : /^https?:\/\//i.test(p) ? p : ORIGIN + p);
 
 // A handler that throws mid-stream aborts the response AFTER the 200 status
@@ -80,7 +81,8 @@ export function overlay(response, doc, lang, edit = false, jsonld = renderJsonLd
     // Absolute-URL attribute (og/twitter image must be absolute).
     .on('[data-cms-abs]', guard((el) => {
       const v = pick(resolvePath(doc, el.getAttribute('data-cms-abs')), lang);
-      if (v) el.setAttribute('content', absolutize(String(v)));
+      // A share card's address carries the hash of its bytes (share-cards.js, v4.15.3).
+      if (v) el.setAttribute('content', cardUrl(absolutize(String(v))));
     }))
     // Swap an <img> to a single uploaded source; empty value keeps the template default.
     .on('[data-cms-img]', guard((el) => {

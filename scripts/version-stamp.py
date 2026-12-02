@@ -22,6 +22,13 @@ Stamping passes (the version, asset ?v=, image ?v=, the notes shell, site.js VER
      to refetch. Without this pass, every image swap previously needed
      manual `?v=N` bumps across both uses.html and en/uses.html.
 
+  4. **Share cards** (v4.15.3): every `/images/og-card-<name>.png` address in
+     the pages gets `?v=<sha1[:8]>` (added where it had none), and the same
+     hashes go to CARD_HASHES in functions/_lib/share-cards.js, which the
+     overlay and the notes shell use for the addresses they write. The docs
+     (KV, the seed) keep the plain name. A new card is a new URL, so Telegram
+     and LinkedIn fetch it again the next time they read the page.
+
 Usage:
     python3 scripts/version-stamp.py
 """
@@ -70,6 +77,10 @@ ASSETS = [
     ("ds/v1/chrome.js", re.compile(r'(/ds/v1/chrome\.js\?v=)[0-9a-fA-F]+')),
 ]
 IMAGE_GLOBS = ["images/uses/*.webp"]
+CARD_GLOB = "images/og-card-*.png"
+# A share card's address, with or without an old ?v= (pass 4).
+CARD_PATTERN = re.compile(r'(/images/)(og-card-[a-z0-9-]+\.png)(?:\?v=[0-9a-f]+)?')
+CARDS_JS = "functions/_lib/share-cards.js"
 # Matches any /images/uses/<name>.webp?v=<hash> reference. The filename
 # is captured separately so we can look up its content-hash per-file.
 IMAGE_PATTERN = re.compile(
@@ -108,6 +119,22 @@ def main() -> int:
     if image_hashes:
         print(f"  /images/uses/*.webp ({len(image_hashes)} files) hashed")
 
+    card_hashes = {p.name: short_hash(p) for p in sorted(ROOT.glob(CARD_GLOB))}
+    print(f"  /images/og-card-*.png ({len(card_hashes)} files) hashed")
+
+    def stamp_cards(text: str) -> tuple[str, int]:
+        """Give every share-card address its card's `?v=<sha1[:8]>`; count the changed ones."""
+        n = 0
+        def repl(m: re.Match) -> str:
+            nonlocal n
+            h = card_hashes.get(m.group(2))
+            if h is None:
+                return m.group(0)
+            out = f"{m.group(1)}{m.group(2)}?v={h}"
+            n += out != m.group(0)
+            return out
+        return CARD_PATTERN.sub(repl, text), n
+
     def stamp_images(text: str) -> tuple[str, int]:
         """Replace `/images/uses/<name>.webp?v=<old>` with `?v=<sha1[:8]>`."""
         def repl(m: re.Match) -> str:
@@ -134,7 +161,9 @@ def main() -> int:
             new_text, n = pat.subn(rf"\g<1>{h}", new_text)
             n_assets += n
         new_text, n_images = stamp_images(new_text)
-        if n_assets == 0 and n_images == 0:
+        new_text, n_cards = stamp_cards(new_text)
+        n_images += n_cards
+        if new_text == text:
             print(f"  NO-OP   {rel}")
             continue
         path.write_text(new_text, encoding="utf-8")
@@ -143,6 +172,22 @@ def main() -> int:
             f"(assets:{n_assets}, images:{n_images})"
         )
         total += n_assets + n_images
+
+    # Pass 4a: the share cards' hashes for the addresses the Functions write.
+    cards_js = ROOT / CARDS_JS
+    if cards_js.exists() and card_hashes:
+        text = cards_js.read_text(encoding="utf-8")
+        body = "".join(f"  '{name}': '{h}',\n" for name, h in card_hashes.items())
+        new_text, k = re.subn(r"(export const CARD_HASHES = \{\n)(?:  '[^']+': '[0-9a-f]+',\n)*(\};)", lambda m: m.group(1) + body + m.group(2), text)
+        if not k:
+            print(f"  FAILED {CARDS_JS}: no CARD_HASHES block", file=sys.stderr)
+            return 1
+        if new_text != text:
+            cards_js.write_text(new_text, encoding="utf-8")
+            print(f"  STAMPED {CARDS_JS} (cards:{len(card_hashes)})")
+            total += 1
+        else:
+            print(f"  NO-OP   {CARDS_JS}")
 
     # Pass 4: the article/notes shell embeds the same cache-busters as JS string
     # constants (functions/_lib/article-template.js). It isn't an HTML file, so

@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
 import { siteNav, notesIndexHtml, articleShell } from '../functions/_lib/article-template.js';
+import { cardUrl } from '../functions/_lib/share-cards.js';
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const MENU = {
@@ -221,7 +222,7 @@ test('/social-tracker (v4.4.0): the bot\'s page — install and code first, then
     assert.match(html, /<link rel="alternate" hreflang="en" href="https:\/\/s\.morgunov\.tech\/en\/social-tracker" \/>/, f);
     assert.match(html, /<link rel="alternate" hreflang="x-default" href="https:\/\/s\.morgunov\.tech\/social-tracker" \/>/, f);
     assert.match(html, new RegExp(`<meta property="og:url" content="${url}" />`), f);
-    const card = `https://s.morgunov.tech/images/og-card-social-tracker-${lang}.png`;
+    const card = cardUrl(`https://s.morgunov.tech/images/og-card-social-tracker-${lang}.png`);
     for (const tag of ['property="og:image"', 'name="twitter:image"']) assert.ok(html.includes(`<meta ${tag} content="${card}" />`), `${f}: ${tag}`);
     for (const tag of ['property="og:title"', 'property="og:description"', 'property="og:image:alt"', 'name="twitter:title"', 'name="twitter:description"', 'name="twitter:image:alt"', 'name="twitter:card"']) {
       assert.match(html, new RegExp(`<meta ${tag} content="[^"]+" />`), `${f}: ${tag}`);
@@ -310,7 +311,7 @@ test('/tofsdevops (v4.5.0): the bot\'s page, built like /social-tracker — two 
       assert.ok(html.includes(`<link rel="alternate" hreflang="${hl}" href="https://s.morgunov.tech${path}" />`), `${f}: ${hl}`);
     }
     assert.match(html, new RegExp(`<meta property="og:url" content="${url}" />`), f);
-    const card = `https://s.morgunov.tech/images/og-card-tofsdevops-${lang}.png`;
+    const card = cardUrl(`https://s.morgunov.tech/images/og-card-tofsdevops-${lang}.png`);
     for (const tag of ['property="og:image"', 'name="twitter:image"']) assert.ok(html.includes(`<meta ${tag} content="${card}" />`), `${f}: ${tag}`);
     const png = readFileSync(new URL(`../images/og-card-tofsdevops-${lang}.png`, import.meta.url));
     assert.equal(png.toString('ascii', 1, 4), 'PNG', f);

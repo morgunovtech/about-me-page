@@ -15,6 +15,7 @@ import { renderInline, escapeAttr } from '../functions/_lib/markdown.js';
 import { fillFromSeed, SEED_FILL } from '../functions/_lib/migrations.js';
 import { renderPageJsonLd } from '../functions/_lib/jsonld.js';
 import { PAGE_PATHS } from '../functions/_lib/cache.js';
+import { cardUrl } from '../functions/_lib/share-cards.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -305,7 +306,8 @@ test('/privacy has its own share card: the family template, 1200×630, per langu
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], path);
     const page = read(lang === 'en' ? 'en/privacy.html' : 'privacy.html');
     for (const tag of ['property="og:image"', 'name="twitter:image"']) {
-      assert.ok(page.includes(`<meta ${tag} data-cms-abs="share.image" content="https://s.morgunov.tech${path}" />`), `${lang}: ${tag}`);
+      // The address carries the card's hash (v4.15.3); the doc keeps the plain name.
+      assert.ok(page.includes(`<meta ${tag} data-cms-abs="share.image" content="${cardUrl('https://s.morgunov.tech' + path)}" />`), `${lang}: ${tag}`);
     }
   }
   // The site's own cards stay on the other pages.
