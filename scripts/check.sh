@@ -2,6 +2,7 @@
 # Zero-dependency verification harness (no npm, no package.json).
 #   1. syntax/parse check every .js (node --check)
 #   2. unit tests for pure functions (node --test)
+#   2a. the Python unittest of scripts/tg-previews.py (no network, no Telethon)
 #   3. RU/EN structural parity (check-sync.py)
 #   4. inline critical CSS ↔ external layer (check-critical.py)
 #   5. static twins ≡ seed render (render-static.mjs --check)
@@ -21,6 +22,13 @@ echo "  ok"
 
 echo "→ node --test (pure functions)"
 node --test tests/*.test.mjs
+
+echo "→ python unittest (scripts/tg-previews.py)"
+if python3 -m unittest discover -s tests -p '*_test.py' >/tmp/unittest.log 2>&1; then
+  echo "  ok"
+else
+  cat /tmp/unittest.log; exit 1
+fi
 
 echo "→ check-sync.py (RU/EN parity)"
 python3 scripts/check-sync.py >/dev/null
