@@ -16,6 +16,9 @@
 .wrangler/
 .dev.vars
 
+# Python bytecode (tests/tg_previews_test.py imports scripts/tg-previews.py)
+__pycache__/
+
 # Future-proof: never commit npm bits even though we don't use them
 node_modules/
 package-lock.json

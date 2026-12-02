@@ -66,6 +66,7 @@ python3 scripts/version-stamp.py           # build SHA + content-hash ?v= cache 
 node scripts/sync-products.mjs --write     # the seed's product cards from GitHub (the live cards follow GitHub by themselves)
 node scripts/kv-push.mjs home --yes        # put the seed doc live in KV, like an /admin Save (dry run without --yes)
 node scripts/kv-patch-notes.mjs scripts/patches/FILE.json --yes   # exact text corrections to notes, which live only in KV (dry run without --yes)
+uv run scripts/tg-previews.py --yes       # Telegram re-reads the link previews that changed: @WebpageBot, from the owner's account (dry run without --yes)
 ```
 
 Run `check.sh` before any commit — it catches an extra section in RU that's missing in EN,
@@ -120,6 +121,7 @@ The product cards on `/`, `/en/`, `/privacy` and `/en/privacy` follow their repo
 - Search engines: the Google Search Console domain property for morgunov.tech plus an address property for this site, the Yandex Webmaster site (its verification file sits in the repo root) and the Bing Webmaster import; the owner's TofsDevOps bot watches the site — remove it there.
 - An Anthropic API account and key (`ANTHROPIC_API_KEY`) — `/admin` calls `api.anthropic.com` for AI translate / proofread. Revoke the key in the Anthropic Console to tear down.
 - A Telegram bot from @BotFather (`TELEGRAM_BOT_TOKEN`), an admin of the channel in `TELEGRAM_CHANNEL` — `/admin` publishes notes through `api.telegram.org`. Remove the bot from the channel's admins and delete it (or revoke its token) in BotFather.
+- A Telegram API application on my.telegram.org/apps (the owner's account; `TG_API_ID` / `TG_API_HASH` in `.dev.vars`) and a signed-in Telegram session of the owner's account in `~/.local/state/tg-previews` on the owner's Mac, next to the record of sent previews — `scripts/tg-previews.py` sends the pages whose preview changed to @WebpageBot through them. To tear down: `uv run scripts/tg-previews.py --logout` (ends the session on Telegram's side and deletes its file), delete that folder, and the app on my.telegram.org/apps.
 - A SonarQube Cloud project for this repo, fed by the SonarQube Cloud GitHub App (automatic analysis, no config in the repo). Delete the project on sonarcloud.io and remove the repo from the app's access on GitHub.
 - The public pages call nothing outside Cloudflare. Only `/admin` does: the Anthropic API and the Telegram Bot API above, plus keyless reads of public `t.me` post pages and Telegram's CDN when importing a channel post.
 
