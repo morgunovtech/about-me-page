@@ -34,7 +34,7 @@ test('v4.9.0: six parts — the hero, interests, formats, selected work, audienc
   assert.equal(c.heroStats, undefined, 'no figures in the hero');
 });
 
-test('the hero: who he is in two short paragraphs, a real portrait, «Связаться со мной →» and «Чем я пользуюсь →»', () => {
+test('the hero: who he is in two short paragraphs, no portrait (v4.15.5), «Связаться со мной →» and «Чем я пользуюсь →»', () => {
   assert.match(c.hero.tagline.ru, /^Руковожу финтехом в Yandex Uzbekistan, разрабатываю open source сервисы/);
   assert.match(c.hero.tagline.en, /^I lead fintech at Yandex Uzbekistan, build open source services/);
   for (const [f, lang] of PAGES) {
@@ -43,7 +43,10 @@ test('the hero: who he is in two short paragraphs, a real portrait, «Связа
     assert.deepEqual(buttons, lang === 'en'
       ? ['<a class="v4-btn v4-btn-primary" href="#contact">Get in touch →</a>', '<a class="v4-btn" href="/en/uses">What I use →</a>']
       : ['<a class="v4-btn v4-btn-primary" href="#contact">Связаться со мной →</a>', '<a class="v4-btn" href="/uses">Чем я пользуюсь →</a>'], f);
-    assert.match(hero, /<img class="v4-portrait"[^>]*src="\/images\/Hero_Photo_640\.webp"[^>]*alt="(Портрет Семёна Моргунова|Portrait of Semyon Morgunov)"[^>]*loading="eager"/, f);
+    // v4.15.5 (owner): the homepage's portrait is not repeated here — the hero is the plain one.
+    assert.doesNotMatch(hero, /<img|v4-portrait/, f);
+    assert.doesNotMatch(read(f), /Hero_Photo/, f);
+    assert.equal(c.hero.portraitAlt, undefined);
     assert.doesNotMatch(hero, /v4-stat/, `${f}: no figures on the first screen`);
   }
 });

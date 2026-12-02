@@ -1392,10 +1392,6 @@
       "ctas": {
         "ru": "<a class=\"v4-btn v4-btn-primary\" href=\"#contact\">Связаться со мной →</a>\n<a class=\"v4-btn\" href=\"/uses\">Чем я пользуюсь →</a>",
         "en": "<a class=\"v4-btn v4-btn-primary\" href=\"#contact\">Get in touch →</a>\n<a class=\"v4-btn\" href=\"/en/uses\">What I use →</a>"
-      },
-      "portraitAlt": {
-        "ru": "Портрет Семёна Моргунова",
-        "en": "Portrait of Semyon Morgunov"
       }
     },
     "sections": {
