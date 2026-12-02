@@ -39,22 +39,35 @@ test('the workflow is the one the edge asks about: weekly, on main, read-only, t
   assert.match(KIT_RUNS_URL, /\/repos\/morgunovtech\/about-me-page\/actions\/workflows\/kit-links\.yml\/runs\?branch=main&status=success&per_page=1$/);
 });
 
-test('lastGreenRun: the newest green run on main, or null for anything else', async () => {
-  assert.equal(await lastGreenRun(runs('2026-12-07T04:30:00Z')), '2026-12-07T04:30:00Z');
-  assert.equal(await lastGreenRun(runs(null)), null);
-  assert.equal(await lastGreenRun(async () => new Response('rate limited', { status: 403 })), null);
-  assert.equal(await lastGreenRun(async () => { throw new Error('offline'); }), null);
-  assert.equal(await lastGreenRun(async () => new Response('{"workflow_runs":[{"updated_at":"soon"}]}')), null);
+test('lastGreenRun: the newest green run on main, or why there is none', async () => {
+  assert.deepEqual(await lastGreenRun(runs('2026-12-07T04:30:00Z')), { at: '2026-12-07T04:30:00Z' });
+  assert.deepEqual(await lastGreenRun(runs(null)), { error: 'no-run' });
+  assert.deepEqual(await lastGreenRun(async () => new Response('rate limited', { status: 403 })), { error: 403 });
+  assert.deepEqual(await lastGreenRun(async () => { throw new Error('offline'); }), { error: 'network' });
+  assert.deepEqual(await lastGreenRun(async () => new Response('{"workflow_runs":[{"updated_at":"soon"}]}')), { error: 'bad-answer' });
+  assert.deepEqual(await lastGreenRun(async () => new Response('<html>')), { error: 'bad-answer' });
+  // With the site's GITHUB_API_TOKEN the request is authenticated (5000 an hour); without it, not.
+  const seen = [];
+  const spy = async (url, init) => { seen.push(init.headers.authorization); return runs('2026-12-07T04:30:00Z')(url); };
+  await lastGreenRun(spy, 'ghp_test');
+  await lastGreenRun(spy);
+  assert.deepEqual(seen, ['Bearer ghp_test', undefined]);
 });
 
 test('the record keeps its date when GitHub does not answer, and refreshes after the response, once per lock, on production only', async () => {
   const env = { CONTENT: fakeKv({ [KIT_KEY]: { fetchedAt: '2026-12-01T00:00:00Z', checkedAt: '2026-11-30T04:30:00Z' } }) };
   const live = await loadKitCheck(env);
   assert.equal(live.ok, true);
-  // GitHub down: the old date stays, the fetch time moves (no retry storm).
-  const kept = await refreshKitCheck(env, { fetchImpl: async () => new Response('', { status: 503 }), now: NOW, prev: live.record });
-  assert.equal(kept.checkedAt, '2026-11-30T04:30:00Z');
-  assert.equal(kept.fetchedAt, new Date(NOW).toISOString());
+  // GitHub refuses (v4.15.1): the old date and fetch time stay, so the record stays stale and is
+  // tried again after the lock; the record says why. (v4.15.0 moved fetchedAt: six hours of the old date.)
+  const kept = await refreshKitCheck(env, { fetchImpl: async () => new Response('', { status: 403 }), now: NOW, prev: live.record });
+  assert.deepEqual(kept, { fetchedAt: '2026-12-01T00:00:00Z', checkedAt: '2026-11-30T04:30:00Z', triedAt: new Date(NOW).toISOString(), error: '403' });
+  // With the token in the site's env, the request carries it.
+  let auth;
+  const withToken = { CONTENT: fakeKv(), GITHUB_API_TOKEN: 'ghp_site' };
+  const fresh1 = await refreshKitCheck(withToken, { fetchImpl: async (url, init) => { auth = init.headers.authorization; return runs('2026-12-07T04:30:00Z')(url); }, now: NOW });
+  assert.equal(auth, 'Bearer ghp_site');
+  assert.deepEqual(fresh1, { fetchedAt: new Date(NOW).toISOString(), checkedAt: '2026-12-07T04:30:00Z' });
   // A stale record refreshes after the response, under the lock.
   const waits = [];
   const ctx = { env, request: new Request('https://s.morgunov.tech/privacy'), waitUntil: (p) => waits.push(p) };
@@ -64,12 +77,35 @@ test('the record keeps its date when GitHub does not answer, and refreshes after
   assert.ok(env.CONTENT.m.has(KIT_LOCK_KEY));
   assert.deepEqual(env.CONTENT.puts.find(([k]) => k === KIT_LOCK_KEY)[1], { expirationTtl: 300 });
   // Fresh (under six hours), a preview, or a held lock: nothing runs.
-  const fresh = { record: { fetchedAt: new Date(NOW - 3600e3).toISOString() }, ok: true };
+  const fresh = { record: { fetchedAt: new Date(NOW - 3600e3).toISOString(), checkedAt: '2026-12-07T04:30:00Z' }, ok: true };
   assert.equal(scheduleKitRefresh(ctx, fresh, { fetchImpl: () => assert.fail('no fetch'), now: NOW }), null);
   const preview = { ...ctx, request: new Request('https://worktree-x.about-me-page-cr2.pages.dev/privacy') };
   assert.equal(scheduleKitRefresh(preview, { record: null, ok: true }, { fetchImpl: () => assert.fail('no fetch'), now: NOW }), null);
   assert.equal(await scheduleKitRefresh(ctx, { record: null, ok: true }, { fetchImpl: () => assert.fail('locked'), now: NOW }), null);
   assert.equal(scheduleKitRefresh(ctx, { record: null, ok: false }, { now: NOW }), null, 'no KV, no refresh');
+});
+
+test('a record without a run’s date is never fresh: the next render after the lock asks again (v4.15.1)', async () => {
+  // What v4.15.0 wrote in production when GitHub refused: a fetch time and no date.
+  const undated = { fetchedAt: new Date(NOW - 60e3).toISOString() };
+  const env = { CONTENT: fakeKv({ [KIT_KEY]: undated }) };
+  const waits = [];
+  const ctx = { env, request: new Request('https://s.morgunov.tech/privacy'), waitUntil: (p) => waits.push(p) };
+  const job = scheduleKitRefresh(ctx, { record: undated, ok: true }, { fetchImpl: runs('2026-12-07T04:30:00Z'), now: NOW });
+  assert.ok(job, 'refreshes though fetchedAt is a minute old');
+  assert.equal((await job).checkedAt, '2026-12-07T04:30:00Z');
+  // A dated record a minute old is fresh.
+  const dated = { fetchedAt: new Date(NOW - 60e3).toISOString(), checkedAt: '2026-12-07T04:30:00Z' };
+  assert.equal(scheduleKitRefresh({ ...ctx, env: { CONTENT: fakeKv() } }, { record: dated, ok: true }, { fetchImpl: () => assert.fail('no fetch'), now: NOW }), null);
+  // A failure keeps it undated and stale: tried again once the five-minute lock is gone.
+  const env2 = { CONTENT: fakeKv() };
+  const ctx2 = { ...ctx, env: env2 };
+  const failed = await scheduleKitRefresh(ctx2, { record: null, ok: true }, { fetchImpl: async () => new Response('', { status: 403 }), now: NOW });
+  assert.equal(failed.error, '403');
+  assert.equal(failed.fetchedAt, undefined);
+  assert.equal(await scheduleKitRefresh(ctx2, await loadKitCheck(env2), { fetchImpl: () => assert.fail('locked'), now: NOW + 60e3 }), null, 'the lock holds');
+  env2.CONTENT.m.delete(KIT_LOCK_KEY); // the TTL ran out
+  assert.equal((await scheduleKitRefresh(ctx2, await loadKitCheck(env2), { fetchImpl: runs('2026-12-07T04:30:00Z'), now: NOW + 400e3 })).checkedAt, '2026-12-07T04:30:00Z');
 });
 
 test('/privacy says when the links were checked: the live day, else the doc’s own', () => {
