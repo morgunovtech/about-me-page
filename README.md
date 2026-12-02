@@ -8,13 +8,14 @@ Live at **[s.morgunov.tech](https://s.morgunov.tech)** — the apex `morgunov.te
 
 Pure static HTML/CSS/JS. **No build step, no npm, no framework.** Hosted on Cloudflare Pages.
 
-- 17 HTML templates (eight RU + EN pairs and a bilingual `404.html`) plus the `/notes` shells rendered by Pages Functions:
+- 18 HTML files (eight RU + EN pairs, a bilingual `404.html` and one Uzbek page, `uz/privacy.html`) plus the `/notes` shells rendered by Pages Functions:
   - **home** — about, career, own projects (products + past ventures), publications, contact (Telegram, e-mail as the second channel);
   - **`/notes`** — publications: own notes and articles/talks published elsewhere, one feed;
   - **`/consulting`** — consulting formats and prices, strategic consulting, how I work;
   - **`/collaborate`** — partnerships & media: what I am open to outside paid consulting;
   - **`/uses`** — hardware, software and how this site is built (`/about` redirects here);
   - **`/privacy`** — my privacy tools and vetted apps: open source, with a published independent audit (`privacy.morgunov.tech` redirects here — a Redirect Rule in the zone);
+  - **`/uz/privacy`** — `/privacy` in Uzbek (Latin script), the one Uzbek page, a test: a machine translation by Tilmoch (tahrirchi.uz), a static file built by `scripts/translate-uz.mjs` from `privacy.html` and the translation memory `scripts/uz/privacy.json`, never edited by hand. The Tilmoch API key is read only on the owner's machine, when a new string needs a translation (`--translate`); the build itself and CI are offline, and the key is never on a page, at the edge or in git;
   - **`/thanks`** — how to say thanks and where to report a mistake;
   - **`/social-tracker`** — the page of my open-source Telegram bot [SocialTracker](https://github.com/morgunovtech/social-tracker-bot): what it does, your data, the cost, how to install it;
   - **`/tofsdevops`** — the page of my open-source Telegram bot [TofsDevOps](https://github.com/morgunovtech/Tofs_DevOps_bot): what it does, your data, the cost, two ways to install it
@@ -32,7 +33,7 @@ grep -RIE '(google-analytics|gtag|fbq|matomo|metrika|hotjar|mixpanel|amplitude|s
 # → no matches
 ```
 
-The `/admin` editor sets one HMAC session cookie (`HttpOnly; Secure; SameSite=Strict; Path=/admin`) — scoped to that path, so it's never sent on public pages. All AI calls run server-side; the public site makes none.
+The `/admin` editor sets one HMAC session cookie (`HttpOnly; Secure; SameSite=Strict; Path=/admin`) — scoped to that path, so it's never sent on public pages. All AI calls run server-side; the public site makes none. A visitor's browser loads nothing from a third party: the pages reference only this site's own files, and their CSP (`default-src 'self'`) allows nothing else. What the edge itself requests from outside Cloudflare is listed at the end of «What it creates outside the repo».
 
 ## Local preview
 
@@ -64,18 +65,24 @@ node scripts/render-static.mjs --check     # every hook of a template is the see
 node scripts/typo-static.mjs --check       # /thanks, /social-tracker, /tofsdevops, /404 and the footers are typeset (--write puts the no-break spaces in)
 python3 scripts/version-stamp.py           # build SHA + content-hash ?v= cache busters
 node scripts/sync-products.mjs --write     # the seed's product cards from GitHub (the live cards follow GitHub by themselves)
+node scripts/translate-uz.mjs --check      # uz/privacy.html is privacy.html in Uzbek, built from the translation memory (--write rebuilds offline; --translate asks Tilmoch for new strings — the owner's paid key)
+node scripts/kit-links.mjs                 # every link of /privacy «Проверенные приложения» answers; exit 1 on a broken one
+node scripts/kv-drift.mjs                  # read-only: where the live KV docs and the seed differ, how old the pushed and edge-kept records are
 node scripts/kv-push.mjs home --yes        # put the seed doc live in KV, like an /admin Save (dry run without --yes)
 node scripts/kv-patch-notes.mjs scripts/patches/FILE.json --yes   # exact text corrections to notes, which live only in KV (dry run without --yes)
+node scripts/indexnow.mjs --yes            # announce every URL of the live sitemap through IndexNow (dry run without --yes)
 uv run scripts/tg-previews.py --yes       # Telegram re-reads the link previews that changed: @WebpageBot, from the owner's account (dry run without --yes)
 ```
 
 Run `check.sh` before any commit — it catches an extra section in RU that's missing in EN,
 a stale inline critical rule, or a template that no longer matches the renderer. CI runs the
-same checks, the Functions build and a gitleaks secret scan on every pull request.
+same checks, the Functions build and a gitleaks secret scan on every pull request. A second
+workflow, [`kit-links.yml`](.github/workflows/kit-links.yml), runs `scripts/kit-links.mjs` every Monday, by hand and when the
+seed changes: a broken link fails the run, and `/privacy` shows the date of the last green run on `main`.
 
 ## Admin / CMS
 
-A minimal editor at `/admin` edits page content — text, dates, markdown, images, the share card — without touching code. Edits save to **Cloudflare KV** and go live **without a redeploy**. Built on Pages Functions (`functions/`), KV (content), and R2 (images); vanilla JS, no framework. The public pages are edge-rendered from KV (HTML files become templates with invisible `data-cms-*` hooks); `content.seed.json` is the committed fallback. Wired for all four page types (home, collaborate, about, uses — RU + EN) and the notes/articles.
+A minimal editor at `/admin` edits page content — text, dates, markdown, images, the share card — without touching code. Edits save to **Cloudflare KV** and go live **without a redeploy**. Built on Pages Functions (`functions/`), KV (content), and R2 (images); vanilla JS, no framework. The public pages are edge-rendered from KV (HTML files become templates with invisible `data-cms-*` hooks); `content.seed.json` is the committed fallback. Wired for five page types (home, consulting, collaborate, uses, privacy — RU + EN) and the notes/articles; `/thanks`, `/social-tracker`, `/tofsdevops` and `/uz/privacy` are static files.
 
 ### One-time setup (Cloudflare)
 
@@ -90,8 +97,10 @@ npx wrangler pages secret put ADMIN_PASSWORD_HASH
 npx wrangler pages secret put SESSION_SECRET           # any long random string
 npx wrangler pages secret put ANTHROPIC_API_KEY        # AI translate / proofread
 npx wrangler pages secret put SOCIALBOT_INGEST_TOKEN   # live subscriber numbers
-npx wrangler pages secret put TELEGRAM_BOT_TOKEN       # publishing notes to the channel
+# optional:
+npx wrangler pages secret put TELEGRAM_BOT_TOKEN       # publishing notes to the channel; without it /admin's publish answers 503
 npx wrangler pages secret put TELEGRAM_CHANNEL         # the channel, e.g. @raschet7
+npx wrangler pages secret put GITHUB_API_TOKEN         # any GitHub token, no scopes: lifts the API rate limit for /privacy's link-check date
 ```
 
 Seeding KV is optional — when a key is missing, the render falls back to `content.seed.json`.
@@ -106,7 +115,7 @@ Add a gitignored `.dev.vars` with `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, and o
 
 ### SocialBot (live subscriber numbers)
 
-The site exposes `POST /api/ingest/subscribers` (header `Authorization: Bearer <SOCIALBOT_INGEST_TOKEN>`, body `{telegram, youtube, linkedin, updatedAt}`) → KV `stats:subscribers`. The bot ([social-tracker-bot](https://github.com/morgunovtech/social-tracker-bot), on Railway) pushes on its own schedule; set the same token as a Railway env var. The site only reads; the bot only writes. No cron on the site.
+The site exposes `POST /api/ingest/subscribers` (header `Authorization: Bearer <SOCIALBOT_INGEST_TOKEN>`, body `{telegram, youtube, linkedin, updatedAt}`, plus an optional `instagram`) → KV `stats:subscribers`. The bot ([social-tracker-bot](https://github.com/morgunovtech/social-tracker-bot), on Railway) pushes on its own schedule; set the same token as a Railway env var. The site only reads; the bot only writes. No cron on the site.
 
 ### Product cards (live from GitHub)
 
@@ -120,10 +129,12 @@ The product cards on `/`, `/en/`, `/privacy` and `/en/privacy` follow their repo
 - The design-system Artifact «morgunov.tech Design System» on claude.ai (https://claude.ai/artifact/NaQuUfFWc617s3NzqwKZoR) — a mirror of `ds/v1` and `styles.css`, synced by hand after every DS change (how — «Design system of record» in `CLAUDE.md`). Delete the Artifact on claude.ai to tear down.
 - Search engines: the Google Search Console domain property for morgunov.tech plus an address property for this site, the Yandex Webmaster site (its verification file sits in the repo root) and the Bing Webmaster import; the owner's TofsDevOps bot watches the site — remove it there.
 - An Anthropic API account and key (`ANTHROPIC_API_KEY`) — `/admin` calls `api.anthropic.com` for AI translate / proofread. Revoke the key in the Anthropic Console to tear down.
-- A Telegram bot from @BotFather (`TELEGRAM_BOT_TOKEN`), an admin of the channel in `TELEGRAM_CHANNEL` — `/admin` publishes notes through `api.telegram.org`. Remove the bot from the channel's admins and delete it (or revoke its token) in BotFather.
+- Optional: a Telegram bot from @BotFather (`TELEGRAM_BOT_TOKEN`), an admin of the channel in `TELEGRAM_CHANNEL` — with both secrets set `/admin` publishes notes through `api.telegram.org`; without the token publishing answers 503 and the rest of the site is unaffected. To tear down: remove the bot from the channel's admins and delete it (or revoke its token) in BotFather.
+- Optional: a GitHub token without scopes (`GITHUB_API_TOKEN`) — it only lifts the rate limit of the one GitHub API request below. Revoke it in GitHub's settings to tear down.
+- A Tilmoch account on tahrirchi.uz with a paid balance and its API key (`TILMOCH_API_KEY`, in the owner's `.dev.vars` only — not a Pages secret) — `scripts/translate-uz.mjs --translate` sends the Russian strings of `/privacy` that have no Uzbek yet. Revoke the key in the Tilmoch account to tear down.
 - A Telegram API application on my.telegram.org/apps (the owner's account; `TG_API_ID` / `TG_API_HASH` in `.dev.vars`) and a signed-in Telegram session of the owner's account in `~/.local/state/tg-previews` on the owner's Mac, next to the record of sent previews — `scripts/tg-previews.py` sends the pages whose preview changed to @WebpageBot through them. To tear down: `uv run scripts/tg-previews.py --logout` (ends the session on Telegram's side and deletes its file), delete that folder, and the app on my.telegram.org/apps.
 - A SonarQube Cloud project for this repo, fed by the SonarQube Cloud GitHub App (automatic analysis, no config in the repo). Delete the project on sonarcloud.io and remove the repo from the app's access on GitHub.
-- The public pages call nothing outside Cloudflare. Only `/admin` does: the Anthropic API and the Telegram Bot API above, plus keyless reads of public `t.me` post pages and Telegram's CDN when importing a channel post.
+- A visitor's browser loads nothing from outside this site. The edge makes three kinds of requests outside Cloudflare, none of them carrying anything about a visitor. After a public render of `/`, `/en/`, `/privacy` or `/en/privacy`, when its record is older than an hour, it reads the product repos' files from `raw.githubusercontent.com` (`functions/_lib/products.js`); after a render of `/privacy` or `/en/privacy`, at most every six hours, it asks `api.github.com` for the date of the last green `kit-links` run (`functions/_lib/kit.js`); and after an `/admin` save of a page, or a save or deletion of a published note, on production only, it announces the changed URLs to `api.indexnow.org` (`functions/_lib/indexnow.js`). Everything else is `/admin` alone: the Anthropic API and the Telegram Bot API above, plus keyless reads of public `t.me` post pages and Telegram's CDN when importing a channel post.
 
 ## Built with
 

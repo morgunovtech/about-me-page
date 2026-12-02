@@ -30,7 +30,7 @@ about-me-page/
 ├── script.js           # Theme, generic dropdown controller, anchor smooth-scroll
 ├── admin-app.js/.css   # /admin inline editor client (public, no secrets)
 ├── functions/          # Pages Functions: edge render, CMS API, notes, sitemap, llms.txt, /404
-├── scripts/            # check.sh, check-sync.py, check-critical.py, render-static.mjs, typo-static.mjs, build-chrome.mjs, version-stamp.py, sync-products.mjs, kv-push.mjs, kv-drift.mjs (+ kv-lib.mjs, what both share), kv-patch-notes.mjs, indexnow.mjs, hash-password.mjs, translate-uz.mjs, tg-previews.py (+ patches/: the files kv-patch-notes.mjs applied; uz/privacy.json: the Uzbek translation memory)
+├── scripts/            # check.sh, check-sync.py, check-critical.py, render-static.mjs, typo-static.mjs, build-chrome.mjs, version-stamp.py, sync-products.mjs, kv-push.mjs, kv-drift.mjs (+ kv-lib.mjs, what both share), kv-patch-notes.mjs, indexnow.mjs, kit-links.mjs, hash-password.mjs, translate-uz.mjs, tg-previews.py (+ patches/: the files kv-patch-notes.mjs applied; uz/privacy.json: the Uzbek translation memory)
 ├── tests/              # node --test suites for the pure functions; tg_previews_test.py — the one Python unittest (scripts/tg-previews.py, no network, no Telethon)
 ├── llms.txt            # AI/LLM navigation file (llmstxt.org) — a template: {total}/{telegram}/… filled by functions/llms.txt.js
 ├── _headers            # Cloudflare: X-Robots-Tag, Cache-Control and Content-Type (LICENSE, NOTICE, fonts/OFL.txt → text/plain) for static assets
