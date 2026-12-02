@@ -11,6 +11,7 @@
 
 import { ORIGIN, NAME, VERSION, CHANGELOG_URL } from './site.js';
 import { escapeHtml, renderInline, typo } from './markdown.js';
+import { cardUrl } from './share-cards.js';
 
 const CRITICAL_CSS = `
     :root{--v4-bg:#edeae5;--v4-paper:#f5f2ed;--v4-fg:#14110d;--v4-muted:#5a554c;--v4-dim:#6c6759;--v4-line:#c9c5bd;--v4-line-soft:#d8d4cc;--v4-orange:#d9531e;--v4-orange-text:#b03e10;--v4-on-accent:#14110d;--v4-on-fg:#f5f2ed;--v4-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;--v4-sans:"IBM Plex Sans",ui-sans-serif,-apple-system,"Segoe UI",sans-serif;--v4-label-size:12px;--v4-label-tracking:.08em;--v4-label-xs-size:12px;--v4-label-xs-tracking:.08em;--v4-label-weight:500;color-scheme:light dark}
@@ -121,7 +122,7 @@ ${fontPreloads}
 // Share card meta for a static (non-CMS) page: the branded 1200×630 card.
 function shareChrome(lang, { title, description, url }) {
   const t = T[L(lang)];
-  const img = `${ORIGIN}/images/og-card-${L(lang)}.png`;
+  const img = cardUrl(`${ORIGIN}/images/og-card-${L(lang)}.png`);
   return `  <meta property="og:type" content="website" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${description}" />

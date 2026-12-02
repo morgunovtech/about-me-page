@@ -23,6 +23,7 @@ import { escapeHtml, escapeAttr, renderProse, safeHref } from '../functions/_lib
 import { pick, resolvePath } from '../functions/_lib/i18n.js';
 import { ORIGIN } from '../functions/_lib/site.js';
 import { HOME_PAGES } from '../functions/_lib/facts.js';
+import { cardUrl } from '../functions/_lib/share-cards.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const seed = JSON.parse(readFileSync(resolve(ROOT, 'content.seed.json'), 'utf8'));
@@ -139,7 +140,8 @@ const NB = String.fromCharCode(0xa0);
 // The value an attribute holds, entities resolved — to compare it with the doc's.
 const unent = (s) =>
   s.split('&nbsp;').join(NB).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-const absolutize = (p) => (/^https?:\/\//i.test(p) ? p : ORIGIN + p);
+// As the overlay: absolute, and a share card's address with its card's hash (v4.15.3).
+const absolutize = (p) => cardUrl(/^https?:\/\//i.test(p) ? p : ORIGIN + p);
 // hook → [the attribute it sets, how the doc's value becomes the attribute's, set an empty value?]
 const ATTR_HOOKS = [
   ['content', 'content', (v) => v, true],

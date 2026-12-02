@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { typo, renderInline } from '../functions/_lib/markdown.js';
 import { serializeLd } from '../functions/_lib/jsonld.js';
+import { stampCards } from '../functions/_lib/share-cards.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SRC = 'privacy.html';
@@ -92,7 +93,7 @@ export function prepare(ru) {
   s = once(s, '<meta property="og:locale" content="ru_RU" />', '<meta property="og:locale" content="uz_UZ" />', 'og:locale');
   s = once(s, '<meta property="og:locale:alternate" content="uz_UZ" />', '<meta property="og:locale:alternate" content="ru_RU" />', 'og:locale:alternate');
   // The share card in Latin script: the English one («Privacy — Semyon Morgunov»).
-  s = s.replace(/og-card-privacy-ru\.png/g, 'og-card-privacy-en.png');
+  s = stampCards(s.replace(/og-card-privacy-ru\.png(?:\?v=[0-9a-f]+)?/g, 'og-card-privacy-en.png'));
   // A Latin page preloads the Latin faces only, as the English pages do.
   s = s.replace(/\n {2}<link rel="preload" as="font" type="font\/woff2" href="\/fonts\/plex-(?:sans|mono)-cyr-[^"]+" crossorigin \/>/g, '');
   s = once(s, '<body class="v4-page no-transition" data-lang="ru">', '<body class="v4-page no-transition" data-lang="uz">', 'body');
