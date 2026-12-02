@@ -15,8 +15,8 @@ const seed = JSON.parse(read('content.seed.json'));
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 const PHRASE = {
-  ru: 'Помогаю e-com и ритейлу в Центральной Азии довести продукт до положительной юнит-экономики: e-grocery и доставка, рост и монетизация, продуктовая стратегия и команда; финтех — вне Узбекистана.',
-  en: 'I help e-commerce and retail in Central Asia get products to positive unit economics: e-grocery and delivery, growth and monetization, product strategy and teams; FinTech outside Uzbekistan.',
+  ru: 'Консультирую по продукту и электронной коммерции в Центральной Азии: разовая консультация или работа на несколько месяцев; финтех — вне Узбекистана.',
+  en: 'I consult for companies on product and e-commerce in Central Asia: a single consultation or several months of work together; fintech outside Uzbekistan.',
 };
 
 // Every served or rendering file: pages, llms.txt, the seed, Functions, scripts.
@@ -41,7 +41,8 @@ test('/consulting (v2.2.2): one proof line under the clients, no dates; who sign
     // The clients line's own shape: a caption, then the names in bold.
     assert.match(lines[1], /^<p class="v4-collab-clients">[^<]+: <strong>INMerge Tashkent · Click Data MeetUp · Managers Conf · President Tech Award · Startup Weekend \(Techstars\) · TechGenius \((ПРООН|UNDP)\)<\/strong><\/p>$/);
     assert.doesNotMatch(lines[1], /\b20\d\d\b|<a /, 'no dates, no links to own posts');
-    assert.match(about, /PCI\u00a0DSS\u00a04\.0/);
+    // v4.15.5: the long biography with its figures lives on the homepage's career, not here.
+    assert.doesNotMatch(about, /PCI|×23/);
     const cons = renderers.collabConsulting(seed.consulting, lang);
     assert.match(cons, /<p class="v4-terms">[^<]*MOR TECH[^<]*<a href="https:\/\/www\.it-park\.uz\/(ru|en)\/itpark\/residents\/itpark-residents"/);
     assert.ok(cons.indexOf('MOR TECH') > cons.indexOf(seed.consulting.sections.consulting.note[lang]));
@@ -50,7 +51,9 @@ test('/consulting (v2.2.2): one proof line under the clients, no dates; who sign
 
 test('/consulting: the phrase first, tiers to Telegram, the home page reply time beside them', () => {
   const c = seed.consulting.sections.consulting;
-  assert.deepEqual(c.prose, PHRASE);
+  // v4.15.5: no phrase over the tiers — the hero says it; the Service falls back to PHRASE.
+  assert.equal(c.prose, undefined);
+  assert.match(seed.consulting.hero.tagline.ru, /По финтеху — только за пределами Узбекистана/);
   // Three tiers (v4.6.0): strategic consulting is a format of its own, not a part of the cycle —
   // the first outside reader took it for one when it stood as a section under the cards.
   assert.deepEqual(c.tiers.map((t) => t.cta.href), ['https://t.me/s_mrgnv', 'https://t.me/s_mrgnv', 'https://t.me/s_mrgnv']);
@@ -67,7 +70,7 @@ test('/consulting: the phrase first, tiers to Telegram, the home page reply time
   for (const lang of ['ru', 'en']) {
     const html = renderers.collabConsulting(seed.consulting, lang);
     const at = (s) => html.indexOf(s);
-    assert.ok(at(PHRASE[lang]) >= 0 && at(PHRASE[lang]) < at('v4-products') && at('v4-products') < at('v4-terms'), lang);
+    assert.ok(at('v4-tagline') < 0 && at('v4-products') >= 0 && at('v4-products') < at('v4-terms'), lang);
   }
   assert.equal(seed.consulting.meta.title.ru, 'Консалтинг по e-com и продукту в Центральной Азии — Семён Моргунов');
   assert.equal(seed.consulting.meta.title.en, 'E-com and product consulting in Central Asia — Semyon Morgunov');
@@ -106,7 +109,7 @@ test('JSON-LD: consulting Service in the phrase, no angel or advisor claims', ()
 
 test('llms.txt: the phrase, e-mail second, no angel or advisor claims, one Publications, talks and press', () => {
   const t = read('llms.txt');
-  assert.ok(t.includes(PHRASE.en));
+  assert.ok(t.includes('“I consult for companies on product and e-commerce in Central Asia.'));
   assert.doesNotMatch(t, /angel|advis/i);
   assert.equal((t.match(/^## Publications$/gm) || []).length, 1);
   const talks = t.split('## Talks and press\n')[1].split('\n## ')[0];
@@ -115,10 +118,9 @@ test('llms.txt: the phrase, e-mail second, no angel or advisor claims, one Publi
     assert.ok(talks.includes(url), url);
   }
   assert.ok(t.includes('writing since 2022') && !t.includes('1–2 posts'));
-  // Geography as the pages say it — he worked in Russia and Uzbekistan and consults for
-  // companies in any market, most often in those three (v4.6.0) — in the summary and in
-  // «About» alike.
-  assert.equal((t.match(/worked in Russia and Uzbekistan; consults for companies in any market, most often in Russia, Uzbekistan and Kyrgyzstan/g) || []).length, 2);
+  // Geography as the pages say it — he worked in Russia and Uzbekistan and consults mostly in
+  // Central Asia (v4.15.5; «in any market» before) — in the summary and in «About» alike.
+  assert.equal((t.match(/worked in Russia and Uzbekistan; occasionally consults for companies on product and e-commerce, mostly in Central Asia/g) || []).length, 2);
   assert.doesNotMatch(t, /consults companies|works in Russia/);
   // The feed names every place its external materials come from.
   assert.ok(t.includes('published elsewhere (vc.ru, YouTube, spot.uz)'));
@@ -133,9 +135,9 @@ test('copy: no «two tools», the channel since 2022, the Korzinka Go video is a
   const about = seed.home.sections.about.prose;
   assert.doesNotMatch(about.ru + about.en, /два инструмента|two tools/);
   // English as it is written: one consults FOR a company, and what is one's own is «my».
-  assert.ok(about.en.includes('I consult for companies in any market — most often in Russia, Uzbekistan and Kyrgyzstan.'));
-  // …and the door stays open to other markets (v4.6.0, an outside reader's note).
-  assert.ok(about.ru.includes('Консультирую компании на любых рынках, чаще всего — в России, Узбекистане и Кыргызстане.'));
+  assert.ok(about.en.includes('I occasionally [consult](/en/consulting) for companies on product and e-commerce, mostly in Central Asia.'));
+  // v4.15.5 (the editorial review): no «любые рынки» — the region, and the clients on /consulting.
+  assert.ok(about.ru.includes('Иногда [консультирую](/consulting) компании по продукту и электронной коммерции, преимущественно в Центральной Азии.'));
   assert.equal(seed.home.sections.projects.title.en, 'My projects');
   assert.equal(seed.home.stats[3].unit.en, 'projects of my own');
   for (const f of ['index.html', 'en/index.html']) assert.doesNotMatch(read(f), /два инструмента|two tools/, f);
@@ -178,7 +180,7 @@ test('/consulting without #angel: sections in page order and unnumbered, menu po
 test('/consulting meta and share card: the phrase without the FinTech tail, the share title is the page title', () => {
   const c = seed.consulting;
   for (const lang of ['ru', 'en']) {
-    const desc = PHRASE[lang].replace(/; (финтех — вне Узбекистана|FinTech outside Uzbekistan)\.$/, '.');
+    const desc = PHRASE[lang].replace(/; (финтех — вне Узбекистана|fintech outside Uzbekistan)\.$/, lang === 'en' ? '. Formats and pricing.' : '. Форматы и цены.');
     assert.equal(c.meta.description[lang], desc);
     assert.equal(c.share.description[lang], desc);
     assert.equal(c.share.title[lang], c.meta.title[lang]);

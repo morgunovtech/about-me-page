@@ -74,15 +74,16 @@ test('{years} and the other placeholders: the number with its noun, everywhere t
   assert.equal(yearsPhrase(1, 'en'), '1 year');
   assert.equal(fillFacts('{years} в IT · {projects} · с {since} · {live}', f, 'ru'), '9 лет в IT · 8 · с 2009 · 4');
   assert.equal(fillFacts('{unknown} {years}', { years: null }, 'en'), '{unknown} {years}', 'no figure → the text stays');
-  // The Person JSON-LD, /consulting's lead and llms.txt carry the placeholder, never a typed number.
+  // The Person JSON-LD and llms.txt carry the placeholder, never a typed number; /consulting's
+  // lead names no years since v4.15.5, but a doc that does still gets them counted.
   assert.match(seed.home.seo.personDescription.ru, /\{years\} в IT/);
-  assert.match(seed.consulting.sections.about.prose.en, /^\{years\} in product/);
   assert.match(read('llms.txt'), /\{years\} in tech/);
   const h = clone(seed.home);
   h._now = '2026-12-01';
   const person = JSON.parse(renderJsonLd(h, 'ru'))['@graph'].find((n) => n['@type'] === 'Person');
   assert.match(person.description, /9 лет в IT/);
   const c = clone(seed.consulting);
+  c.sections.about.prose = { ru: '{years} в продукте.', en: '{years} in product.' };
   c._home = seed.home;
   c._now = '2026-12-01';
   assert.match(renderers.collabAbout(c, 'en'), /<p>9 years in product/);
@@ -99,7 +100,6 @@ test('the static twins are counted on the date of their release, not on the day 
   for (const f of ['index.html', 'en/index.html']) {
     assert.match(read(f), new RegExp(`<a class="v4-stat-link" href="#career"><div class="v4-stat-value">${year - 2017}</div>`), f);
   }
-  assert.match(read('consulting.html'), new RegExp(`<p>${year - 2017} (лет|года|год) в продукте`));
 });
 
 test('a product card is one link: the name reaches over the card, the version stays its own link', () => {

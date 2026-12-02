@@ -56,9 +56,10 @@ test('the hero is the title and one lead — no caption over it, no on-page line
     assert.doesNotMatch(page.replace(/<header class="v4-bar"[\s\S]*?<\/header>/, ''), /collaborate/, `${f}: nothing left of the page it was cut from (the site menu aside)`);
   }
   assert.equal(doc.hero.eyebrow, undefined);
-  // The lead says what a reader gets here, in three actions (owner, 2026-12-01).
-  assert.match(doc.hero.tagline.ru, /^Проверьте, что о вас видят сайты .* Поставьте присмотр .* Защитите переписку, пароли и файлы /);
-  assert.match(doc.hero.tagline.en, /^Check what websites see about you .* Put a watch .* Protect your messages, passwords and files /);
+  // The lead says what is collected here, without imperatives and without «прошли аудит»
+  // for every app (v4.15.5, the editorial review; three actions before).
+  assert.match(doc.hero.tagline.ru, /^Здесь собраны мои бесплатные инструменты, заметки о цифровой безопасности и приложения с открытым кодом/);
+  assert.match(doc.hero.tagline.en, /^A collection of my free tools, notes on digital security and open-source apps/);
 });
 
 test('the page goes tools → articles → kit → contact', () => {
@@ -270,8 +271,8 @@ test('the one exception — an ad blocker without an audit — is marked in its 
   assert.ok(groups.find((g) => g.heading.ru === 'Сеть').items.includes(marked[0]), 'with the network tools');
   for (const lang of LANGS) {
     // The lead names the exception; the row says why in its own words.
-    assert.match(doc.sections.kit.prose[lang], lang === 'en' ? /the one exception is marked in its row/ : /единственное исключение помечено в своей строке/, lang);
-    assert.match(marked[0].desc[lang], lang === 'en' ? /No ad blocker has a public audit/ : /Публичного аудита нет ни у одного блокировщика рекламы/, lang);
+    assert.match(doc.sections.kit.prose[lang], lang === 'en' ? /if I couldn't find an audit, that's noted separately/ : /если аудит не найден, это отмечено отдельно/, lang);
+    assert.match(marked[0].desc[lang], lang === 'en' ? /I couldn't find a public independent audit/ : /Публичный независимый аудит мне найти не удалось/, lang);
     const html = renderers.privacyKit(doc, lang);
     assert.doesNotMatch(html, /v4-kit-note/, lang);
     // The row says it where every other row links its audit — in the «Аудит» line, in words.

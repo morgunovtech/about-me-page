@@ -192,12 +192,12 @@ export function renderArticleJsonLd(doc, lang) {
 const SERVICE = {
   ru: {
     name: 'Консалтинг по e-com и продукту',
-    description: 'Помогаю e-com и ритейлу в Центральной Азии довести продукт до положительной юнит-экономики: e-grocery и доставка, рост и монетизация, продуктовая стратегия и команда; финтех — вне Узбекистана.',
+    description: 'Консультирую по продукту и электронной коммерции в Центральной Азии: разовая консультация или работа на несколько месяцев; финтех — вне Узбекистана.',
     catalog: 'Консалтинговые услуги',
   },
   en: {
     name: 'E-com and product consulting',
-    description: 'I help e-commerce and retail in Central Asia get products to positive unit economics: e-grocery and delivery, growth and monetization, product strategy and teams; FinTech outside Uzbekistan.',
+    description: 'I consult for companies on product and e-commerce in Central Asia: a single consultation or several months of work together; fintech outside Uzbekistan.',
     catalog: 'Consulting services',
   },
 };

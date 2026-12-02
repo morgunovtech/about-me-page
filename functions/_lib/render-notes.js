@@ -11,8 +11,8 @@ import { pickL, forLang, buildFeed, feedListHtml, channelHtml, liveTopics, topic
 const xmlEsc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const INTRO = {
-  ru: 'Заметки, статьи и выступления. Свои заметки — посты из Telegram-канала, собранные без привязки к платформе.',
-  en: 'Notes, articles and talks. My notes are posts from my Telegram channel, kept here without the platform lock-in.',
+  ru: 'Мои заметки, статьи и выступления. Часть заметок впервые вышла в Telegram.',
+  en: 'My notes, articles and talks. Some of the notes were originally published on Telegram.',
 };
 
 // The three newest feed entries for the homepage «Публикации» block (_middleware.js

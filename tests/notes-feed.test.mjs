@@ -107,9 +107,9 @@ test('channel panel: what the channel is, how many read it — the live Telegram
   assert.deepEqual(Object.keys(notes.channel).sort(), ['cta', 'more', 'prose', 'since', 'title']);
   assert.deepEqual(notes.channel.since, { ru: 'пишу с 2022 года', en: 'writing since 2022' });
   assert.equal(notes.channel.title.en, 'My Telegram channel');
-  // What a reader gets there and not here: posts come out more often and in a freer form.
-  assert.match(notes.channel.prose.ru, /В канале посты выходят чаще и в более свободном формате, чем заметки на сайте\./);
-  assert.match(notes.channel.prose.en, /Posts there come out more often and in a looser format than the notes on this site\./);
+  // What a reader gets there and not here: posts come out more often (v4.15.5: said plainly).
+  assert.match(notes.channel.prose.ru, /В Telegram публикуюсь чаще\./);
+  assert.match(notes.channel.prose.en, /I post more often on Telegram\./);
   const home = structuredClone(seed.home);
   home._live = { subscribers: { telegram: 1234, linkedin: 1, youtube: 1 } };
   const ru = channelHtml(notes, home, 'ru');
@@ -233,8 +233,8 @@ test('a date reads «8 ноября 2026» — no «г.» after the year — and
 });
 
 test('the intro of /notes: the seed and the fallback in render-notes.js are the same two sentences', () => {
-  assert.equal(notes.intro.ru, 'Заметки, статьи и выступления. Свои заметки — посты из Telegram-канала, собранные без привязки к платформе.');
-  assert.equal(notes.intro.en, 'Notes, articles and talks. My notes are posts from my Telegram channel, kept here without the platform lock-in.');
+  assert.equal(notes.intro.ru, 'Мои заметки, статьи и выступления. Часть заметок впервые вышла в Telegram.');
+  assert.equal(notes.intro.en, 'My notes, articles and talks. Some of the notes were originally published on Telegram.');
   // render-notes.js keeps a copy for a notes doc without an intro; a copy that drifts is a second text.
   const src = read('functions/_lib/render-notes.js');
   for (const l of ['ru', 'en']) assert.ok(src.includes(`  ${l}: '${notes.intro[l]}',`), `INTRO.${l}`);

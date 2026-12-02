@@ -34,7 +34,7 @@ test('v4.9.0: six parts — the hero, interests, formats, selected work, audienc
   assert.equal(c.heroStats, undefined, 'no figures in the hero');
 });
 
-test('the hero: who he is in two short paragraphs, a real portrait, «Связаться со мной →» and «Чем я пользуюсь →»', () => {
+test('the hero: who he is in two short paragraphs, no portrait (v4.15.5), «Связаться со мной →» and «Чем я пользуюсь →»', () => {
   assert.match(c.hero.tagline.ru, /^Руковожу финтехом в Yandex Uzbekistan, разрабатываю open source сервисы/);
   assert.match(c.hero.tagline.en, /^I lead fintech at Yandex Uzbekistan, build open source services/);
   for (const [f, lang] of PAGES) {
@@ -43,7 +43,10 @@ test('the hero: who he is in two short paragraphs, a real portrait, «Связа
     assert.deepEqual(buttons, lang === 'en'
       ? ['<a class="v4-btn v4-btn-primary" href="#contact">Get in touch →</a>', '<a class="v4-btn" href="/en/uses">What I use →</a>']
       : ['<a class="v4-btn v4-btn-primary" href="#contact">Связаться со мной →</a>', '<a class="v4-btn" href="/uses">Чем я пользуюсь →</a>'], f);
-    assert.match(hero, /<img class="v4-portrait"[^>]*src="\/images\/Hero_Photo_640\.webp"[^>]*alt="(Портрет Семёна Моргунова|Portrait of Semyon Morgunov)"[^>]*loading="eager"/, f);
+    // v4.15.5 (owner): the homepage's portrait is not repeated here — the hero is the plain one.
+    assert.doesNotMatch(hero, /<img|v4-portrait/, f);
+    assert.doesNotMatch(read(f), /Hero_Photo/, f);
+    assert.equal(c.hero.portraitAlt, undefined);
     assert.doesNotMatch(hero, /v4-stat/, `${f}: no figures on the first screen`);
   }
 });
@@ -102,9 +105,10 @@ test('the audience: the total of follows (live) and two shares; a row a platform
   assert.doesNotMatch(ru, /<details[^>]* open/);
   assert.match(ru, /<span class="v4-meter-label">Senior-специалисты<\/span><span class="v4-meter-value">26%<\/span><span class="v4-meter" aria-hidden="true"><span class="v4-meter-fill" style="width: 26%"><\/span>/);
   assert.match(ru, /<span class="v4-meter-label">Москва<\/span><span class="v4-meter-value">15%<\/span><span class="v4-meter" aria-hidden="true"><span class="v4-meter-fill" style="width: 15%">/);
-  // The 71% is the sum of LinkedIn's levels but entry and training — every one of them shown.
-  const levels = S.audience.details.groups[0].rows.map((r) => r.share);
-  assert.equal(levels.reduce((a, b) => a + b, 0) - 15, 71);
+  // v4.15.5: no «71% senior» and no «46% Premium» among the figures — the levels are shown as
+  // LinkedIn names them, in the folded details, and nothing sums them into «leaders».
+  assert.equal(S.audience.figures.length, 1);
+  assert.doesNotMatch(ru, /71%/);
   assert.match(S.audience.note.ru, /27 ноября 2026/);
   assert.match(S.audience.note.ru, /не равны числу уникальных людей/);
   // The total is the homepage's.
