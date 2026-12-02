@@ -41,18 +41,16 @@ Paste into any service's `<head>`. Load order matters:
 **fonts → tokens → base → components → (your page CSS)**.
 
 ```html
-<!-- morgunov.tech design system v1 — non-blocking preload-swap -->
-<link rel="preload" href="https://s.morgunov.tech/ds/v1/fonts.css?v=499be680" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-<link rel="preload" href="https://s.morgunov.tech/ds/v1/tokens.css?v=50fa198d" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-<link rel="preload" href="https://s.morgunov.tech/ds/v1/base.css?v=03b78c6e" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-<link rel="preload" href="https://s.morgunov.tech/ds/v1/components.css?v=e3070e59" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-<noscript>
-  <link rel="stylesheet" href="https://s.morgunov.tech/ds/v1/fonts.css?v=499be680" />
-  <link rel="stylesheet" href="https://s.morgunov.tech/ds/v1/tokens.css?v=50fa198d" />
-  <link rel="stylesheet" href="https://s.morgunov.tech/ds/v1/base.css?v=03b78c6e" />
-  <link rel="stylesheet" href="https://s.morgunov.tech/ds/v1/components.css?v=e3070e59" />
-</noscript>
+<!-- morgunov.tech design system v1 -->
+<link rel="stylesheet" href="https://s.morgunov.tech/ds/v1/fonts.css?v=499be680" />
+<link rel="stylesheet" href="https://s.morgunov.tech/ds/v1/tokens.css?v=50fa198d" />
+<link rel="stylesheet" href="https://s.morgunov.tech/ds/v1/base.css?v=03b78c6e" />
+<link rel="stylesheet" href="https://s.morgunov.tech/ds/v1/components.css?v=e3070e59" />
 ```
+
+Plain render-blocking links, as s.morgunov.tech itself ships them. Do not swap
+them in with a preload and an inline `onload`: a `script-src 'self'` policy
+blocks the handler and the page stays unstyled.
 
 The `?v=` values are content hashes; keep them current (the source repo bumps
 them automatically via `scripts/version-stamp.py`). The `/ds/v1/` path is the
@@ -143,7 +141,7 @@ look-alikes.
     </main>
 
     <footer class="v4-foot">
-      <span>morgunov.tech / service&nbsp;· 2026&nbsp;· <a class="v4-build" href="https://github.com/morgunovtech/SERVICE/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.15.5</a></span>
+      <span>morgunov.tech / service&nbsp;· 2026&nbsp;· <a class="v4-build" href="https://github.com/morgunovtech/SERVICE/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.15.6</a></span>
       <span class="v4-foot-privacy">Без cookies, трекеров и аналитики</span>
     </footer>
   </div>
@@ -339,11 +337,17 @@ face only where a text is set in it, so a service with no italics shows no
 difference; one that sets an `<em>` without the file gets the system font
 there.
 
-The consumers that link this origin directly (Fingerprint) pin the
-same `?v=` values in their HTML; the origin ignores the query and serves the
-current file, so a change here reaches their visitors on the next uncached
-load — but a returning visitor keeps the immutable cached copy until the pin
-moves. Bumping those pins is still by hand.
+The services that link this origin directly (Fingerprint, for one) pin the
+same `?v=` values in their HTML. A pin is a cache key, not a version: the
+origin ignores the query and answers with the file of the current deployment,
+and the edge keeps that answer under the pinned address for as long as its
+cache holds it. So an old pin is not a frozen version: it serves whatever the
+edge stored the last time it filled that address — not necessarily the file
+the pin was minted for, nor the current one — and that changes whenever the
+cache evicts it (measured 2026-12-02: a pin several releases old answered with
+an intermediate file, `cf-cache-status: HIT`, 40 hours old). A returning
+visitor also keeps the immutable copy in the browser until the pin moves.
+Re-pin after every change to the layer; bumping those pins is still by hand.
 
 A PDF rendered from HTML (WeasyPrint and the like) is a consumer too: use the
 `@media print` palette of `tokens.css` as its light theme and the same
