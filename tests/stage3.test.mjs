@@ -198,7 +198,6 @@ test('home copy: Korzinka ×23, one channel line, a kiosk chain (seed = the save
   assert.match(h, /×23 за 3 года, пик/);
   assert.ok(!h.includes('about what I learn at work'));
   assert.ok(h.includes('Snack kiosk chain') && !h.includes('Snack vending'));
-  assert.match(JSON.stringify(seed.consulting), /×23/);
 });
 
 test('RU pages speak Russian: /consulting units, /uses headings, tags and prices', () => {

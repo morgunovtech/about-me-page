@@ -102,9 +102,10 @@ test('the audience: the total of follows (live) and two shares; a row a platform
   assert.doesNotMatch(ru, /<details[^>]* open/);
   assert.match(ru, /<span class="v4-meter-label">Senior-специалисты<\/span><span class="v4-meter-value">26%<\/span><span class="v4-meter" aria-hidden="true"><span class="v4-meter-fill" style="width: 26%"><\/span>/);
   assert.match(ru, /<span class="v4-meter-label">Москва<\/span><span class="v4-meter-value">15%<\/span><span class="v4-meter" aria-hidden="true"><span class="v4-meter-fill" style="width: 15%">/);
-  // The 71% is the sum of LinkedIn's levels but entry and training — every one of them shown.
-  const levels = S.audience.details.groups[0].rows.map((r) => r.share);
-  assert.equal(levels.reduce((a, b) => a + b, 0) - 15, 71);
+  // v4.15.5: no «71% senior» and no «46% Premium» among the figures — the levels are shown as
+  // LinkedIn names them, in the folded details, and nothing sums them into «leaders».
+  assert.equal(S.audience.figures.length, 1);
+  assert.doesNotMatch(ru, /71%/);
   assert.match(S.audience.note.ru, /27 ноября 2026/);
   assert.match(S.audience.note.ru, /не равны числу уникальных людей/);
   // The total is the homepage's.

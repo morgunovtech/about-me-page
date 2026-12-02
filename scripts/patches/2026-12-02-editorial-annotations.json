@@ -1,0 +1,60 @@
+{
+  "notes": {
+    "slow-replies": [
+      {
+        "field": "excerpt.ru",
+        "from": "47 чатов за пару часов после недели болезни: почему режим Always On ведёт к выгоранию, а право не отвечать сразу — это не хамство, а гигиена внимания.",
+        "to": "После недели болезни я два часа отвечал на сообщения в 47 чатах. Размышления о том, почему я перестал стараться отвечать всем сразу.",
+        "why": "Editorial review 2026-12-02 (NOTE-02): the annotation says what the note is about in plain words, without a list of every thesis."
+      },
+      {
+        "field": "excerpt.en",
+        "from": "47 chats in a couple of hours after a week of illness: why being always on leads to burnout, and why the right not to reply at once is attention hygiene, not rudeness.",
+        "to": "After a week of being ill, I spent two hours replying in 47 chats. Some thoughts on why I stopped trying to answer everyone immediately.",
+        "why": "Editorial review 2026-12-02 (NOTE-02): the annotation says what the note is about in plain words, without a list of every thesis."
+      }
+    ],
+    "linkedin": [
+      {
+        "field": "excerpt.ru",
+        "from": "Как LinkedIn стал моим самым успешным начинанием в личном бренде: ошибки первых лет, результаты за год и что профиль даёт мне сейчас.",
+        "to": "Зачем мне LinkedIn, какие ошибки я допустил в первые годы и что изменилось за год.",
+        "why": "Editorial review 2026-12-02 (NOTE-02): the annotation says what the note is about in plain words, without a list of every thesis."
+      },
+      {
+        "field": "excerpt.en",
+        "from": "How LinkedIn became my most successful personal-brand effort: early mistakes, a year of results and what the profile gives me now.",
+        "to": "Why I use LinkedIn, the mistakes I made in the early years, and what changed over a year.",
+        "why": "Editorial review 2026-12-02 (NOTE-02): the annotation says what the note is about in plain words, without a list of every thesis."
+      }
+    ],
+    "hiking-for-pms": [
+      {
+        "field": "excerpt.ru",
+        "from": "Неделя в горах Тянь-Шаня после ухода из «Корзинки»: как подготовка к хайку тренирует продуктовые навыки — от market research и JTBD до CJM и рисков.",
+        "to": "После ухода из Korzinka провёл неделю в Тянь-Шане. Оказалось, подготовка к походу напоминает работу продакта.",
+        "why": "Editorial review 2026-12-02 (NOTE-02): the annotation says what the note is about in plain words, without a list of every thesis."
+      },
+      {
+        "field": "excerpt.en",
+        "from": "A week in the Tian Shan mountains after leaving Korzinka: how preparing for a hike trains product skills — from market research and JTBD to CJM and risks.",
+        "to": "After leaving Korzinka, I spent a week in the Tian Shan. Preparing for the hike turned out to have a lot in common with product work.",
+        "why": "Editorial review 2026-12-02 (NOTE-02): the annotation says what the note is about in plain words, without a list of every thesis."
+      }
+    ],
+    "vacation-rules": [
+      {
+        "field": "excerpt.ru",
+        "from": "Почему мне не подходят ни жёсткий план, ни сплошной экспромт, и формула отпуска, которая работает: ChatGPT как гид, запас денег, 15 км в день и никаких ожиданий.",
+        "to": "Почему мне не подошло планировать каждый час отпуска и что я теперь делаю иначе.",
+        "why": "Editorial review 2026-12-02 (NOTE-02): the annotation says what the note is about in plain words, without a list of every thesis."
+      },
+      {
+        "field": "excerpt.en",
+        "from": "Why neither a rigid plan nor pure improvisation works for me, and the holiday formula that does: ChatGPT as a guide, spare money, 15 km a day and no expectations.",
+        "to": "Why planning every hour of a holiday didn't work for me, and what I do differently now.",
+        "why": "Editorial review 2026-12-02 (NOTE-02): the annotation says what the note is about in plain words, without a list of every thesis."
+      }
+    ]
+  }
+}
