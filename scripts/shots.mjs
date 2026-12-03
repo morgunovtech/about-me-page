@@ -35,6 +35,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const HOST = 'shots.test';
 const MAX_HEIGHT = 16000; // Chrome cannot paint a taller picture in one piece
+// npx by its full path — the one that ships with the Node running this script —
+// not whatever `npx` the PATH finds first (as scripts/kv-lib.mjs does).
+const NPX = join(dirname(process.execPath), process.platform === 'win32' ? 'npx.cmd' : 'npx');
 
 // Every Russian page in the light theme at three widths: a phone, the ~700px
 // the owner reads at, a desktop. The other themes and languages share the
@@ -80,7 +83,7 @@ function args(argv) {
     const a = argv[i];
     if (a === '--list') out.list = true;
     else if (a === '--out') out.out = resolve(argv[++i]);
-    else if (a === '--base') out.base = argv[++i].replace(/\/+$/, '');
+    else if (a === '--base') out.base = new URL(argv[++i]).origin;
     else if (a === '--only') out.only = argv[++i];
     else throw new Error(`unknown argument: ${a}`);
   }
@@ -113,7 +116,7 @@ function stop(child) {
 async function startServer(state) {
   const port = await freePort();
   const child = spawn(
-    'npx',
+    NPX,
     ['--yes', process.env.WRANGLER || 'wrangler@4', 'pages', 'dev', '.', '--port', String(port), '--ip', '127.0.0.1', '--persist-to', state],
     { cwd: ROOT, detached: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' } },
   );
