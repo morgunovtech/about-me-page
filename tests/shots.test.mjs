@@ -14,6 +14,16 @@ test('every shot has its own file name', () => {
   for (const n of names) assert.match(n, /^[a-z0-9-]+\.(light|dark|high-contrast)\.\d+$/);
 });
 
+test('the Russian pages are shot by a Russian browser, the English ones by an English one', () => {
+  // /404 picks its copy by navigator.language: a runner's en-US Chrome would shoot it in English.
+  for (const s of shots) assert.equal(s.lang, s.path.startsWith('/en/') ? 'en-US' : 'ru-RU', s.name);
+});
+
+test('the output folder is never deleted, only the script\'s own pictures in it', () => {
+  const src = readFileSync(new URL('../scripts/shots.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /rmSync\(opt\.out\b/);
+});
+
 test('a build stays far inside the Argos quota', () => {
   // The free plan counts 5 000 pictures a month; 60 a build leaves room for
   // more than 80 builds — a PR with its pushes and the run on main, a release a day.

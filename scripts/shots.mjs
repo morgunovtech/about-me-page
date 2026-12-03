@@ -74,7 +74,8 @@ export function matrix() {
   const shots = [];
   for (const [slug, path] of RU_PAGES) for (const width of WIDTHS) shots.push({ slug, path, theme: 'light', width });
   for (const [slug, path, theme, width] of SAMPLES) shots.push({ slug, path, theme, width });
-  return shots.map((s) => ({ ...s, name: `${s.slug}.${s.theme}.${s.width}` }));
+  // The browser's language: /404 chooses its copy by navigator.language.
+  return shots.map((s) => ({ ...s, lang: s.slug.startsWith('en-') ? 'en-US' : 'ru-RU', name: `${s.slug}.${s.theme}.${s.width}` }));
 }
 
 function args(argv) {
@@ -194,6 +195,7 @@ function devtools(url) {
     const api = {
       send(method, params = {}, sessionId) {
         return new Promise((res, rej) => {
+          if (ws.readyState !== WebSocket.OPEN) { rej(new Error(`${method}: the DevTools socket is closed`)); return; }
           const n = ++id;
           pending.set(n, { res, rej, method });
           ws.send(JSON.stringify({ id: n, method, params, sessionId }));
@@ -212,8 +214,15 @@ function devtools(url) {
       },
       close() { ws.close(); },
     };
+    // Chrome gone mid-command: every command still waiting fails, so the run
+    // ends with an error instead of hanging until the job's time limit.
+    const drop = (why) => {
+      for (const p of pending.values()) p.rej(new Error(`${p.method}: ${why}`));
+      pending.clear();
+    };
     ws.addEventListener('open', () => ok(api));
-    ws.addEventListener('error', () => fail(new Error('DevTools socket error')));
+    ws.addEventListener('close', () => drop('the DevTools socket closed'));
+    ws.addEventListener('error', () => { fail(new Error('DevTools socket error')); drop('DevTools socket error'); });
     ws.addEventListener('message', (e) => {
       const m = JSON.parse(e.data);
       if (m.id) {
@@ -252,16 +261,18 @@ const PREPARE = `(async () => {
     scrollWidth: Math.max(d.scrollWidth, document.body.scrollWidth),
     height: Math.max(d.scrollHeight, document.body.scrollHeight),
     theme: d.getAttribute('data-theme'),
+    lang: navigator.language,
     broken: imgs.filter((img) => !img.naturalWidth).map((img) => img.currentSrc || img.src),
   });
 })()`;
 
-async function shoot(cdp, base, shot, outDir) {
+async function shoot(cdp, base, shot, outDir, userAgent) {
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
   try {
     const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
     const send = (method, params) => cdp.send(method, params, sessionId);
     await send('Page.enable');
+    await send('Emulation.setUserAgentOverride', { userAgent, acceptLanguage: shot.lang });
     await send('Emulation.setDeviceMetricsOverride', { width: shot.width, height: 900, deviceScaleFactor: 1, mobile: false });
     await send('Emulation.setEmulatedMedia', {
       features: [
@@ -281,6 +292,7 @@ async function shoot(cdp, base, shot, outDir) {
     if (exceptionDetails) throw new Error(exceptionDetails.exception?.description || exceptionDetails.text);
     const page = JSON.parse(result.value);
     if (page.theme !== shot.theme) throw new Error(`the page is in the ${page.theme} theme, not ${shot.theme}`);
+    if (page.lang !== shot.lang) throw new Error(`the browser speaks ${page.lang}, not ${shot.lang}`);
     if (page.broken.length) throw new Error(`pictures did not load: ${page.broken.join(', ')}`);
     const height = Math.min(page.height, MAX_HEIGHT);
     const { data } = await send('Page.captureScreenshot', {
@@ -331,13 +343,16 @@ async function main() {
     const launched = await startChrome(join(tmp, 'chrome'), !opt.base);
     chrome = launched.child;
     cdp = await devtools(launched.ws);
+    const { userAgent } = await cdp.send('Browser.getVersion');
 
-    rmSync(opt.out, { recursive: true, force: true });
+    // The folder may be anyone's (`--out .`): nothing in it is deleted but the
+    // pictures this script itself writes — a stale one must not reach Argos.
     mkdirSync(opt.out, { recursive: true });
+    for (const s of matrix()) rmSync(join(opt.out, `${s.name}.png`), { force: true });
     console.log(`→ ${shots.length} shots of ${base} → ${opt.out}`);
     for (const shot of shots) {
       try {
-        const r = await shoot(cdp, base, shot, opt.out);
+        const r = await shoot(cdp, base, shot, opt.out, userAgent);
         console.log(`  ${shot.name}  ${shot.width}×${r.height}`);
         if (r.cut) warnings.push(`${shot.name}: taller than ${MAX_HEIGHT}px, the shot is cut`);
         if (r.overflow > 0) warnings.push(`${shot.name}: the page is ${r.overflow}px wider than its window`);
