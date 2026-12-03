@@ -30,7 +30,7 @@ about-me-page/
 ├── script.js           # Theme, generic dropdown controller, anchor smooth-scroll
 ├── admin-app.js/.css   # /admin inline editor client (public, no secrets)
 ├── functions/          # Pages Functions: edge render, CMS API, notes, sitemap, llms.txt, /404
-├── scripts/            # check.sh, check-sync.py, check-critical.py, render-static.mjs, typo-static.mjs, build-chrome.mjs, version-stamp.py, sync-products.mjs, kv-push.mjs, kv-drift.mjs (+ kv-lib.mjs, what both share), kv-patch-notes.mjs, indexnow.mjs, kit-links.mjs, hash-password.mjs, translate-uz.mjs, tg-previews.py (+ patches/: the files kv-patch-notes.mjs applied; uz/privacy.json: the Uzbek translation memory)
+├── scripts/            # check.sh, check-sync.py, check-critical.py, render-static.mjs, typo-static.mjs, build-chrome.mjs, version-stamp.py, sync-products.mjs, kv-push.mjs, kv-drift.mjs (+ kv-lib.mjs, what both share), kv-patch-notes.mjs, indexnow.mjs, kit-links.mjs, shots.mjs, hash-password.mjs, translate-uz.mjs, tg-previews.py (+ patches/: the files kv-patch-notes.mjs applied; uz/privacy.json: the Uzbek translation memory)
 ├── tests/              # node --test suites for the pure functions; tg_previews_test.py — the one Python unittest (scripts/tg-previews.py, no network, no Telethon)
 ├── llms.txt            # AI/LLM navigation file (llmstxt.org) — a template: {total}/{telegram}/… filled by functions/llms.txt.js
 ├── _headers            # Cloudflare: X-Robots-Tag, Cache-Control and Content-Type (LICENSE, NOTICE, fonts/OFL.txt → text/plain) for static assets
@@ -84,7 +84,7 @@ about-me-page/
 3. No build command — files are served as-is
 4. `_headers` and `_redirects` are processed by Cloudflare automatically
 
-There is no build step and no deploy pipeline of our own — Cloudflare Pages deploys on push. GitHub Actions only check, never deploy: `ci.yml` runs on every PR and on every push to `main` (`scripts/check.sh`, the Functions build, gitleaks over the whole history); a separate workflow, `dependabot-automerge.yml`, auto-merges Dependabot minor/patch bumps once CI passes.
+There is no build step and no deploy pipeline of our own — Cloudflare Pages deploys on push. GitHub Actions only check, never deploy: `ci.yml` runs on every PR and on every push to `main` (`scripts/check.sh`, the Functions build, gitleaks over the whole history); a separate workflow, `dependabot-automerge.yml`, auto-merges Dependabot minor/patch bumps once CI passes; `visual.yml` takes the screenshots for Argos (see «Visual review» below).
 
 ### Release flow
 
@@ -122,6 +122,13 @@ Since 2026-11-24 an Artifact of type «Design System»: «morgunov.tech Design S
 ### One-command verification
 
 `scripts/check.sh` runs everything below in order: `node --check` on all JS, `node --test`, the Python unittest of `tg-previews.py`, RU↔EN sync, critical-CSS drift, the `chrome.js` twin check, the static-twin check, the static-typography check, the /uz/privacy build check, and (unless `NO_BUILD=1`) `wrangler pages functions build`. Run it before every commit.
+
+### Visual review (Argos)
+
+`scripts/shots.mjs` takes a full-page screenshot of every page: the ten Russian pages in the light theme at 375, 700 and 1280px, plus samples — dark on four pages, high contrast on the homepage, `/en/` and `/uz/privacy` at two widths (40 pictures; the list is `matrix()` at the top of the script, `tests/shots.test.mjs` keeps it under 60 — an Argos build counts every picture against 5 000 a month). No dependencies: it starts `wrangler pages dev` on an empty KV in a temp folder and drives a headless Chrome over the DevTools protocol. A shot changes only when the page does: the server is asked as `shots.test`, a name `mayRefresh()` does not know, so the cards and the kit's date are the seed's; the build mark reads «v0.0.0»; animations are off; lazy pictures and fonts are awaited. Two runs give the same bytes. It also warns when a page is wider than its window. A note's own page is outside it (notes live only in KV).
+
+- **Locally** — `node scripts/shots.mjs` (→ `.shots/`, gitignored; `--only <text>`, `--out <dir>`, `--base <origin>` for a running server or production, `--list`). Use it instead of taking screenshots by hand; macOS renders text differently from the runner, so local pictures are for looking, not for Argos.
+- **In CI** — `.github/workflows/visual.yml`, on every PR and every push to `main`: the pictures go to Argos (project `about-me-page`, tokenless upload — no secret; never add `id-token: write` to that job) and stay seven days as the run's artifact `shots`. Argos compares a PR with the build of `main` and sets the commit status `argos`: green when nothing moved, red «waiting for your decision» when something did — the owner looks at the diff in Argos and approves it. The status is **not** a required check, so it never blocks a merge or Dependabot's auto-merge. A new runner image (a new Chrome) can move text by a pixel on every page at once: approve once, the next build of `main` is the new baseline.
 
 ### RU↔EN sync check
 

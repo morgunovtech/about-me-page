@@ -1,0 +1,49 @@
+# Visual review. scripts/shots.mjs renders the site from the seed and takes a
+# full-page screenshot of every page (40 pictures); Argos (argos-ci.com)
+# compares them with the build of main and reports on the PR as the commit
+# status «argos». It is not a required check: a difference waits for the
+# owner's «approve» in Argos, it does not block a merge. The run on main is
+# the baseline the next PR is compared with.
+#
+# No secret: the upload is «tokenless» — Argos verifies this workflow run
+# through its GitHub App (the project's setting «Enable tokenless
+# authentication»). Do not grant `id-token: write` here: the CLI would switch
+# to OIDC, which the project has off.
+name: Visual
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to a PR makes the pictures of the previous one useless. On main
+# every commit keeps its own build (the group is the commit).
+concurrency:
+  group: visual-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    name: shots
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - name: Screenshots (wrangler pages dev + the runner's Chrome)
+        run: node scripts/shots.mjs --out "$RUNNER_TEMP/shots"
+      # The pictures themselves, for a look without Argos (gh run download).
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shots
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Upload to Argos
+        run: npx --yes @argos-ci/cli@7 upload "$RUNNER_TEMP/shots"
