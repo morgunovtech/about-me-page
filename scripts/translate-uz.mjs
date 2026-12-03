@@ -58,6 +58,12 @@ const ARTICLES = { href: '/notes/topics/privacy', label: 'Все статьи о
 const read = (f) => readFileSync(resolve(ROOT, f), 'utf8');
 const nameOf = (tag) => (/^<\/?([a-zA-Z][\w-]*)/.exec(tag) || [])[1]?.toLowerCase() || '';
 const escapeText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// Text that came from outside — Tilmoch's answer, the message of an error that
+// quotes it — as one line of a log: every control character (a line break, ESC,
+// the C1 set, the Unicode line separators) becomes a space, and the line is cut.
+// A server's answer printed as it came could add lines to the log or drive the
+// terminal with escape sequences.
+export const plain = (s, max = 300) => String(s).replace(/[\r\n\x00-\x1f\x7f-\x9f\u2028\u2029]+/g, ' ').trim().slice(0, max);
 const escapeAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const unescapeAttr = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const names = (s) => NAMES.reduce((t, [ru, uz]) => t.split(ru).join(uz), s);
@@ -295,7 +301,7 @@ async function tilmoch(strings, format, done) {
     const body = { texts: batch, source_lang: 'rus_Cyrl', target_lang: 'uzn_Latn', model: MODEL };
     if (format) body.format = format;
     const r = await fetch(API, { method: 'POST', headers: { Authorization: key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r.ok) throw new Error(`translate-uz: Tilmoch answered ${r.status}: ${(await r.text()).slice(0, 300)}`);
+    if (!r.ok) throw new Error(`translate-uz: Tilmoch answered ${r.status}: ${plain(await r.text())}`);
     const data = await r.json();
     if (!Array.isArray(data.translated_texts) || data.translated_texts.length !== batch.length) throw new Error('translate-uz: Tilmoch returned another number of texts');
     done(batch, data.translated_texts);
@@ -358,7 +364,7 @@ async function main() {
       if (text.length) await tilmoch(text, null, store(memory.text, apostrophes));
     } catch (e) {
       const got = html.concat(text).filter((k) => k in memory.html || k in memory.text).length;
-      console.error(`${e.message}\n  kept ${got} of ${html.length + text.length} translations in ${MEMORY}; run --translate again to ask for the rest`);
+      console.error(`${plain(e.message, 500)}\n  kept ${got} of ${html.length + text.length} translations in ${MEMORY}; run --translate again to ask for the rest`);
       process.exit(1);
     }
     result = build(ru, memory);
@@ -384,5 +390,5 @@ async function main() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch((e) => { console.error(e.message); process.exit(1); });
+  main().catch((e) => { console.error(plain(e.message, 500)); process.exit(1); });
 }

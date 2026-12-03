@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { build, prepare, apostrophes, loadMemory, SRC, OUT } from '../scripts/translate-uz.mjs';
+import { build, prepare, apostrophes, plain, loadMemory, SRC, OUT } from '../scripts/translate-uz.mjs';
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const page = read(OUT);
@@ -116,4 +116,24 @@ test('the sitemap and llms.txt name /uz/privacy', () => {
   assert.match(read('scripts/version-stamp.py'), /"uz\/privacy\.html"/);
   // The memory is a source file, not a page: scripts/ is never served.
   assert.match(read('functions/_middleware.js'), /'\/scripts\/'/);
+});
+
+test('what Tilmoch answers reaches the log as one plain line: no line break, no escape sequence, cut (v4.15.10)', () => {
+  const ESC = String.fromCharCode(0x1b);
+  const answer = `{"detail":"Out of balance"}\r\n2026-12-03 translate-uz: wrote uz/privacy.html${ESC}[2J${ESC}[31m\u0000\u0007\u007f\u0085\u2028next\u2029\tend\n`;
+  const line = plain(answer);
+  assert.equal(line, '{"detail":"Out of balance"} 2026-12-03 translate-uz: wrote uz/privacy.html [2J [31m next end');
+  assert.doesNotMatch(line, /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/, 'a control character is left');
+  assert.equal(plain(line), line, 'a second pass changes nothing');
+  assert.equal(plain('Ошибка: баланс исчерпан — o‘zbekcha'), 'Ошибка: баланс исчерпан — o‘zbekcha', 'letters of any script stay');
+  assert.equal(plain('x'.repeat(1000)).length, 300);
+  assert.equal(plain('a\nb'.repeat(400), 500).length, 500);
+  assert.equal(plain(undefined), 'undefined');
+  assert.equal(plain(402), '402');
+  // The sinks: the answer's body and the message of whatever main() caught.
+  const src = read('scripts/translate-uz.mjs');
+  assert.match(src, /Tilmoch answered \$\{r\.status\}: \$\{plain\(await r\.text\(\)\)\}/);
+  const logged = [...src.matchAll(/console\.(?:error|log)\(([^\n]*\be\.message[^\n]*)/g)];
+  assert.equal(logged.length, 2);
+  for (const m of logged) assert.match(m[1], /plain\(e\.message/, m[0]);
 });
