@@ -22,6 +22,14 @@ test('the Russian pages are shot by a Russian browser, the English ones by an En
 test('the output folder is never deleted, only the script\'s own pictures in it', () => {
   const src = readFileSync(new URL('../scripts/shots.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /rmSync\(opt\.out\b/);
+  // …and only the pictures of this run: --only leaves the rest of an earlier run in place.
+  assert.match(src, /for \(const s of shots\) rmSync\(join\(opt\.out,/);
+});
+
+test('a child is known to the cleanup from the moment it starts', () => {
+  // wrangler and Chrome run detached: one that a signal misses outlives the script.
+  const src = readFileSync(new URL('../scripts/shots.mjs', import.meta.url), 'utf8');
+  assert.equal(src.match(/spawned\.add\(child\)/g).length, src.match(/= spawn\(/g).length);
 });
 
 test('a build stays far inside the Argos quota', () => {

@@ -104,13 +104,23 @@ function freePort() {
   });
 }
 
+// Every child from the moment it is spawned: a signal that arrives while the
+// server is still starting must stop it too (it runs detached, so it would
+// outlive this script).
+const spawned = new Set();
+
 function stop(child) {
-  if (!child || child.exitCode !== null) return;
+  if (!spawned.delete(child)) return;
   try {
-    process.kill(-child.pid, 'SIGTERM'); // the whole group: wrangler starts workerd
+    // The whole group, also when its leader (npx) has gone: wrangler starts workerd.
+    process.kill(-child.pid, 'SIGTERM');
   } catch {
     try { child.kill('SIGTERM'); } catch { /* already gone */ }
   }
+}
+
+function stopAll() {
+  for (const child of [...spawned]) stop(child);
 }
 
 // → { child, port }. The site as Pages serves it, from the seed.
@@ -121,6 +131,7 @@ async function startServer(state) {
     ['--yes', process.env.WRANGLER || 'wrangler@4', 'pages', 'dev', '.', '--port', String(port), '--ip', '127.0.0.1', '--persist-to', state],
     { cwd: ROOT, detached: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' } },
   );
+  spawned.add(child);
   let log = '';
   child.stdout.on('data', (d) => { log += d; });
   child.stderr.on('data', (d) => { log += d; });
@@ -170,6 +181,7 @@ async function startChrome(profile, mapHost) {
   // A GitHub runner has no user namespaces for Chrome's sandbox; the pages are our own.
   if (process.env.GITHUB_ACTIONS) flags.push('--no-sandbox');
   const child = spawn(chromePath(), [...flags, 'about:blank'], { detached: true, stdio: 'ignore' });
+  spawned.add(child);
   const file = join(profile, 'DevToolsActivePort');
   const deadline = Date.now() + 30000;
   while (Date.now() < deadline) {
@@ -319,16 +331,18 @@ async function main() {
   if (!shots.length) throw new Error('no shot matches --only');
 
   const tmp = mkdtempSync(join(tmpdir(), 'shots-'));
-  let server = null;
-  let chrome = null;
   let cdp = null;
   const cleanup = () => {
     try { cdp && cdp.close(); } catch { /* closed */ }
-    stop(chrome);
-    stop(server);
+    stopAll();
   };
-  process.on('SIGINT', () => { cleanup(); process.exit(130); });
-  process.on('SIGTERM', () => { cleanup(); process.exit(143); });
+  const quit = (code) => {
+    cleanup();
+    rmSync(tmp, { recursive: true, force: true });
+    process.exit(code);
+  };
+  process.on('SIGINT', () => quit(130));
+  process.on('SIGTERM', () => quit(143));
 
   let failed = 0;
   const warnings = [];
@@ -337,18 +351,17 @@ async function main() {
     if (!base) {
       console.log('→ wrangler pages dev (the seed, an empty KV)');
       const started = await startServer(join(tmp, 'state'));
-      server = started.child;
       base = `http://${HOST}:${started.port}`;
     }
     const launched = await startChrome(join(tmp, 'chrome'), !opt.base);
-    chrome = launched.child;
     cdp = await devtools(launched.ws);
     const { userAgent } = await cdp.send('Browser.getVersion');
 
     // The folder may be anyone's (`--out .`): nothing in it is deleted but the
-    // pictures this script itself writes — a stale one must not reach Argos.
+    // pictures this run writes — a failed shot must not leave its stale picture
+    // for Argos. A run narrowed by --only leaves the other pictures alone.
     mkdirSync(opt.out, { recursive: true });
-    for (const s of matrix()) rmSync(join(opt.out, `${s.name}.png`), { force: true });
+    for (const s of shots) rmSync(join(opt.out, `${s.name}.png`), { force: true });
     console.log(`→ ${shots.length} shots of ${base} → ${opt.out}`);
     for (const shot of shots) {
       try {
