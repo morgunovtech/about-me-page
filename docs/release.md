@@ -16,8 +16,8 @@ There is no build step and no deploy pipeline of our own — Cloudflare Pages de
 ## Release flow
 
 1. Work on a branch (worktrees under `.claude/worktrees/`); `main` is production.
-2. `python3 scripts/version-stamp.py` when any stamped asset changed, then `scripts/check.sh` (full, with the Functions build).
-3. Add the `CHANGELOG.md` entry (next version — «Versioning» in `CLAUDE.md`) in the same commit.
+2. Add the `CHANGELOG.md` entry (next version — «Versioning» in `CLAUDE.md`) first, in the same commit as the change: `version-stamp.py` reads the version from the top entry.
+3. `python3 scripts/version-stamp.py` on every release (the footer version always changes), then `scripts/check.sh` (full, with the Functions build).
 4. Push the branch → `gh pr create` → squash-merge. Every push also builds a Cloudflare **Preview** deployment for the branch.
 5. Verify production, not just the merge: `npx wrangler pages deployment list --project-name about-me-page` shows the Production row for the commit; then check the live page (the `x-build` response header of a page is the deployed commit — the footer shows the version; Function-rendered HTML sits in the edge cache up to 300 s — look at `x-edge-cache`).
 6. Read-only checks of real content: `npx wrangler kv key get --binding CONTENT "s.morgunov.tech:<page>" --remote` (KV wins over `content.seed.json`).
