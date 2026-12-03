@@ -45,8 +45,10 @@ Clean URLs, `/notes`, `/llms.txt` and the CMS overlay need the Functions, so thi
 
 ## Conventions, architecture, deploy
 
-See [CLAUDE.md](CLAUDE.md) — single source of truth on stack rules, the page map, theming model,
-performance conventions, SEO/AI optimization and the release flow.
+See [CLAUDE.md](CLAUDE.md) — the rules that bind every change, the release checklist and the commands to run —
+and the reference files it points to: [docs/pages.md](docs/pages.md) (the page map), [docs/design.md](docs/design.md)
+(CSS, type, theming, script), [docs/cms.md](docs/cms.md) (KV, the seed, the edge render), [docs/seo.md](docs/seo.md)
+(SEO, crawlers, the CDN cache) and [docs/release.md](docs/release.md) (deploy and checks). None of them is served by the site.
 
 ## Releases
 
@@ -128,7 +130,7 @@ The product cards on `/`, `/en/`, `/privacy` and `/en/privacy` follow their repo
 - A Cloudflare Pages project `about-me-page` (`wrangler.toml`), serving `main` on the custom domain s.morgunov.tech — a DNS record in the morgunov.tech zone; the technical host `about-me-page-cr2.pages.dev` answers a page with a 301 to s.morgunov.tech (its previews with `noindex`). In the same zone: the proxied A records of the apex, `www` and `privacy.morgunov.tech` (`192.0.2.1`, «Redirect only…»), the Redirect Rules that send the apex and `www` to `s.` and `privacy.morgunov.tech` to `s.morgunov.tech/privacy` with a 301, and two Cache Rules — one makes the `?v=`-stamped assets eligible for the cache, the other keeps unversioned `/ds/*` and the share cards out of it. Delete the project, the three records and the four rules to tear down.
 - The KV namespace `CONTENT` (id in `wrangler.toml`) — the live content, which wins over `content.seed.json`; export what `/admin` holds before deleting it — and the R2 bucket `morgunov-assets` (`MEDIA`, the uploaded images).
 - The Pages environment secrets listed above; the SocialBot ingest token also lives on the bot's side (Railway).
-- The design-system Artifact «morgunov.tech Design System» on claude.ai (https://claude.ai/artifact/NaQuUfFWc617s3NzqwKZoR) — a mirror of `ds/v1` and `styles.css`, synced by hand after every DS change (how — «Design system of record» in `CLAUDE.md`). Delete the Artifact on claude.ai to tear down.
+- The design-system Artifact «morgunov.tech Design System» on claude.ai (https://claude.ai/artifact/NaQuUfFWc617s3NzqwKZoR) — a mirror of `ds/v1` and `styles.css`, synced by hand after every DS change (how — «Design system of record» in `docs/release.md`). Delete the Artifact on claude.ai to tear down.
 - Search engines: the Google Search Console domain property for morgunov.tech plus an address property for this site, the Yandex Webmaster site (its verification file sits in the repo root) and the Bing Webmaster import; the owner's TofsDevOps bot watches the site — remove it there.
 - An Anthropic API account and key (`ANTHROPIC_API_KEY`) — `/admin` calls `api.anthropic.com` for AI translate / proofread. Revoke the key in the Anthropic Console to tear down.
 - Optional: a Telegram bot from @BotFather (`TELEGRAM_BOT_TOKEN`), an admin of the channel in `TELEGRAM_CHANNEL` — with both secrets set `/admin` publishes notes through `api.telegram.org`; without the token publishing answers 503 and the rest of the site is unaffected. To tear down: remove the bot from the channel's admins and delete it (or revoke its token) in BotFather.

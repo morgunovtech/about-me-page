@@ -52,6 +52,7 @@ const BLOCKED = [
   '/.gitignore',
   '/.sonarcloud.properties', // SonarQube Cloud analysis settings
   '/.github/', // CI workflows, Dependabot config
+  '/docs/', // the reference files CLAUDE.md points to
   '/scripts/',
   '/tests/',
 ];

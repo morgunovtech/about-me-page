@@ -349,7 +349,7 @@ test('fixStaleContent v4.13.0: the home doc in KV gets the placeholders of the c
   for (const page of ['article:yubikey', 'consulting', undefined]) assert.deepEqual(fixStaleContent(kv(), page), kv(), String(page));
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../functions/_lib/migrations.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(src, /[ ‑⁠]/, 'escapes, never the characters (CLAUDE.md, «Typography pass»)');
+  assert.doesNotMatch(src, /[ ‑⁠]/, 'escapes, never the characters (docs/design.md, «Typography pass»)');
 });
 
 test('fixStaleContent: the seed already holds every swap — the table changes nothing in it', async () => {
