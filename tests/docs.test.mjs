@@ -1,0 +1,72 @@
+// CLAUDE.md is loaded whole into every agent session of this repo, so it stays
+// short: the rules, the release checklist, the commands, the traps. What a task
+// needs only sometimes lives in docs/, which the site must not serve — Pages
+// serves the repo root, so functions/_middleware.js blocks the folder.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+
+const middleware = read('functions/_middleware.js');
+const list = middleware.match(/const BLOCKED = \[([\s\S]*?)\];/);
+const BLOCKED = [...list[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+// The same rule as `blocked()` in the middleware: an entry ending with «/» is a prefix.
+const blocked = (pathname) =>
+  BLOCKED.some((p) => (p.endsWith('/') ? pathname.startsWith(p) : pathname === p));
+
+test('the middleware still decides by the rule this test repeats', () => {
+  assert.match(
+    middleware,
+    /BLOCKED\.some\(\(p\) => \(p\.endsWith\('\/'\) \? pathname\.startsWith\(p\) : pathname === p\)\)/,
+  );
+  assert.match(middleware, /if \(blocked\(pathname\)\) \{\s*return withSecurityHeaders\(new Response\('Not Found', \{ status: 404 \}\)\);/);
+});
+
+test('internal files are not served: docs/ and the rest of the blocklist', () => {
+  for (const f of readdirSync(new URL('../docs/', import.meta.url))) {
+    assert.ok(blocked(`/docs/${f}`), `/docs/${f} is served`);
+  }
+  for (const p of [
+    '/docs/', '/docs/pages.md', '/CLAUDE.md', '/CHANGELOG.md', '/README.md', '/content.seed.json',
+    '/wrangler.toml', '/.gitignore', '/.sonarcloud.properties', '/.github/workflows/ci.yml',
+    '/scripts/check.sh', '/tests/docs.test.mjs',
+  ]) assert.ok(blocked(p), `${p} is served`);
+  for (const p of ['/', '/notes', '/privacy', '/LICENSE', '/NOTICE', '/docs', '/documents']) {
+    assert.ok(!blocked(p), `${p} is blocked`);
+  }
+});
+
+test('a blocked path reaches the middleware: _routes.json does not exclude it', () => {
+  const { exclude } = JSON.parse(read('_routes.json'));
+  for (const rule of exclude) {
+    const prefix = rule.replace(/\*$/, '');
+    for (const p of BLOCKED) {
+      const hit = rule.endsWith('*') ? p.startsWith(prefix) || prefix.startsWith(p) : blocked(rule);
+      assert.ok(!hit, `${rule} takes ${p} past the Functions`);
+    }
+  }
+});
+
+test('CLAUDE.md stays short, and every reference file it names exists', () => {
+  const claude = read('CLAUDE.md');
+  const size = Buffer.byteLength(claude);
+  assert.ok(size <= 25 * 1024, `CLAUDE.md is ${size} bytes: move descriptions into docs/, keep the rule`);
+  const named = new Set([...claude.matchAll(/`(docs\/[a-z-]+\.md)`/g)].map((m) => m[1]));
+  assert.ok(named.size >= 5, 'the index of reference files is gone');
+  for (const f of named) assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), `${f} is named in CLAUDE.md and missing`);
+  for (const f of readdirSync(new URL('../docs/', import.meta.url))) {
+    assert.ok(named.has(`docs/${f}`), `docs/${f} is not in the index of CLAUDE.md`);
+  }
+});
+
+test('a reference from one file to a section of another names a heading that exists', () => {
+  const files = ['CLAUDE.md', ...readdirSync(new URL('../docs/', import.meta.url)).map((f) => `docs/${f}`)];
+  const headings = Object.fromEntries(files.map((f) => [f, read(f).split('\n').filter((l) => /^#{1,3} /.test(l)).join('\n')]));
+  for (const f of files) {
+    // «Section» in `docs/x.md` — the form every cross-reference uses.
+    for (const m of read(f).matchAll(/«([^»]+)» in `((?:docs\/[a-z-]+|CLAUDE)\.md)`/g)) {
+      assert.ok(headings[m[2]].includes(m[1]), `${f}: «${m[1]}» is not a heading of ${m[2]}`);
+    }
+  }
+});
