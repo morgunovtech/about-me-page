@@ -16,6 +16,9 @@
 .wrangler/
 .dev.vars
 
+# Screenshots of scripts/shots.mjs (its default folder)
+.shots/
+
 # Python bytecode (tests/tg_previews_test.py imports scripts/tg-previews.py)
 __pycache__/
 

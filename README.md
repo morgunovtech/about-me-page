@@ -78,7 +78,9 @@ Run `check.sh` before any commit — it catches an extra section in RU that's mi
 a stale inline critical rule, or a template that no longer matches the renderer. CI runs the
 same checks, the Functions build and a gitleaks secret scan on every pull request. A second
 workflow, [`kit-links.yml`](.github/workflows/kit-links.yml), runs `scripts/kit-links.mjs` every Monday, by hand and when the
-seed changes: a broken link fails the run, and `/privacy` shows the date of the last green run on `main`.
+seed changes: a broken link fails the run, and `/privacy` shows the date of the last green run on `main`. A third,
+[`visual.yml`](.github/workflows/visual.yml), takes a full-page screenshot of every page (`node scripts/shots.mjs` — wrangler and a
+headless Chrome, no dependencies) and sends the pictures to [Argos](https://argos-ci.com), which shows on the pull request what moved.
 
 ## Admin / CMS
 
@@ -134,6 +136,7 @@ The product cards on `/`, `/en/`, `/privacy` and `/en/privacy` follow their repo
 - A Tilmoch account on tahrirchi.uz with a paid balance and its API key (`TILMOCH_API_KEY`, in the owner's `.dev.vars` only — not a Pages secret) — `scripts/translate-uz.mjs --translate` sends the Russian strings of `/privacy` that have no Uzbek yet. Revoke the key in the Tilmoch account to tear down.
 - A Telegram API application on my.telegram.org/apps (the owner's account; `TG_API_ID` / `TG_API_HASH` in `.dev.vars`) and a signed-in Telegram session of the owner's account in `~/.local/state/tg-previews` on the owner's Mac, next to the record of sent previews — `scripts/tg-previews.py` sends the pages whose preview changed to @WebpageBot through them. To tear down: `uv run scripts/tg-previews.py --logout` (ends the session on Telegram's side and deletes its file), delete that folder, and the app on my.telegram.org/apps.
 - A SonarQube Cloud project for this repo, fed by the SonarQube Cloud GitHub App (automatic analysis, no config in the repo). Delete the project on sonarcloud.io and remove the repo from the app's access on GitHub.
+- An Argos project `about-me-page` (argos-ci.com, the owner's GitHub sign-in, the free plan) and the Argos GitHub App installed on this repo — `visual.yml` uploads the screenshots there without a token. Delete the project in Argos and uninstall the app to tear down.
 - A visitor's browser loads nothing from outside this site. The edge makes three kinds of requests outside Cloudflare, none of them carrying anything about a visitor. After a public render of `/`, `/en/`, `/privacy` or `/en/privacy`, when its record is older than an hour, it reads the product repos' files from `raw.githubusercontent.com` (`functions/_lib/products.js`); after a render of `/privacy` or `/en/privacy`, at most every six hours, it asks `api.github.com` for the date of the last green `kit-links` run (`functions/_lib/kit.js`); and after an `/admin` save of a page, or a save or deletion of a published note, on production only, it announces the changed URLs to `api.indexnow.org` (`functions/_lib/indexnow.js`). Everything else is `/admin` alone: the Anthropic API and the Telegram Bot API above, plus keyless reads of public `t.me` post pages and Telegram's CDN when importing a channel post.
 
 ## Built with
