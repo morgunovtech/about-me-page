@@ -31,7 +31,6 @@
 - [Lessons from 3 years of personal finance management](https://vc.ru/life/463596-chemu-ya-nauchilsya-za-3-goda-osoznannogo-upravleniya-semeinymi-finansami) — vc.ru, 41,000+ views
 - [Critical review of crowd-investing platform brainbox.vc](https://youtu.be/OJXtFmWNZMM) — YouTube, 3,300+ views
 - [Investable startup or a misunderstanding: a critical review of PlovMe](https://youtu.be/URi59Tq9Zu4) — YouTube, in Russian: a critical look at an Uzbek foodtech startup
-- [How to plan your life years ahead and achieve what you set out to do](https://youtu.be/1aL2xFrcGkU) — YouTube, in Russian: a long-range planning session
 {notes}
 
 ## Talks and press
@@ -42,7 +41,7 @@
 - [Managers Conf, May 2026](https://t.me/raschet7/318) — talk on informal influence in organizations (his channel post about it, in Russian)
 - [Spot.uz: Fuckup Talks, five management mistakes](https://www.spot.uz/ru/2025/12/10/fuckup-talks/) — 10 December 2025, in Russian
 - [Spot.uz: five books for managers](https://www.spot.uz/ru/2026/02/06/semyon-books/) — 6 February 2026, in Russian
-- [Spot.uz: expert comment on Wolt leaving Uzbekistan](https://www.spot.uz/ru/2026/03/02/wolt-opinion/) — 2 March 2026, in Russian
+- [Spot.uz: interview on Wolt leaving Uzbekistan](https://www.spot.uz/ru/2026/03/02/wolt-opinion/) — 2 March 2026, in Russian
 - [Korzinka: Korzinka Go adopts PCI DSS 4.0 for customer data](https://t.me/korzinkanews/576) — quoted as director of e-commerce (5 March 2025, in Russian)
 - [Korzinka: 5% cashback with TBC Bank in Korzinka Go](https://t.me/korzinkanews/594) — quoted on cashless payments in Uzbekistan (7 May 2025, in Russian)
 - [Product Marketing & Growth workshop](https://t.me/raschet7/123) — for BRB FinTech Hackcelerator participants (22 August 2024, in English; his channel post with the 46-slide deck in PDF: product marketing vs marketing, go-to-market strategy, cases of BYD Destroyer 05 and Apple Watch)

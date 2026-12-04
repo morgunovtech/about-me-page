@@ -1,10 +1,12 @@
 // What the KV scripts share (kv-push.mjs writes a page's doc, kv-drift.mjs
-// only reads): the production KV through `npx wrangler` (your wrangler login),
+// only reads, kv-reindex-notes.mjs and kv-delete-notes.mjs keep the notes):
+// the production KV through `npx wrangler` (your wrangler login),
 // and the field-by-field comparison of a doc with the seed.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, existsSync, realpathSync } from 'node:fs';
+import { tmpdir, homedir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { dirname, resolve, join } from 'node:path';
+import { dirname, resolve, join, relative, sep } from 'node:path';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = 's.morgunov.tech';
@@ -20,7 +22,20 @@ export const wrangler = (...a) =>
     cwd: ROOT,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 64 * 1024 * 1024,
   });
+
+// Writes a value as JSON through a temp file (`--path`: no size or quoting limits of argv).
+let putDir = null;
+export function kvPut(key, value) {
+  putDir = putDir || mkdtempSync(join(tmpdir(), 'kv-put-'));
+  const f = join(putDir, key.replace(/[^a-z0-9.-]/gi, '_') + '.json');
+  writeFileSync(f, JSON.stringify(value));
+  wrangler('put', key, '--path', f);
+}
+
+// The names of the keys that start with `prefix` (wrangler prints a JSON list).
+export const kvList = (prefix) => JSON.parse(wrangler('list', '--prefix', prefix)).map((k) => k.name);
 
 // A KV value as JSON, or null when the key does not exist.
 export function kvGet(key) {
@@ -30,6 +45,21 @@ export function kvGet(key) {
     if (/404|not found/i.test(String(e.stderr || e.message))) return null;
     throw new Error(`could not read ${key} from KV (is \`npx wrangler whoami\` logged in?)\n${e.stderr || e.message}`);
   }
+}
+
+// Where a KV script backs up what it overwrites or deletes: `--backup <dir>`, else
+// ~/ClaudeContext/about-me-page/backup-<date>/. Never inside the repo — its root is
+// the public site, and a backup holds drafts and revisions. Checked through
+// symlinks on the nearest folder that exists.
+export function backupBase(args) {
+  const b = args.indexOf('--backup');
+  const base = b >= 0 ? resolve(args[b + 1] || '') : join(homedir(), 'ClaudeContext', 'about-me-page', `backup-${new Date().toISOString().slice(0, 10)}`);
+  let near = base;
+  while (!existsSync(near)) near = dirname(near);
+  const real = join(realpathSync(near), relative(near, base));
+  const root = realpathSync(ROOT);
+  if (real === root || real.startsWith(root + sep)) throw new Error(`--backup ${base} is inside the repo (the public site): pick a folder outside it`);
+  return base;
 }
 
 export const readSeed = () => JSON.parse(readFileSync(resolve(ROOT, 'content.seed.json'), 'utf8'));

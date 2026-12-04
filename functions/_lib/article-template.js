@@ -76,8 +76,8 @@ const T = {
   },
 };
 
-const STYLES_VER = 'v=2b7b0081';
-const SCRIPT_VER = 'v=f2317f0d';
+const STYLES_VER = 'v=2aa5f236';
+const SCRIPT_VER = 'v=313fe665';
 const FONTS_VER = 'v=499be680';
 const TOKENS_VER = 'v=50fa198d';
 const BASE_VER = 'v=03b78c6e';
@@ -279,7 +279,8 @@ ${barChrome(l, { ru: '/notes', en: '/en/notes', ruAttrs: ' data-cms-href="_pathR
         <header>
           <p class="v4-article-eyebrow"><a href="${notesHref}">${t.notes}</a></p>
           <h1 class="v4-article-title" data-cms-text="title"></h1>
-          <p class="v4-article-byline">${NAME[l]}&nbsp;· <span data-cms-html="_dateHtml"></span><span data-cms-html="_topicsHtml"></span></p>
+          <p class="v4-article-byline">${NAME[l]}&nbsp;· <span data-cms-html="_dateHtml"></span><span data-cms-html="_readingHtml"></span><span data-cms-html="_topicsHtml"></span></p>
+          <div data-cms-html="_shareHtml"></div>
           <figure class="v4-article-cover" data-cms-html="_coverHtml"></figure>
         </header>
         <div class="v4-article-body" data-cms-html="body"></div>
@@ -302,7 +303,7 @@ ${tailChrome(l, '<script type="application/ld+json" data-cms-jsonld></script>')}
 // Telegram block that sits between the intro and the feed; `topics` the topic
 // line. A topic page passes its `heading` and RU `path` (/notes/topics/<key>);
 // `hasEn: false` drops the English alternate when the topic has nothing in English.
-export function notesIndexHtml(lang, listHtml, jsonLd, build, { intro, channel = '', topics = '', heading, count = 0, path = '/notes', hasEn = true } = {}) {
+export function notesIndexHtml(lang, listHtml, jsonLd, build, { intro, channel = '', featured = '', topics = '', heading, count = 0, path = '/notes', hasEn = true } = {}) {
   const l = L(lang);
   const t = T[l];
   const self = ORIGIN + p(l, path);
@@ -339,6 +340,7 @@ ${barChrome(l, { ru: path, en: enPath })}
           <p class="v4-tagline">${typo(intro, l)}</p>
         </div>
       </section>
+      ${featured}
       ${topics}
       ${channel}
       <div class="v4-notes-feed">

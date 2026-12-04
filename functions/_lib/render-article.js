@@ -10,8 +10,12 @@ import { loadArticle } from './articles.js';
 import { loadDoc } from './content.js';
 import { topicsOf, topicUrl, pickL, isEssay } from './notes-feed.js';
 import { ORIGIN, buildOf, withName } from './site.js';
+import { readingMinutes, readingLabel } from './reading-time.js';
+import { shareHtml } from './share.js';
 
 const nonEmpty = (v) => !!(v && String(v).trim());
+// A no-break space goes into HTML as the entity, never as the character itself.
+const nbsp = (s) => s.replace(/\u00a0/g, '&nbsp;');
 
 // _headers never applies to Function responses, so the 404 page's headers
 // are set here (cacheable at the browser, explicitly noindex).
@@ -59,6 +63,10 @@ export async function renderArticlePage(env, slug, lang, request, opts = {}) {
   doc._dateHtml = doc.date
     ? `<time datetime="${escapeAttr(doc.date)}">${escapeHtml(doc._dateDisplay)}</time>`
     : '';
+  // How long it reads, after the date — counted from the body this page shows
+  // (reading-time.js; the feed takes the same number from the index row).
+  const minutes = readingMinutes(pick(doc.body, lang), lang);
+  doc._readingHtml = minutes ? '&nbsp;· ' + nbsp(escapeHtml(readingLabel(minutes, lang, true))) : '';
   // The note's topics after the date, each a link to its page; their names are
   // the JSON-LD keywords. A tag the notes doc does not name is skipped. The «·»
   // is tied to the date (&nbsp;), as the one after the name is in the shell:
@@ -69,6 +77,14 @@ export async function renderArticlePage(env, slug, lang, request, opts = {}) {
   doc._topicsHtml = topics.length
     ? '&nbsp;· ' + topics.map((k) => `<a href="${escapeAttr(topicUrl(k, lang))}">${escapeHtml(known.get(k))}</a>`).join(', ')
     : '';
+
+  // «Поделиться»: one quiet button under the byline, for the public page only —
+  // never on the /admin preview, where the address is not the note's. It shares
+  // the canonical address of this language, nothing added (no query, no hash).
+  // Hidden until script.js finds a way to share (no button that does nothing
+  // without JavaScript); the status line speaks the outcome; the field is the
+  // last resort — the address, selected, to copy by hand.
+  doc._shareHtml = opts.preview ? '' : shareHtml(doc._url, pick(doc.title, lang), lang);
 
   // The cover is a note's LCP element: fetched first, as the homepage's portrait is (v4.9.1).
   // An essay ends with its own thanks line; a note keeps the shell's (v4.10.0).
