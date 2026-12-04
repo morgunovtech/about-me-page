@@ -1411,12 +1411,12 @@
               "en": "Computers, smartphones, software, AI and productivity."
             },
             "image": {
-              "src": "/images/collaborate/work.webp",
-              "width": 768,
-              "height": 432,
+              "src": "/images/collaborate/workbench.webp",
+              "width": 602,
+              "height": 339,
               "alt": {
-                "ru": "USB-переходник Data Blocker на сотовом коврике",
-                "en": "A USB data blocker on a honeycomb mat"
+                "ru": "USB-тестер на сотовом коврике измеряет сопротивление кабеля",
+                "en": "A USB tester on a honeycomb mat measuring a cable’s resistance"
               }
             }
           },
@@ -2809,12 +2809,7 @@
         "viewsAt": "2026-11-09",
         "tags": [
           "career"
-        ],
-        "cover": {
-          "src": "/images/notes/clickdata-korzinka-go.webp",
-          "width": 412,
-          "height": 232
-        }
+        ]
       },
       {
         "date": "2025-01-28",

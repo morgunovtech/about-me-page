@@ -494,16 +494,14 @@ function collabCounters(doc, lang) {
   const a = (doc.sections && doc.sections.audience) || {};
   return counters({ stats: [{ kind: 'subscribers', channels: a.channels || {} }], _live: doc._live }, lang);
 }
-// A card's picture on /collaborate (v4.9.0): a note's or a material's own
-// image, in the frame of the site's pictures; decorative (alt="") — the title
-// beside it says what it is. No picture, no frame.
+// An interest card's picture on /collaborate (v4.9.0): the owner's own photo
+// in the frame of the site's pictures. It says something (his car, his
+// server), so it carries `alt`. No picture, no frame.
 function collabMedia(img, lang) {
   const src = img && (typeof img === 'string' ? img : img.src);
   if (!src) return '';
   const w = (img && img.width) || 1600;
   const h = (img && img.height) || 900;
-  // An interest card's own photo says something (his car, his server): it
-  // carries `alt`. A cover beside a title is decoration: alt="".
   const alt = img && img.alt ? escapeAttr(pick(img.alt, lang)) : '';
   return `
             <div class="v4-card-photo"><img src="${escapeAttr(safeHref(src))}" alt="${alt}" loading="lazy" decoding="async" width="${w}" height="${h}" /></div>`;
@@ -686,8 +684,9 @@ export const renderers = {
   // «Избранные материалы»: one line of who the owner was before, then four
   // cards picked from the publications feed — a note by slug (`_articles`), an
   // external material by address (`_notes`) — with the feed's own title, date,
-  // source, view count and picture (a note's `cover`, an external one's
-  // `cover`), never copied; then all the publications and the projects.
+  // source and view count, never copied; then all the publications and the
+  // projects. Cards of text: no pictures since v4.15.11 (owner — two covers
+  // among four cards were noise).
   collabExamples: (doc, lang) => {
     const s = doc.sections.examples;
     if (!s) return '';
@@ -706,7 +705,7 @@ export const renderers = {
       const date = it.date ? `<time datetime="${escapeAttr(it.date)}">${escapeHtml(fmtDate(it.date, lang))}</time>` : '';
       const meta = [escapeHtml(kind), date].filter(Boolean).join(' · ');
       const under = a ? '' : [x.source && x.source !== kind ? escapeHtml(x.source) : '', x.views ? viewsLabel(x.views, lang) : ''].filter(Boolean).join(' · ');
-      return `<article class="v4-product v4-work">${collabMedia(it.cover, lang)}
+      return `<article class="v4-product v4-work">
             <p class="v4-work-meta">${meta}</p>
             <h3 class="v4-product-name"><a href="${escapeAttr(href)}"${out}>${escapeHtml(pick(it.title, lang))}${a ? '' : outMark(lang)}</a></h3>${
         under ? `\n            <p class="v4-work-meta">${under}</p>` : ''}
