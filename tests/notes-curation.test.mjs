@@ -94,9 +94,12 @@ test('the KV scripts never back up into the repo; each delete run has its own fo
   assert.match(backupBase([]), /ClaudeContext\/about-me-page\/backup-\d{4}-\d{2}-\d{2}$/);
   assert.equal(backupBase(['--backup', '/private/tmp/bk']), '/private/tmp/bk');
   const src = read('scripts/kv-delete-notes.mjs');
-  assert.match(src, /mkdirSync\(backupDir\); \/\/ a new folder/);
+  assert.match(src, /mkdirSync\(backupDir, \{ mode: 0o700 \}\); \/\/ a new folder/);
+  assert.equal((src.match(/mode: 0o600/g) || []).length, 2);
   assert.match(src, /`delete-\$\{new Date\(\)\.toISOString\(\)/);
-  // A retry with nothing left still finishes the tail: the cache version and IndexNow.
-  assert.match(src, /Nothing left to delete; content version bumped again\./);
+  // A retry with nothing left still bumps the cache version, and announces no slug.
+  const retry = src.slice(src.indexOf('if (!found.length)'), src.indexOf('Who still links'));
+  assert.match(retry, /wrangler\('put', VERSION_KEY/);
+  assert.doesNotMatch(retry, /pingIndexNow/);
   assert.match(read('scripts/kv-reindex-notes.mjs'), /backupBase\(args\)/);
 });

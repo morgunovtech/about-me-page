@@ -14,7 +14,8 @@
 // every run, so a retry never overwrites the first copy (`--backup <dir>` for
 // another place; never inside the repo — its root is the public site). A retry
 // after a run that stopped half-way, with nothing left to delete, still bumps the
-// content version and pings IndexNow, so the run's promises are kept. The run refuses
+// content version (IndexNow is left to scripts/indexnow.mjs: a draft's slug is
+// never announced). Backups are private: folders 0700, files 0600. The run refuses
 // while anything still links to a note it deletes: another note's text, the
 // seed (the «Избранное» list, a card's link) or a file of the site — remove the
 // link first (a patch for kv-patch-notes.mjs), then delete.
@@ -81,10 +82,11 @@ function main() {
   if (!found.length) {
     if (!YES) return;
     // A retry of a run that stopped after its deletes: finish its tail.
+    // No IndexNow here: with the docs gone a draft cannot be told from a published
+    // note, and a draft's slug is not announced. `node scripts/indexnow.mjs --yes`.
     wrangler('put', VERSION_KEY, String(Date.now()));
-    console.log('Nothing left to delete; content version bumped again.');
-    const urls = indexNowUrls(slugs.flatMap((s) => articlePaths(s)));
-    return pingIndexNow(urls).then((ok) => console.log(`IndexNow: ${urls.length} URL(s) — ${ok ? 'accepted' : 'NOT accepted'}`));
+    console.log('Nothing left to delete; content version bumped again. IndexNow: run node scripts/indexnow.mjs --yes.');
+    return;
   }
 
   // Who still links to them: every other note, the seed, the site's files.
@@ -113,14 +115,14 @@ function main() {
     return;
   }
 
-  mkdirSync(base, { recursive: true });
-  mkdirSync(backupDir); // a new folder: throws rather than overwrite a backup
+  mkdirSync(base, { recursive: true, mode: 0o700 });
+  mkdirSync(backupDir, { mode: 0o700 }); // a new folder: throws rather than overwrite a backup
   for (const f of found) {
     const saved = { key: f.key, doc: f.doc, indexRow: f.row, keys: {} };
     for (const k of f.extra) saved.keys[k] = kvGet(k);
-    writeFileSync(join(backupDir, `${f.slug}.json`), JSON.stringify(saved, null, 2));
+    writeFileSync(join(backupDir, `${f.slug}.json`), JSON.stringify(saved, null, 2), { mode: 0o600 });
   }
-  writeFileSync(join(backupDir, 'articles-index.json'), JSON.stringify(index, null, 2));
+  writeFileSync(join(backupDir, 'articles-index.json'), JSON.stringify(index, null, 2), { mode: 0o600 });
   console.log(`Backed up to ${backupDir}.`);
 
   for (const f of found) {

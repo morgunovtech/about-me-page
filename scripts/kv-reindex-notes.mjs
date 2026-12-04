@@ -62,9 +62,9 @@ function main() {
     console.log('The index changed while this ran (an /admin Save?) — nothing written, run again.');
     process.exit(1);
   }
-  mkdirSync(backupDir, { recursive: true });
+  mkdirSync(backupDir, { recursive: true, mode: 0o700 });
   const f = join(backupDir, `articles-index-before-reindex-${Date.now()}.json`);
-  writeFileSync(f, JSON.stringify(index, null, 2));
+  writeFileSync(f, JSON.stringify(index, null, 2), { mode: 0o600 });
   kvPut(INDEX_KEY, next);
   console.log(`Wrote the index (${changes.length} row(s) rewritten); the old one is in ${f}.`);
   console.log('The feed updates within 300 s (edge cache).');
