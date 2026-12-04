@@ -113,3 +113,12 @@ test('the byline: «6 мин чтения» after the date, a no-break space ins
   assert.match(ra, /const minutes = readingMinutes\(pick\(doc\.body, lang\), lang\);/);
   assert.match(ra, /doc\._readingHtml = minutes \? '&nbsp;· ' \+ nbsp\(escapeHtml\(readingLabel\(minutes, lang, true\)\)\) : '';/);
 });
+
+test('hostile bodies: a long italic paragraph mid-note is fast, an out-of-range entity is no error', () => {
+  const poem = '<p>' + Array.from({ length: 40 }, (_, i) => `<em>строка ${i}</em>`).join('<br>') + '</p>';
+  const t = Date.now();
+  assert.equal(wordCount(readableText(poem + P('конец'))), 81);
+  assert.ok(Date.now() - t < 200, 'no backtracking');
+  assert.equal(wordCount(readableText(poem)), 0, 'a trailing italic paragraph is still the footer');
+  for (const e of ['&#99999999;', '&#x110000;', '&#xFFFFFFFFF;']) assert.equal(readableText(`раз ${e} два`), 'раз два', e);
+});

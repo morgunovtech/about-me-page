@@ -86,3 +86,17 @@ test('nothing on the site links to a deleted note', () => {
     for (const s of DELETED) assert.ok(!linksTo(text, s), `${f} → ${s}`);
   }
 });
+
+test('the KV scripts never back up into the repo; each delete run has its own folder', async () => {
+  const { backupBase, ROOT } = await import('../scripts/kv-lib.mjs');
+  assert.throws(() => backupBase(['--backup', ROOT]), /inside the repo/);
+  assert.throws(() => backupBase(['--backup', ROOT + '/backup-x/new']), /inside the repo/);
+  assert.match(backupBase([]), /ClaudeContext\/about-me-page\/backup-\d{4}-\d{2}-\d{2}$/);
+  assert.equal(backupBase(['--backup', '/private/tmp/bk']), '/private/tmp/bk');
+  const src = read('scripts/kv-delete-notes.mjs');
+  assert.match(src, /mkdirSync\(backupDir\); \/\/ a new folder/);
+  assert.match(src, /`delete-\$\{new Date\(\)\.toISOString\(\)/);
+  // A retry with nothing left still finishes the tail: the cache version and IndexNow.
+  assert.match(src, /Nothing left to delete; content version bumped again\./);
+  assert.match(read('scripts/kv-reindex-notes.mjs'), /backupBase\(args\)/);
+});

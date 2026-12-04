@@ -13,7 +13,9 @@
 export const WPM = { ru: 200, en: 230 };
 
 // The trailing paragraph made only of <em> lines (the footer described above).
-const FOOTER = /<p>\s*(?:<em>[\s\S]*?<\/em>\s*(?:<br\s*\/?>\s*)?)+<\/p>\s*$/i;
+// A line's text never crosses its own </em>: one way to match each line, so a
+// long italic paragraph in the middle of a note cannot make it backtrack.
+const FOOTER = /<p>\s*(?:<em>(?:(?!<\/em>)[\s\S])*<\/em>\s*(?:<br\s*\/?>\s*)?)+<\/p>\s*$/i;
 const DROP = /<(pre|code|figure|script|style|iframe|svg)\b[\s\S]*?<\/\1>/gi;
 const ENTITY = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", mdash: '—', ndash: '–', laquo: '«', raquo: '»', hellip: '…' };
 
@@ -27,7 +29,7 @@ export function readableText(body) {
   s = s.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => {
     if (e[0] === '#') {
       const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      return Number.isFinite(code) ? ' ' + String.fromCodePoint(code) + ' ' : ' ';
+      return Number.isInteger(code) && code >= 0 && code <= 0x10ffff ? ' ' + String.fromCodePoint(code) + ' ' : ' ';
     }
     return ENTITY[e.toLowerCase()] ?? ' ';
   });

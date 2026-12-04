@@ -10,14 +10,13 @@
 //   node scripts/kv-reindex-notes.mjs --yes    # back up the index, then write it
 //
 // The old index is backed up to ~/ClaudeContext/about-me-page/backup-<date>/
-// (`--backup <dir>` for another place). The index is read again right before the
+// (`--backup <dir>` for another place, never inside the repo). The index is read again right before the
 // write; if it changed meanwhile (an /admin Save), nothing is written — run again.
 // The feed updates within 300 s (edge cache).
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { kvGet, kvPut, fieldDiff, shortPair } from './kv-lib.mjs';
+import { kvGet, kvPut, fieldDiff, shortPair, backupBase } from './kv-lib.mjs';
 import { articleKey, INDEX_KEY, indexEntry } from '../functions/_lib/articles.js';
 
 // Pure: the new index and what changed. A row whose doc is gone stays as it is
@@ -39,8 +38,7 @@ export function reindex(index, docs) {
 function main() {
   const args = process.argv.slice(2);
   const YES = args.includes('--yes');
-  const b = args.indexOf('--backup');
-  const backupDir = b >= 0 ? resolve(args[b + 1] || '') : join(homedir(), 'ClaudeContext', 'about-me-page', `backup-${new Date().toISOString().slice(0, 10)}`);
+  const backupDir = backupBase(args); // never inside the repo; the file name is per run
 
   const index = kvGet(INDEX_KEY) || [];
   const docs = {};

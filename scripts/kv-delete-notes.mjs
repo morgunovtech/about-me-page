@@ -10,16 +10,18 @@
 //   node scripts/kv-delete-notes.mjs <slug> [<slug>…] --yes   # back up, then delete
 //
 // Before anything is written every slug's keys are backed up, as they are, to
-// ~/ClaudeContext/about-me-page/backup-<date>/ (`--backup <dir>` for another
-// place; outside the repo — the repo root is the public site). The run refuses
+// ~/ClaudeContext/about-me-page/backup-<date>/delete-<time>/, a new folder for
+// every run, so a retry never overwrites the first copy (`--backup <dir>` for
+// another place; never inside the repo — its root is the public site). A retry
+// after a run that stopped half-way, with nothing left to delete, still bumps the
+// content version and pings IndexNow, so the run's promises are kept. The run refuses
 // while anything still links to a note it deletes: another note's text, the
 // seed (the «Избранное» list, a card's link) or a file of the site — remove the
 // link first (a patch for kv-patch-notes.mjs), then delete.
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOT, wrangler, kvGet, kvPut, kvList, readSeed } from './kv-lib.mjs';
+import { ROOT, wrangler, kvGet, kvPut, kvList, readSeed, backupBase } from './kv-lib.mjs';
 import { articleKey, INDEX_KEY, validSlug } from '../functions/_lib/articles.js';
 import { articlePaths, VERSION_KEY } from '../functions/_lib/cache.js';
 import { indexNowUrls, pingIndexNow } from '../functions/_lib/indexnow.js';
@@ -55,8 +57,8 @@ function siteFiles(dir = ROOT, out = []) {
 function main() {
   const args = process.argv.slice(2);
   const YES = args.includes('--yes');
-  const b = args.indexOf('--backup');
-  const backupDir = b >= 0 ? resolve(args[b + 1] || '') : join(homedir(), 'ClaudeContext', 'about-me-page', `backup-${new Date().toISOString().slice(0, 10)}`);
+  const base = backupBase(args);
+  const backupDir = join(base, `delete-${new Date().toISOString().replace(/[:.]/g, '-')}-${process.pid}`);
   const slugs = [...new Set(args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--backup'))];
   if (!slugs.length || slugs.some((s) => !validSlug(s))) {
     console.error('usage: node scripts/kv-delete-notes.mjs <slug> [<slug>…] [--backup <dir>] [--yes]');
@@ -76,7 +78,14 @@ function main() {
     console.log(`  keys: ${[doc ? key : null, ...extra].filter(Boolean).join(', ')}`);
     found.push({ slug, key, doc, row, extra });
   }
-  if (!found.length) return;
+  if (!found.length) {
+    if (!YES) return;
+    // A retry of a run that stopped after its deletes: finish its tail.
+    wrangler('put', VERSION_KEY, String(Date.now()));
+    console.log('Nothing left to delete; content version bumped again.');
+    const urls = indexNowUrls(slugs.flatMap((s) => articlePaths(s)));
+    return pingIndexNow(urls).then((ok) => console.log(`IndexNow: ${urls.length} URL(s) — ${ok ? 'accepted' : 'NOT accepted'}`));
+  }
 
   // Who still links to them: every other note, the seed, the site's files.
   const gone = new Set(found.map((f) => f.slug));
@@ -104,7 +113,8 @@ function main() {
     return;
   }
 
-  mkdirSync(backupDir, { recursive: true });
+  mkdirSync(base, { recursive: true });
+  mkdirSync(backupDir); // a new folder: throws rather than overwrite a backup
   for (const f of found) {
     const saved = { key: f.key, doc: f.doc, indexRow: f.row, keys: {} };
     for (const k of f.extra) saved.keys[k] = kvGet(k);

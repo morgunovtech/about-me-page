@@ -68,7 +68,7 @@
       {
         "field": "body.ru",
         "from": "когда ЕС заставил Apple разрешить сайдлоадинг.</p>",
-        "to": "когда ЕС заставил Apple разрешить сайдлоадинг — пусть пока только в Евросоюзе.</p>",
+        "to": "когда ЕС заставил Apple разрешить сайдлоадинг — пусть пока лишь в отдельных странах.</p>",
         "why": "Регион: сайдлоадинг на iOS только в ЕС (в тексте ниже это уже сказано)"
       },
       {
@@ -110,7 +110,7 @@
       {
         "field": "body.en",
         "from": "when the EU made Apple allow sideloading.</p>",
-        "to": "when the EU made Apple allow sideloading — if only within the EU so far.</p>",
+        "to": "when the EU made Apple allow sideloading — if only in a few countries so far.</p>",
         "why": "Twin of the RU fix"
       },
       {
