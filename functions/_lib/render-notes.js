@@ -7,7 +7,7 @@ import { notesIndexHtml } from './article-template.js';
 import { renderNotesIndexJsonLd } from './jsonld.js';
 import { escapeAttr, typo } from './markdown.js';
 import { ORIGIN, NAME, buildOf } from './site.js';
-import { pickL, forLang, buildFeed, feedListHtml, channelHtml, liveTopics, topicNavHtml, topicUrl, topicsOf } from './notes-feed.js';
+import { pickL, forLang, buildFeed, feedListHtml, channelHtml, featuredHtml, liveTopics, topicNavHtml, topicUrl, topicsOf } from './notes-feed.js';
 const xmlEsc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const INTRO = {
@@ -76,6 +76,7 @@ export async function renderNotesIndex(env, lang, topicKey) {
   const page = notesIndexHtml(l, listHtml, jsonLd, buildOf(env), {
     intro,
     channel: topic ? '' : typo(channelHtml(notesDoc, homeDoc, l), l),
+    featured: topic ? '' : typo(featuredHtml(articles, notesDoc, l), l),
     topics: typo(topicNavHtml(topics, l, topic && topic.key, total), l),
     count: feed.length,
     heading,

@@ -1,7 +1,9 @@
 // What the KV scripts share (kv-push.mjs writes a page's doc, kv-drift.mjs
-// only reads): the production KV through `npx wrangler` (your wrangler login),
+// only reads, kv-reindex-notes.mjs and kv-delete-notes.mjs keep the notes):
+// the production KV through `npx wrangler` (your wrangler login),
 // and the field-by-field comparison of a doc with the seed.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join } from 'node:path';
@@ -20,7 +22,20 @@ export const wrangler = (...a) =>
     cwd: ROOT,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 64 * 1024 * 1024,
   });
+
+// Writes a value as JSON through a temp file (`--path`: no size or quoting limits of argv).
+let putDir = null;
+export function kvPut(key, value) {
+  putDir = putDir || mkdtempSync(join(tmpdir(), 'kv-put-'));
+  const f = join(putDir, key.replace(/[^a-z0-9.-]/gi, '_') + '.json');
+  writeFileSync(f, JSON.stringify(value));
+  wrangler('put', key, '--path', f);
+}
+
+// The names of the keys that start with `prefix` (wrangler prints a JSON list).
+export const kvList = (prefix) => JSON.parse(wrangler('list', '--prefix', prefix)).map((k) => k.name);
 
 // A KV value as JSON, or null when the key does not exist.
 export function kvGet(key) {

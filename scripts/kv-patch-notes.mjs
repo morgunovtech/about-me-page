@@ -36,6 +36,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { indexEntry } from '../functions/_lib/articles.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 's.morgunov.tech';
@@ -104,20 +105,9 @@ export function applyPatch(doc, entries) {
   return { doc: out, log, ok: log.every((x) => x.status === 'applied' || x.status === 'already') };
 }
 
-// The feed/sitemap row of a note — functions/_lib/articles.js, indexEntry().
-export function indexRow(doc) {
-  const tags = [...new Set((Array.isArray(doc.tags) ? doc.tags : []).map((t) => String(t || '').trim().toLowerCase()).filter((t) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(t) && t.length <= 40))].slice(0, 5);
-  return {
-    slug: doc.slug,
-    title: doc.title,
-    excerpt: doc.excerpt || { ru: '', en: '' },
-    date: doc.date || '',
-    status: doc.status || 'draft',
-    tags,
-    cover: doc.cover && doc.cover.src ? { src: doc.cover.src } : null,
-    updatedAt: doc.updatedAt,
-  };
-}
+// The feed/sitemap row of a note: the Worker's own indexEntry(), so a patched note's
+// row (reading time included) is exactly what an /admin Save would write.
+export const indexRow = (doc) => indexEntry(doc);
 
 const context = (text, part) => {
   const i = String(text).indexOf(part);

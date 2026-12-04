@@ -25,8 +25,8 @@ const articles = [
   A('n', '2023-01-01', []),
 ];
 
-test('essays first, then the six topics of the owner’s table of contents, in its order', () => {
-  assert.deepEqual(topicsOf(notesDoc).map((t) => t.key), ['essays', 'management', 'productivity', 'career', 'tech-history', 'tools', 'privacy']);
+test('essays first, then talks and interviews (v4.17.0), then the six topics of the owner’s table of contents, in its order', () => {
+  assert.deepEqual(topicsOf(notesDoc).map((t) => t.key), ['essays', 'talks-interviews', 'management', 'productivity', 'career', 'tech-history', 'tools', 'privacy']);
   for (const t of topicsOf(notesDoc)) {
     for (const l of ['ru', 'en']) {
       assert.ok(t.name[l].trim() && t.intro[l].trim(), `${t.key}.${l}`);
@@ -43,7 +43,7 @@ test('a topic filters the feed — own notes and external materials alike — an
   // English: an untranslated note is not there; the topic still lives through its external materials.
   assert.deepEqual(buildFeed(articles, notesDoc, 'en', 'management').map((e) => e.kind), ['external', 'external', 'external']);
   const live = liveTopics(articles, notesDoc, 'ru');
-  assert.deepEqual(live.map((t) => [t.key, t.count]), [['management', 4], ['productivity', 1], ['career', 2], ['privacy', 2]]);
+  assert.deepEqual(live.map((t) => [t.key, t.count]), [['talks-interviews', 5], ['management', 4], ['career', 2], ['privacy', 2]]);
   // Feed rows stay «date · where»: no topic in the row.
   for (const e of buildFeed(articles, notesDoc, 'ru')) assert.doesNotMatch(feedItemHtml(e, 'ru'), /Приватность|Менеджмент/);
 });
@@ -56,21 +56,21 @@ test('the topic line: «Все» with the total and each live topic with its cou
   const count = (n) => `<span class="v4-count">&nbsp;${n}</span>`;
   const live = liveTopics(articles, notesDoc, 'ru');
   const total = buildFeed(articles, notesDoc, 'ru').length;
-  assert.equal(total, 15);
+  assert.equal(total, 14);
   // No «·» between the items — space alone sets them apart (a margin and the space between two
   // words: the line wraps like text and splits evenly), as in the on-page line of a page, where
   // a separator started the second row whenever the line wrapped.
   assert.equal(topicNavHtml(live, 'ru', undefined, total), '<nav class="v4-notes-topics" aria-label="Темы">'
-    + `<span aria-current="page">Все${count(15)}</span>`
+    + `<span aria-current="page">Все${count(14)}</span>`
+    + ` <a href="/notes/topics/talks-interviews">${name('talks-interviews', 'ru')}${count(5)}</a>`
     + ` <a href="/notes/topics/management">${name('management', 'ru')}${count(4)}</a>`
-    + ` <a href="/notes/topics/productivity">${name('productivity', 'ru')}${count(1)}</a>`
     + ` <a href="/notes/topics/career">${name('career', 'ru')}${count(2)}</a>`
     + ` <a href="/notes/topics/privacy">${name('privacy', 'ru')}${count(2)}</a>`
     + '</nav>');
   // On a topic's page «All» is a link again and still carries the total; the topic is the text.
   const liveEn = liveTopics(articles, notesDoc, 'en');
   const on = topicNavHtml(liveEn, 'en', 'privacy', buildFeed(articles, notesDoc, 'en').length);
-  assert.ok(on.startsWith(`<nav class="v4-notes-topics" aria-label="Topics"><a href="/en/notes">All${count(14)}</a>`), on);
+  assert.ok(on.startsWith(`<nav class="v4-notes-topics" aria-label="Topics"><a href="/en/notes">All${count(13)}</a>`), on);
   assert.ok(on.includes(`<span aria-current="page">Security and privacy${count(2)}</span>`), on);
   assert.doesNotMatch(on, /href="\/en\/notes\/topics\/privacy"/);
   assert.equal((on.match(/aria-current="page"/g) || []).length, 1, 'one sign for one state');

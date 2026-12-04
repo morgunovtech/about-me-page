@@ -1,5 +1,7 @@
 // Article store. KV keys: `<site>:article:<slug>` for each article doc and
 // `<site>:articles` for the lightweight index used by the feed/sitemap.
+import { readingOf } from './reading-time.js';
+
 const SITE = 's.morgunov.tech';
 
 // Slugs become URL segments and KV keys, so keep them strict.
@@ -20,7 +22,8 @@ export async function loadArticle(env, slug) {
   }
 }
 
-// Index entries: { slug, title:{ru,en}, excerpt:{ru,en}, date, status, cover }.
+// Index entries: { slug, title:{ru,en}, excerpt:{ru,en}, date, status, tags,
+// cover, readingMinutes:{ru,en}, updatedAt } — see indexEntry().
 export async function loadArticleIndex(env) {
   if (!env || !env.CONTENT) return [];
   try {
@@ -70,8 +73,10 @@ export function cleanTags(tags) {
   return out.slice(0, 5);
 }
 
-// The feed/sitemap index row derived from a doc. One definition (was duplicated
-// in save.js and three endpoints).
+// The feed/sitemap index row derived from a doc. One definition for every write
+// path — /admin save, create, the t.me and archive imports, a restored revision
+// (saved through save.js) and scripts/kv-patch-notes.mjs. `readingMinutes` lives
+// here so the /notes feed shows it without reading 50 bodies (reading-time.js).
 export function indexEntry(doc) {
   return {
     slug: doc.slug,
@@ -81,6 +86,7 @@ export function indexEntry(doc) {
     status: doc.status || 'draft',
     tags: cleanTags(doc.tags),
     cover: doc.cover && doc.cover.src ? { src: doc.cover.src } : null,
+    readingMinutes: readingOf(doc),
     updatedAt: doc.updatedAt || new Date().toISOString(),
   };
 }

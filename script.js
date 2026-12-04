@@ -38,6 +38,51 @@
     'font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif; color: #d9531e; padding: 8px 0;'
   );
 
+  /* share:start — «Поделиться» on a note (render-article.js renders it hidden).
+     The system share sheet where the browser has one; else the address goes to
+     the clipboard; else it is shown in a field, selected, to copy by hand. The
+     status line («Ссылка скопирована») is said only after the copy succeeded.
+     Closing the share sheet is a choice, not an error: nothing more happens. */
+  const initShare = (box, nav) => {
+    if (!box) return;
+    const btn = box.querySelector('[data-share-btn]');
+    const status = box.querySelector('[data-share-status]');
+    const field = box.querySelector('[data-share-url]');
+    if (!btn || !status || !field) return;
+    const url = field.value;
+    const data = { title: box.getAttribute('data-share-title') || '', url };
+    const say = (text) => { status.textContent = text; };
+    const manual = () => {
+      field.hidden = false;
+      field.focus();
+      field.select();
+      say(box.getAttribute('data-share-manual') || '');
+    };
+    const copy = async () => {
+      if (!nav.clipboard || typeof nav.clipboard.writeText !== 'function') return manual();
+      try {
+        await nav.clipboard.writeText(url);
+        say(box.getAttribute('data-share-copied') || '');
+      } catch (err) {
+        manual();
+      }
+    };
+    btn.addEventListener('click', async () => {
+      say('');
+      const native = typeof nav.share === 'function' && (typeof nav.canShare !== 'function' || nav.canShare(data));
+      if (!native) return copy();
+      try {
+        await nav.share(data);
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        manual();
+      }
+    });
+    box.hidden = false;
+  };
+  initShare(document.querySelector('[data-share]'), navigator);
+  /* share:end */
+
   /* site-only:end */
 
   const themeButtons = Array.from(document.querySelectorAll('.v4-theme-btn'));

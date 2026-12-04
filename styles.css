@@ -1425,6 +1425,25 @@
   color: var(--v4-muted);
 }
 
+/* «6 мин» under a note's date: how long it reads, in the line's own face (mono
+   is for the date alone); on a phone, where the head is one line, after the
+   date with a «·». */
+.v4-note-read {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--v4-muted);
+}
+
+.v4-note-sep {
+  display: none;
+}
+
+/* «Избранное» on /notes: a short list of links above the topics and the feed. */
+.v4-notes-featured {
+  margin: 0 0 48px;
+}
+
 /* «spot.uz · 6 200+ просмотров» under an external material. */
 .v4-note-meta {
   margin: 4px 0 0;
@@ -1479,6 +1498,46 @@
 .v4-article-body a:focus-visible {
   color: var(--v4-orange-text);
   text-decoration-color: var(--v4-orange-text);
+}
+
+/* «Поделиться» under a note's byline: one small secondary button, the status of
+   what it did beside it, and — only when nothing else worked — the address in a
+   field, selected, to copy by hand. Shown by script.js (render-article.js). */
+.v4-article-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 0 32px;
+}
+
+.v4-article-share[hidden],
+.v4-share-url[hidden] {
+  display: none;
+}
+
+.v4-share-status {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--v4-muted);
+}
+
+.v4-share-status:empty {
+  display: none;
+}
+
+.v4-share-url {
+  flex: 1 1 100%;
+  min-width: 0;
+  max-width: 480px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--v4-fg);
+  background: var(--v4-paper);
+  border: 1px solid var(--v4-line);
+  border-radius: 0;
 }
 
 /* A note's title is a sentence, so it is set a step under a page title. */
@@ -1750,6 +1809,13 @@
   .v4-note-item {
     grid-template-columns: minmax(0, 1fr);
     padding: 16px 0;
+  }
+  .v4-note-read,
+  .v4-note-sep {
+    display: inline;
+  }
+  .v4-notes-featured {
+    margin-bottom: 32px;
   }
   .v4-channel {
     grid-template-columns: minmax(0, 1fr);

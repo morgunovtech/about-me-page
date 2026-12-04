@@ -2669,6 +2669,17 @@
         }
       },
       {
+        "key": "talks-interviews",
+        "name": {
+          "ru": "Выступления и интервью",
+          "en": "Talks & interviews"
+        },
+        "intro": {
+          "ru": "Мои выступления на конференциях, воркшопы, эфиры и интервью, а также материалы по их итогам.",
+          "en": "My conference talks, workshops, live sessions, interviews and materials based on them."
+        }
+      },
+      {
         "key": "management",
         "name": {
           "ru": "Менеджмент команды",
@@ -2719,8 +2730,8 @@
           "en": "Tools"
         },
         "intro": {
-          "ru": "Приложения для macOS, Apple Notes, ChatGPT и горячие клавиши Telegram — как я ими пользуюсь.",
-          "en": "Apps for macOS, Apple Notes, ChatGPT and Telegram shortcuts — how I use them."
+          "ru": "Apple Notes, переход с iOS на Android и замена браузеру Arc — как я выбираю инструменты и пользуюсь ими.",
+          "en": "Apple Notes, moving from iOS to Android and a replacement for the Arc browser — how I choose my tools and use them."
         }
       },
       {
@@ -2734,6 +2745,16 @@
           "en": "What services know about us and how to limit it: VPNs, passwords, hardware keys, email. Vetted apps are on the Privacy page."
         }
       }
+    ],
+    "featured": [
+      "korzinka-go-launch",
+      "market-understanding",
+      "two-years-lessons",
+      "ecom-to-fintech",
+      "business-lounges",
+      "corporate-manipulation",
+      "swatch-internet-time",
+      "apple-notes"
     ],
     "channel": {
       "title": {
@@ -2773,7 +2794,8 @@
           "en": "Informal influence in an organization: how to work with informal structures"
         },
         "tags": [
-          "management"
+          "management",
+          "talks-interviews"
         ]
       },
       {
@@ -2783,7 +2805,10 @@
         "title": {
           "ru": "«Это не диагноз рынку Узбекистана»: что думает эксперт об уходе Wolt из страны",
           "en": "“Not a verdict on Uzbekistan’s market”: an expert on Wolt leaving the country"
-        }
+        },
+        "tags": [
+          "talks-interviews"
+        ]
       },
       {
         "date": "2026-02-06",
@@ -2806,7 +2831,8 @@
           "en": "My five failures as director of e-commerce at Korzinka"
         },
         "tags": [
-          "management"
+          "management",
+          "talks-interviews"
         ]
       },
       {
@@ -2820,21 +2846,8 @@
         "views": 3619,
         "viewsAt": "2026-11-09",
         "tags": [
-          "career"
-        ]
-      },
-      {
-        "date": "2025-01-28",
-        "source": "YouTube",
-        "href": "https://youtu.be/1aL2xFrcGkU",
-        "title": {
-          "ru": "Как планировать жизнь на годы вперёд и добиваться задуманного",
-          "en": "How to plan your life years ahead and achieve what you set out to do"
-        },
-        "views": 990,
-        "viewsAt": "2026-11-25",
-        "tags": [
-          "productivity"
+          "career",
+          "talks-interviews"
         ]
       },
       {
@@ -2847,7 +2860,8 @@
         },
         "lang": "en",
         "tags": [
-          "career"
+          "career",
+          "talks-interviews"
         ]
       },
       {

@@ -6,7 +6,8 @@
 // wins once /admin manages it). They are not ours to host: no page on the site,
 // no RSS item, no sitemap URL — only a row in the feed that links out.
 import { escapeHtml, escapeAttr, safeHref } from './markdown.js';
-import { fmtNum, channelItem } from './render.js';
+import { fmtNum, channelItem, feedRow } from './render.js';
+import { readingLabel } from './reading-time.js';
 import { fmtDate, outMark } from './i18n.js';
 import { noteUrl } from './articles.js';
 import { ORIGIN } from './site.js';
@@ -89,6 +90,19 @@ export function topicNavHtml(topics, lang, current, total) {
   return `<nav class="v4-notes-topics" aria-label="${l === 'en' ? 'Topics' : 'Темы'}">${[all, ...rest].join(' ')}</nav>`;
 }
 
+// «6 мин» under a note's date: how long it reads, from its index row
+// (`readingMinutes`, written on every save — reading-time.js). A row without the
+// number (an index written before v4.17.0, or an empty body) shows the date
+// alone. The «·» shows only where the date and the time share a line (a phone).
+export function readingHtml(item, lang) {
+  const l = lang === 'en' ? 'en' : 'ru';
+  const n = item && item.readingMinutes ? item.readingMinutes[l] : null;
+  const label = readingLabel(n, l);
+  return label
+    ? `<span class="v4-note-read"><span class="v4-note-sep" aria-hidden="true"> · </span>${escapeHtml(label).replace(/\u00a0/g, '&nbsp;')}</span>`
+    : '';
+}
+
 // `heading`: the title's level — h2 on /notes, h3 where the rows sit under a
 // section's own h2 (/collaborate «Примеры работ», v4.7.0).
 export function feedItemHtml(entry, lang, heading = 'h2') {
@@ -103,7 +117,7 @@ export function feedItemHtml(entry, lang, heading = 'h2') {
   if (entry.kind === 'note') {
     const ex = escapeHtml(pickL(it.excerpt, lang));
     return `<article class="v4-note-item">
-          <div class="v4-note-head">${date}</div>
+          <div class="v4-note-head">${date}${readingHtml(it, lang)}</div>
           <div class="v4-note-main">
             <${h} class="v4-note-title"><a href="${noteUrl(it.slug, lang)}">${escapeHtml(pickL(it.title, lang))}</a></${h}>${
       ex ? `\n            <p class="v4-note-excerpt">${ex}</p>` : ''}
@@ -126,6 +140,34 @@ export function feedItemHtml(entry, lang, heading = 'h2') {
       meta ? `\n            <p class="v4-note-meta">${meta}</p>` : ''}
           </div>
         </article>`;
+}
+
+// «Избранное» / «Selected writing» on /notes (not on a topic page): the notes the
+// `notes` doc names by slug in `featured`, in that order, as rows of the
+// homepage's feed (month · «Заметка», title). Titles come from the index, never
+// copied into the doc; a slug that is not published, or not translated on the
+// English page, is skipped. Not counted, not in JSON-LD: the feed below stays
+// whole, so a featured note is also in its place by date.
+export function featuredHtml(articles, notesDoc, lang) {
+  const l = lang === 'en' ? 'en' : 'ru';
+  const slugs = (notesDoc && Array.isArray(notesDoc.featured) ? notesDoc.featured : []).filter((s) => typeof s === 'string');
+  const bySlug = new Map(forLang((articles || []).filter((a) => a && a.status === 'published'), l).map((a) => [a.slug, a]));
+  const seen = new Set();
+  const rows = [];
+  for (const s of slugs) {
+    const a = bySlug.get(s);
+    if (!a || seen.has(s)) continue;
+    seen.add(s);
+    rows.push(feedRow({ kind: 'note', item: a }, l));
+  }
+  if (!rows.length) return '';
+  const title = l === 'en' ? 'Selected writing' : 'Избранное';
+  return `<section class="v4-notes-featured" aria-labelledby="featured-title">
+        <div class="v4-section-head"><h2 class="v4-h2" id="featured-title">${title}</h2></div>
+        <ul class="v4-feed">
+          ${rows.join('\n          ')}
+        </ul>
+      </section>`;
 }
 
 // The Telegram channel panel above the feed; its counter is resolved from the
