@@ -75,18 +75,18 @@ const pick = (v, lang) => (v && typeof v === 'object' ? v[lang] : v);
 test('selected work: four cards picked from the publications feed by slug or address, a video with the owner in the frame among them', () => {
   assert.deepEqual(S.examples.items.map((x) => x.slug || x.href), ['yubikey', 'https://youtu.be/BthlUR9eO1M', 'airalo', 'icloud-pmf']);
   for (const x of S.examples.items) assert.equal(Object.keys(x).length, 1, 'a reference, not a copy');
-  const talk = seed.notes.external.find((e) => e.href === 'https://youtu.be/BthlUR9eO1M');
-  assert.equal(talk.cover.src, '/images/notes/clickdata-korzinka-go.webp', 'the talk\'s picture lives on the site');
   const note = (slug, cover) => ({ slug, date: '2025-12-07', title: { ru: slug, en: slug + ' EN' }, ...(cover ? { cover: { src: cover } } : {}) });
   const doc = { ...c, _articles: [note('yubikey', '/images/notes/yubikey-5c-nfc.webp'), note('airalo'), note('icloud-pmf')], _notes: seed.notes };
   const ru = renderers.collabExamples(doc, 'ru');
   assert.equal((ru.match(/<article class="v4-product v4-work">/g) || []).length, 4);
-  assert.equal((ru.match(/class="v4-card-photo"/g) || []).length, 2, 'pictures where the material has one');
+  // Cards of text (owner, v4.15.11): a material's cover is not shown here, whether it has one or not.
+  assert.doesNotMatch(ru, /v4-card-photo|<img/);
   assert.ok(ru.indexOf('/notes/yubikey') < ru.indexOf('BthlUR9eO1M') && ru.indexOf('BthlUR9eO1M') < ru.indexOf('/notes/airalo'), 'the doc\'s order');
   assert.match(ru, /<p class="v4-work-meta">Видео · <time datetime="2025-06-26">26 июня 2025<\/time><\/p>/);
   assert.match(ru, new RegExp(`3${nb}600\\+ просмотров`));
-  // The talk's picture is a file of the site: no request to YouTube for it.
+  // Nothing of the talk is fetched from YouTube.
   assert.doesNotMatch(read('collaborate.html'), /ytimg|youtube\.com\/embed/);
+  for (const [f] of PAGES) assert.doesNotMatch(section(read(f), 'examples'), /<img/, f);
   assert.deepEqual(S.examples.more.map((m) => m.href.ru), ['/notes', '/#projects']);
   assert.match(S.examples.prose.ru, /сертифицированным тренером Apple/);
 });
