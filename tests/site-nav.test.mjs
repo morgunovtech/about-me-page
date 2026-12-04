@@ -64,11 +64,15 @@ test('a page\'s sections are in the on-page line under its hero: links only, in 
   }
   // /collaborate has none since v4.8.0 either: a short page read top to bottom (owner).
   // /privacy neither since v4.13.0 (owner): four sections the reader scrolls through. Its ids stay.
-  for (const f of ['collaborate.html', 'en/collaborate.html', 'privacy.html', 'en/privacy.html']) assert.doesNotMatch(read(f), /v4-onpage/, f);
+  // /consulting neither since v4.16.2 (owner: the page is short). Its ids stay.
+  for (const f of ['collaborate.html', 'en/collaborate.html', 'privacy.html', 'en/privacy.html', 'consulting.html', 'en/consulting.html']) assert.doesNotMatch(read(f), /v4-onpage/, f);
+  for (const f of ['consulting.html', 'en/consulting.html']) {
+    for (const id of ['consulting', 'work', 'contact']) assert.match(read(f), new RegExp(`<section id="${id}" class="v4-section`), `${f} #${id}`);
+  }
   for (const f of ['privacy.html', 'en/privacy.html']) {
     for (const id of ['tools', 'articles', 'kit', 'contact']) assert.match(read(f), new RegExp(`<section id="${id}" class="v4-section"`), `${f} #${id}`);
   }
-  for (const [f] of PAGES.filter(([p]) => !/(index|collaborate|privacy)\.html$/.test(p))) {
+  for (const [f] of PAGES.filter(([p]) => !/(index|collaborate|privacy|consulting)\.html$/.test(p))) {
     const html = read(f);
     const line = onpage(html);
     assert.ok(line, `${f}: the line follows the hero`);
@@ -93,12 +97,7 @@ test('a page\'s sections are in the on-page line under its hero: links only, in 
   assert.match(read('script.js'), /\.v4-onpage a\[href\^="#"\]/);
 });
 
-test('the on-page lines of /consulting and /collaborate name what a section holds', () => {
-  const links = (f) => [...onpage(read(f))[2].matchAll(/<a href="(#[a-z]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
-  // /consulting: «Как работаю / Чего не делаю» is a section a client looks for — it is in the line.
-  // Strategic consulting is a card among the formats since v4.6.0, not a section of its own.
-  assert.deepEqual(links('consulting.html'), [['#consulting', 'Форматы и цены'], ['#work', 'Как работаю'], ['#contact', 'Связаться']]);
-  assert.deepEqual(links('en/consulting.html'), [['#consulting', 'Formats and pricing'], ['#work', 'How I work'], ['#contact', 'Contact']]);
+test('/collaborate: no on-page line; its way to consulting is a line at the end of its contact', () => {
   // /collaborate: its last block is «Нужен консалтинг?» with a button to /consulting, so the
   // link to it says «Консалтинг» — «Связаться» promised a way to write that is not there.
   // v4.6.0: what we can do together («Форматы»), who reads («Аудитория»), consulting.
