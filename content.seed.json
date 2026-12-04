@@ -1983,8 +1983,8 @@
             "en": "All publications"
           },
           "href": {
-            "ru": "/notes",
-            "en": "/en/notes"
+            "ru": "/notes/topics/privacy",
+            "en": "/en/notes/topics/privacy"
           }
         }
       },

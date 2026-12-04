@@ -111,9 +111,9 @@ export function prepare(ru) {
   // The note: the secondary line under the lead.
   s = s.replace(/(<p class="v4-tagline">[\s\S]*?<\/p>)/, (m) => `${m}\n          <p class="v4-terms">${renderInline(NOTE)}</p>`);
   // «Статьи»: the notes are Russian — the link goes to the topic and says so.
-  s = s.replace(/(<section id="articles"[\s\S]*?<div class="v4-more"><a href=")\/notes("><span>)[^<]*(<\/span>)/,
+  s = s.replace(/(<section id="articles"[\s\S]*?<div class="v4-more"><a href=")\/notes[^"]*("><span>)[^<]*(<\/span>)/,
     (m, a, b, c) => `${a}${ARTICLES.href}${b}${ARTICLES.label}${c}`);
-  if (!s.includes(ARTICLES.href)) throw new Error('translate-uz: the articles link moved — update the script');
+  if (!s.includes(ARTICLES.label)) throw new Error('translate-uz: the articles link moved — update the script');
   return s;
 }
 

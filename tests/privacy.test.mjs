@@ -330,15 +330,15 @@ test('«Статьи»: the notes the doc names, in its order; English only once
     { slug: 'first', date: '2025-06-01', title: { ru: 'Первая', en: 'First' }, status: 'published', tags: ['privacy', 'tools'] },
   ];
   const ru = renderers.privacyArticles(d, 'ru');
-  assert.deepEqual([...ru.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/notes/second', '/notes/first', '/notes'], 'the topic’s notes, newest first, then the link to all');
+  assert.deepEqual([...ru.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/notes/second', '/notes/first', '/notes/topics/privacy'], 'the topic’s notes, newest first, then the link to the topic’s page');
   // A doc saved before v2.2.0 still lists its slugs in its own order.
   const old = structuredClone(d);
   delete old.sections.articles.topic;
   old.sections.articles.items = ['first', 'missing', 'second'];
-  assert.deepEqual([...renderers.privacyArticles(old, 'ru').matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/notes/first', '/notes/second', '/notes']);
+  assert.deepEqual([...renderers.privacyArticles(old, 'ru').matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/notes/first', '/notes/second', '/notes/topics/privacy']);
   assert.match(ru, /<span class="v4-feed-meta"><time datetime="2025-07-15">07\.2025<\/time> · Заметка<\/span><a class="v4-feed-title" href="\/notes\/second">Вторая<\/a>/);
   const en = renderers.privacyArticles(d, 'en');
-  assert.deepEqual([...en.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/en/notes/first', '/en/notes'], 'an untranslated note stays off the English page');
+  assert.deepEqual([...en.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/en/notes/first', '/en/notes/topics/privacy'], 'an untranslated note stays off the English page');
   // With no notes yet (the static twin) the section is the link alone: no lead since v4.13.0,
   // the title says what the notes are about (owner, 2026-12-01).
   d._articles = [];
