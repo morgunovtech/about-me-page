@@ -24,7 +24,7 @@ const article = (slug, date, ru, en = '', status = 'published') => ({
 });
 
 test('seed: external materials are complete, dated and linked out', () => {
-  assert.ok(Array.isArray(notes.external) && notes.external.length === 9);
+  assert.ok(Array.isArray(notes.external) && notes.external.length === 11);
   for (const x of notes.external) {
     assert.match(x.date, /^\d{4}-\d{2}-\d{2}$/);
     assert.match(x.href, /^https:\/\//);
@@ -42,12 +42,12 @@ test('seed: external materials are complete, dated and linked out', () => {
 
 test('feed with no articles: external materials only, newest first', () => {
   const feed = buildFeed([], notes, 'ru');
-  assert.deepEqual(feed.map((e) => e.date), ['2026-03-02', '2026-02-06', '2025-12-10', '2025-06-26', '2025-01-28', '2024-02-18', '2022-08-08', '2022-07-08', '2022-06-19']);
+  assert.deepEqual(feed.map((e) => e.date), ['2026-05-16', '2026-03-02', '2026-02-06', '2025-12-10', '2025-06-26', '2025-01-28', '2024-08-22', '2024-02-18', '2022-08-08', '2022-07-08', '2022-06-19']);
   assert.ok(feed.every((e) => e.kind === 'external'));
   const html = feedListHtml(feed, 'ru');
   assert.ok(!html.includes('v4-notes-empty') && !html.includes('Пока нет'));
-  assert.equal((html.match(/<article class="v4-note-item">/g) || []).length, 9);
-  assert.equal((html.match(/target="_blank" rel="noopener noreferrer"/g) || []).length, 9);
+  assert.equal((html.match(/<article class="v4-note-item">/g) || []).length, 11);
+  assert.equal((html.match(/target="_blank" rel="noopener noreferrer"/g) || []).length, 11);
   assert.ok(html.includes('откроется в новой вкладке'));
 });
 
@@ -59,7 +59,7 @@ test('feed interleaves published articles by date, drafts stay out', () => {
   ];
   const feed = buildFeed(publishedSorted(idx), notes, 'ru');
   assert.deepEqual(feed.map((e) => (e.kind === 'note' ? e.item.slug : e.date)),
-    ['fresh', '2026-03-02', '2026-02-06', '2025-12-10', '2025-06-26', '2025-01-28', '2024-02-18', 'mid', '2022-08-08', '2022-07-08', '2022-06-19']);
+    ['fresh', '2026-05-16', '2026-03-02', '2026-02-06', '2025-12-10', '2025-06-26', '2025-01-28', '2024-08-22', '2024-02-18', 'mid', '2022-08-08', '2022-07-08', '2022-06-19']);
   const first = feedItemHtml(feed[0], 'ru');
   assert.ok(!first.includes('v4-tag'));
   assert.ok(first.includes('href="/notes/fresh"'));
@@ -194,10 +194,12 @@ test('/en/notes says that a material is in Russian before the reader follows the
   // The Russian feed is unchanged — there the language is the reader's own.
   assert.equal(meta('ru'), `spot.uz · 3${nb}600+ просмотров`);
   assert.equal(meta('ru', { lang: 'en' }), `spot.uz · 3${nb}600+ просмотров`);
-  // Today every external material of the seed is in Russian: each English row says so, once.
+  // Every external material of the seed is in Russian but the 2024 workshop (v4.16.1, `lang: 'en'`):
+  // each English row of a Russian one says so, once; the English one says nothing.
   const en = buildFeed([], notes, 'en');
   assert.ok(en.length > 0);
-  for (const e of en) assert.equal((feedItemHtml(e, 'en').match(/in Russian/g) || []).length, 1, e.item.href);
+  for (const e of en) assert.equal((feedItemHtml(e, 'en').match(/in Russian/g) || []).length, e.item.lang === 'en' ? 0 : 1, e.item.href);
+  assert.deepEqual(en.filter((e) => e.item.lang === 'en').map((e) => e.item.href), ['https://t.me/raschet7/123']);
   // An own note has an English page of its own (/en/notes/<slug>): nothing to warn about.
   const [own] = buildFeed(publishedSorted([article('fresh', '2026-10-01', 'Свежая', 'Fresh')]), {}, 'en');
   assert.doesNotMatch(feedItemHtml(own, 'en'), /in Russian/);

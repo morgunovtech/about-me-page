@@ -114,7 +114,7 @@ test('llms.txt: the phrase, e-mail second, no angel or advisor claims, one Publi
   assert.equal((t.match(/^## Publications$/gm) || []).length, 1);
   const talks = t.split('## Talks and press\n')[1].split('\n## ')[0];
   assert.match(talks, /\(https:\/\/youtu\.be\/BthlUR9eO1M\) — talk at Click Data MeetUp/);
-  for (const url of ['inmerge.az/inmerge-tashkent-2026', 'spot.uz/ru/2025/12/10/fuckup-talks', 'spot.uz/ru/2026/02/06/semyon-books', 'spot.uz/ru/2026/03/02/wolt-opinion', 'it-park.uz/ru/itpark/news/itogi-hakatona-president-tech-award-2024']) {
+  for (const url of ['inmerge.az/inmerge-tashkent-2026', 'spot.uz/ru/2025/12/10/fuckup-talks', 'spot.uz/ru/2026/02/06/semyon-books', 'spot.uz/ru/2026/03/02/wolt-opinion', 'it-park.uz/ru/itpark/news/itogi-hakatona-president-tech-award-2024', 't.me/raschet7/318', 't.me/raschet7/123']) {
     assert.ok(talks.includes(url), url);
   }
   assert.ok(t.includes('writing since 2022') && !t.includes('1–2 posts'));
@@ -123,7 +123,7 @@ test('llms.txt: the phrase, e-mail second, no angel or advisor claims, one Publi
   assert.equal((t.match(/worked in Russia and Uzbekistan; occasionally consults for companies on product and e-commerce, mostly in Central Asia/g) || []).length, 2);
   assert.doesNotMatch(t, /consults companies|works in Russia/);
   // The feed names every place its external materials come from.
-  assert.ok(t.includes('published elsewhere (vc.ru, YouTube, spot.uz)'));
+  assert.ok(t.includes('published elsewhere (vc.ru, YouTube, spot.uz, Telegram)'));
   // An English file links the English pages: both consulting links.
   assert.ok(t.includes('[Consulting](https://s.morgunov.tech/en/consulting)'));
   assert.ok(t.includes('[Strategic consulting](https://s.morgunov.tech/en/consulting#strategy)'));

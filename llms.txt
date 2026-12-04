@@ -23,7 +23,7 @@
 
 ## Publications
 
-- [Publications / Публикации](https://s.morgunov.tech/notes) — one feed of own notes (the Telegram channel's writing, platform-independent and citable) and articles and talks published elsewhere (vc.ru, YouTube, spot.uz); English at https://s.morgunov.tech/en/notes
+- [Publications / Публикации](https://s.morgunov.tech/notes) — one feed of own notes (the Telegram channel's writing, platform-independent and citable) and articles and talks published elsewhere (vc.ru, YouTube, spot.uz, Telegram); English at https://s.morgunov.tech/en/notes
 - RSS feed (own notes only): https://s.morgunov.tech/notes/feed.xml
 - Topics: each has its own page, linked from its heading in the list below (for example https://s.morgunov.tech/notes/topics/management; English under /en/notes/topics/)
 - [How low-cost airlines make money](https://vc.ru/id679509/445698-na-chem-zarabatyvayut-loukostery) — vc.ru, 6,700+ views
@@ -45,6 +45,7 @@
 - [Spot.uz: expert comment on Wolt leaving Uzbekistan](https://www.spot.uz/ru/2026/03/02/wolt-opinion/) — 2 March 2026, in Russian
 - [Korzinka: Korzinka Go adopts PCI DSS 4.0 for customer data](https://t.me/korzinkanews/576) — quoted as director of e-commerce (5 March 2025, in Russian)
 - [Korzinka: 5% cashback with TBC Bank in Korzinka Go](https://t.me/korzinkanews/594) — quoted on cashless payments in Uzbekistan (7 May 2025, in Russian)
+- [Product Marketing & Growth workshop](https://t.me/raschet7/123) — for BRB FinTech Hackcelerator participants (22 August 2024, in English; his channel post with the 46-slide deck in PDF: product marketing vs marketing, go-to-market strategy, cases of BYD Destroyer 05 and Apple Watch)
 - [IT Park: President Tech Award 2024 hackathon results](https://www.it-park.uz/ru/itpark/news/itogi-hakatona-president-tech-award-2024) — one of the 10 hackathon mentors (September 2024), in Russian
 
 ## Products
