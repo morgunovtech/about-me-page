@@ -6,8 +6,7 @@
     "Меню": "Menyu",
     "<a data-i=\"0\">Обо мне</a>\n          <a data-i=\"1\">Публикации</a>\n          <a data-i=\"2\">Приватность</a>": "<a data-i=\"0\">Men haqimda</a>\n          <a data-i=\"1\">Nashrlar</a>\n          <a data-i=\"2\">Maxfiylik</a>",
     "Сотрудничество": "Hamkorlik",
-    "<span data-i=\"0\">Сотрудничество</span>\n              <a data-i=\"1\">Консалтинг</a>\n              <a data-i=\"2\">Партнёрства и медиа</a>": "<span data-i=\"0\">Hamkorlik</span>\n              <a data-i=\"1\">Konsalting</a>\n              <a data-i=\"2\">Hamkorlik va OAV</a>",
-    "<a data-i=\"0\">Стек</a>": "<a data-i=\"0\">Stek</a>",
+    "<a data-i=\"0\">Консалтинг</a>\n              <a data-i=\"1\">Партнёрства и медиа</a>": "<a data-i=\"0\">Konsalting</a>\n              <a data-i=\"1\">Hamkorlik va OAV</a>",
     "Светлая": "Yorug‘",
     "Тёмная": "Qorong‘i",
     "Авто": "Avto",
@@ -91,7 +90,7 @@
     "Знаете инструмент лучше?": "Yaxshiroq vositani bilasizmi?",
     "Если у него открытый код и опубликованный независимый аудит — напишите, проверю и добавлю.": "Agar uning kodi ochiq va mustaqil auditi e’lon qilingan bo‘lsa — yozing, tekshirib, qo‘shib qo‘yaman.",
     "<a data-i=\"0\">Написать в Telegram</a>": "<a data-i=\"0\">Telegram orqali yozish</a>",
-    "<span data-i=\"0\"><span data-i=\"1\"></span>&nbsp;· <a data-i=\"2\">Сказать спасибо или сообщить об&nbsp;ошибке</a></span>\n      <a data-i=\"3\">Без cookies, трекеров и&nbsp;аналитики</a>": "<span data-i=\"0\"><span data-i=\"1\"></span> · <a data-i=\"2\">Minnatdorchilik bildirish yoki xatolik haqida xabar berish</a></span>\n      <a data-i=\"3\">Cookie, trekerlar va analitikasiz</a>"
+    "<span data-i=\"0\"><span data-i=\"1\"></span>&nbsp;· <a data-i=\"2\">Сказать спасибо или сообщить об&nbsp;ошибке</a></span>\n      <span data-i=\"3\">Без cookies, трекеров и&nbsp;аналитики</span>": "<span data-i=\"0\"><span data-i=\"1\"></span> · <a data-i=\"2\">Minnatdorchilik bildirish yoki xatolik haqida xabar berish</a></span>\n      <span data-i=\"3\">Cookie, trekerlar va analitikasiz</span>"
   },
   "text": {
     "Приватность: мои инструменты и проверенные приложения — Semyon Morgunov": "Maxfiylik: mening vositalarim va ishonchli ilovalarim — Semyon Morgunov",
