@@ -1,50 +1,26 @@
-// v4.17.0 — the editorial cleanup of /notes: the «Избранное / Selected writing»
-// list, the topic «Выступления и интервью», and the guard of kv-delete-notes.mjs
+// v4.17.0 — the editorial cleanup of /notes: the topic «Выступления и интервью»
+// and the guard of kv-delete-notes.mjs
 // that refuses to delete a note something still links to.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { featuredHtml, topicsOf, buildFeed } from '../functions/_lib/notes-feed.js';
+import { topicsOf, buildFeed } from '../functions/_lib/notes-feed.js';
 import { notesIndexHtml } from '../functions/_lib/article-template.js';
 import { linksTo, strings } from '../scripts/kv-delete-notes.mjs';
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const seed = JSON.parse(read('content.seed.json'));
 const notesDoc = seed.notes;
-const A = (slug, en = 'T ' + slug) => ({ slug, date: '2026-01-01', status: 'published', title: { ru: 'З ' + slug, en }, excerpt: { ru: 'о', en: en ? 'about' : '' } });
 const DELETED = ['macos-apps', 'telegram-shortcuts', 'selectavision', 'better-gpt-answers', 'chatgpt-instructions', 'test', 'test2'];
 
-test('the seed names eight selected notes, each once, none of them deleted', () => {
-  assert.deepEqual(notesDoc.featured, ['korzinka-go-launch', 'market-understanding', 'two-years-lessons', 'ecom-to-fintech', 'business-lounges', 'corporate-manipulation', 'swatch-internet-time', 'apple-notes']);
-  assert.equal(new Set(notesDoc.featured).size, notesDoc.featured.length);
-  for (const s of DELETED) assert.ok(!notesDoc.featured.includes(s), s);
-});
-
-test('«Избранное»: the seed\'s order, the feed\'s own rows; a missing, draft or untranslated note is skipped', () => {
-  const doc = { featured: ['b', 'missing', 'a', 'b', 'ru-only', 'draft'] };
-  const arts = [A('a'), A('b'), A('ru-only', ''), { ...A('draft'), status: 'draft' }];
-  const ru = featuredHtml(arts, doc, 'ru');
-  assert.match(ru, /^<section class="v4-notes-featured" aria-labelledby="featured-title">\s*<div class="v4-section-head"><h2 class="v4-h2" id="featured-title">Избранное<\/h2><\/div>\s*<ul class="v4-feed">/);
-  const hrefs = [...ru.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(hrefs, ['/notes/b', '/notes/a', '/notes/ru-only']);
-  const en = featuredHtml(arts, doc, 'en');
-  assert.match(en, /id="featured-title">Selected writing<\/h2>/);
-  assert.deepEqual([...en.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/en/notes/b', '/en/notes/a']);
-  // Nothing to show — no heading over an empty list.
-  assert.equal(featuredHtml([], doc, 'ru'), '');
-  assert.equal(featuredHtml(arts, {}, 'ru'), '');
-  assert.equal(featuredHtml(arts, { featured: 'a' }, 'ru'), '');
-});
-
-test('«Избранное» sits between the title and the topic line, on /notes only', () => {
-  const page = notesIndexHtml('ru', '', '{}', 'abc', { intro: 'i', featured: '<section class="v4-notes-featured"></section>', topics: '<nav class="v4-notes-topics"></nav>', channel: '<section class="v4-channel"></section>' });
-  const at = (s) => page.indexOf(s);
-  assert.ok(at('id="hero-title"') < at('v4-notes-featured'));
-  assert.ok(at('v4-notes-featured') < at('<nav class="v4-notes-topics">'));
-  assert.ok(at('<nav class="v4-notes-topics">') < at('<section class="v4-channel">'));
-  assert.match(read('functions/_lib/render-notes.js'), /featured: topic \? '' : typo\(featuredHtml\(articles, notesDoc, l\), l\),/);
-  assert.match(read('styles.css'), /\.v4-notes-featured \{\s*margin: 0 0 48px;\s*\}/);
+test('no «Избранное» on /notes (owner, v4.17.1): no list in the seed, no block, no style', () => {
+  assert.equal(notesDoc.featured, undefined);
+  for (const f of ['functions/_lib/notes-feed.js', 'functions/_lib/render-notes.js', 'functions/_lib/article-template.js', 'styles.css', 'scripts/kv-delete-notes.mjs']) {
+    assert.doesNotMatch(read(f), /featured|Избранное|Selected writing/, f);
+  }
+  const page = notesIndexHtml('ru', '', '{}', 'abc', { intro: 'i', topics: '<nav class="v4-notes-topics"></nav>' });
+  assert.ok(page.indexOf('id="hero-title"') < page.indexOf('<nav class="v4-notes-topics">'));
 });
 
 test('«Выступления и интервью»: a topic in both languages, right after the essays', () => {
@@ -74,7 +50,6 @@ test('the delete script refuses while something links to the note: the path and 
   assert.ok(!linksTo(undefined, 'x'));
   assert.deepEqual(strings({ a: 'x', b: { c: ['y', 1, null, { d: 'z' }] } }), ['x', 'y', 'z']);
   const src = read('scripts/kv-delete-notes.mjs');
-  assert.match(src, /notes\?\.featured/);
   // A dry run by default; the backup is written before the first delete.
   assert.match(src, /const YES = args\.includes\('--yes'\);/);
   assert.ok(src.indexOf('Backed up to') < src.indexOf("wrangler('delete'"));
