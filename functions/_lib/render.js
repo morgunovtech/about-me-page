@@ -470,7 +470,7 @@ export function feedMonth(date) {
   return m ? `${m[2]}.${m[1]}` : '';
 }
 
-// One homepage «Публикации» row (also /privacy «Статьи» and the /notes «Избранное»): «date · source» in mono, then the title. Own
+// One homepage «Публикации» row (also /privacy «Статьи»): «date · source» in mono, then the title. Own
 // notes stay on the site; external materials open in a new tab with «↗». On
 // the English page an external material is in Russian unless it says otherwise
 // (`lang: 'en'`), and the row says so — as its row on /en/notes does.

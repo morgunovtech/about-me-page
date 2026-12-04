@@ -6,7 +6,7 @@
 // wins once /admin manages it). They are not ours to host: no page on the site,
 // no RSS item, no sitemap URL — only a row in the feed that links out.
 import { escapeHtml, escapeAttr, safeHref } from './markdown.js';
-import { fmtNum, channelItem, feedRow } from './render.js';
+import { fmtNum, channelItem } from './render.js';
 import { readingLabel } from './reading-time.js';
 import { fmtDate, outMark } from './i18n.js';
 import { noteUrl } from './articles.js';
@@ -140,34 +140,6 @@ export function feedItemHtml(entry, lang, heading = 'h2') {
       meta ? `\n            <p class="v4-note-meta">${meta}</p>` : ''}
           </div>
         </article>`;
-}
-
-// «Избранное» / «Selected writing» on /notes (not on a topic page): the notes the
-// `notes` doc names by slug in `featured`, in that order, as rows of the
-// homepage's feed (month · «Заметка», title). Titles come from the index, never
-// copied into the doc; a slug that is not published, or not translated on the
-// English page, is skipped. Not counted, not in JSON-LD: the feed below stays
-// whole, so a featured note is also in its place by date.
-export function featuredHtml(articles, notesDoc, lang) {
-  const l = lang === 'en' ? 'en' : 'ru';
-  const slugs = (notesDoc && Array.isArray(notesDoc.featured) ? notesDoc.featured : []).filter((s) => typeof s === 'string');
-  const bySlug = new Map(forLang((articles || []).filter((a) => a && a.status === 'published'), l).map((a) => [a.slug, a]));
-  const seen = new Set();
-  const rows = [];
-  for (const s of slugs) {
-    const a = bySlug.get(s);
-    if (!a || seen.has(s)) continue;
-    seen.add(s);
-    rows.push(feedRow({ kind: 'note', item: a }, l));
-  }
-  if (!rows.length) return '';
-  const title = l === 'en' ? 'Selected writing' : 'Избранное';
-  return `<section class="v4-notes-featured" aria-labelledby="featured-title">
-        <div class="v4-section-head"><h2 class="v4-h2" id="featured-title">${title}</h2></div>
-        <ul class="v4-feed">
-          ${rows.join('\n          ')}
-        </ul>
-      </section>`;
 }
 
 // The Telegram channel panel above the feed; its counter is resolved from the

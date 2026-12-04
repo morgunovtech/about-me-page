@@ -17,12 +17,12 @@
 // content version (IndexNow is left to scripts/indexnow.mjs: a draft's slug is
 // never announced). Backups are private: folders 0700, files 0600. The run refuses
 // while anything still links to a note it deletes: another note's text, the
-// seed (the «Избранное» list, a card's link) or a file of the site — remove the
+// seed (a card's link) or a file of the site — remove the
 // link first (a patch for kv-patch-notes.mjs), then delete.
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOT, wrangler, kvGet, kvPut, kvList, readSeed, backupBase } from './kv-lib.mjs';
+import { ROOT, wrangler, kvGet, kvPut, kvList, backupBase } from './kv-lib.mjs';
 import { articleKey, INDEX_KEY, validSlug } from '../functions/_lib/articles.js';
 import { articlePaths, VERSION_KEY } from '../functions/_lib/cache.js';
 import { indexNowUrls, pingIndexNow } from '../functions/_lib/indexnow.js';
@@ -97,8 +97,6 @@ function main() {
     const d = kvGet(articleKey(a.slug));
     for (const s of gone) if (strings(d).some((t) => linksTo(t, s))) refs.push(`note ${a.slug} → ${s}`);
   }
-  // «Избранное» names notes by slug, not by path.
-  for (const s of readSeed().notes?.featured || []) if (gone.has(s)) refs.push(`content.seed.json notes.featured → ${s}`);
   for (const f of siteFiles()) {
     const text = readFileSync(f, 'utf8');
     for (const s of gone) if (linksTo(text, s)) refs.push(`${f.slice(ROOT.length + 1)} → ${s}`);
