@@ -1,0 +1,508 @@
+{
+  "notes": {
+    "apple-notes": [
+      {
+        "field": "body.ru",
+        "from": "Как-то я писал <a href=\"/notes/macos-apps\">про топ приложений, которыми пользуюсь</a>, и даже там уже успели произойти изменения (я отказался от Cron из-за отсутствия поддержки Outlook), хотя с момента написания прошло меньше года.",
+        "to": "Даже набор приложений, которыми я пользуюсь каждый день, постоянно меняется: например, я отказался от Cron из-за отсутствия поддержки Outlook.",
+        "why": "Заметка «macos-apps» удалена (редакторская чистка v4.17.0): ссылка на неё убрана, мысль сохранена."
+      },
+      {
+        "field": "body.en",
+        "from": "I once wrote <a href=\"/en/notes/macos-apps\">about the top apps I use</a>, and even that list has already changed (I dropped Cron because it doesn’t support Outlook), although less than a year has passed.",
+        "to": "Even the set of apps I use every day keeps changing: for example, I dropped Cron because it doesn’t support Outlook.",
+        "why": "The macos-apps note is deleted (editorial cleanup, v4.17.0): the link goes, the point stays."
+      }
+    ],
+    "self-assessment": [
+      {
+        "field": "tags",
+        "add": "talks-interviews",
+        "why": "Слайд-дек выступления — в тему «Выступления и интервью»."
+      }
+    ],
+    "annual-planning": [
+      {
+        "field": "tags",
+        "add": "talks-interviews",
+        "why": "Запись эфира — в тему «Выступления и интервью»; внешняя карточка YouTube убрана из ленты как дубль (пункт 23)."
+      }
+    ],
+    "android-after-ios": [
+      {
+        "field": "excerpt.ru",
+        "from": "какие стереотипы об Android оказались неправдой",
+        "to": "какие стереотипы об Android у меня не подтвердились",
+        "why": "Опыт одного телефона за две недели — не вердикт всему Android"
+      },
+      {
+        "field": "excerpt.en",
+        "from": "which Android stereotypes turned out false",
+        "to": "which Android stereotypes didn’t hold up for me",
+        "why": "Twin of the RU excerpt fix"
+      },
+      {
+        "field": "body.ru",
+        "from": "<p>Прошло две недели с тех пор, как Android стал моим основным телефоном.</p>",
+        "to": "<p>Прошло две недели с тех пор, как Android стал моим основным телефоном (пишу в марте 2026 года).</p>",
+        "why": "Дата эксперимента: заметка от 2026-03-11, выводы — на тот момент"
+      },
+      {
+        "field": "body.ru",
+        "from": "поэтому некоторых функций в других Android-смартфонах может не быть.</p>",
+        "to": "поэтому некоторых функций в других Android-смартфонах может не быть. Всё ниже — две недели с одним телефоном, а не вердикт всему Android.</p>",
+        "why": "Разделить модель/оболочку и Android в целом"
+      },
+      {
+        "field": "body.ru",
+        "from": "Android стал значительно стабильнее: ни одного фриза",
+        "to": "Android стал значительно стабильнее — по крайней мере на моём Nothing: ни одного фриза",
+        "why": "Стабильность проверена на одной модели"
+      },
+      {
+        "field": "body.ru",
+        "from": "чуть больше года назад iOS научилась поддерживать протокол RCS, а значит,",
+        "to": "полтора года назад iOS научилась поддерживать протокол RCS (<a href=\"https://www.apple.com/newsroom/2024/09/ios-18-is-available-today-making-iphone-more-personal-and-capable-than-ever/\" target=\"_blank\" rel=\"noopener noreferrer\">там, где его поддерживает оператор</a>), а значит,",
+        "why": "RCS пришёл в iOS 18 16.09.2024 — за ~1,5 года до заметки; только в части рынков и при поддержке оператора: https://www.apple.com/newsroom/2024/09/ios-18-is-available-today-making-iphone-more-personal-and-capable-than-ever/"
+      },
+      {
+        "field": "body.ru",
+        "from": "когда ЕС заставил Apple разрешить сайдлоадинг.</p>",
+        "to": "когда ЕС заставил Apple разрешить сайдлоадинг — пусть пока только в Евросоюзе.</p>",
+        "why": "Регион: сайдлоадинг на iOS только в ЕС (в тексте ниже это уже сказано)"
+      },
+      {
+        "field": "body.ru",
+        "from": "Отдельно отмечу программируемые кнопки:",
+        "to": "Отдельно отмечу программируемые кнопки (это уже заслуга Nothing, а не Android):",
+        "why": "Аппаратные кнопки — особенность производителя/модели, не ОС"
+      },
+      {
+        "field": "body.ru",
+        "from": "многое зависит от устройства и оболочки, поэтому",
+        "to": "многое зависит от устройства, оболочки и страны, поэтому",
+        "why": "Регион влияет на RCS, сайдлоадинг и сервисы (https://www.apple.com/newsroom/2024/09/ios-18-is-available-today-making-iphone-more-personal-and-capable-than-ever/)"
+      },
+      {
+        "field": "body.en",
+        "from": "<p>It has been two weeks since Android became my main phone.</p>",
+        "to": "<p>It has been two weeks since Android became my main phone (I’m writing in March 2026).</p>",
+        "why": "Twin of the RU date"
+      },
+      {
+        "field": "body.en",
+        "from": "so some features may be missing on other Android phones.</p>",
+        "to": "so some features may be missing on other Android phones. What follows is two weeks with one phone, not a verdict on all of Android.</p>",
+        "why": "Twin of the RU scope line"
+      },
+      {
+        "field": "body.en",
+        "from": "Android has become much more stable: not a single freeze",
+        "to": "Android has become much more stable — on my Nothing, at least: not a single freeze",
+        "why": "Twin of the RU fix"
+      },
+      {
+        "field": "body.en",
+        "from": "a little over a year ago iOS gained support for RCS, which means",
+        "to": "a year and a half ago iOS gained support for RCS (<a href=\"https://www.apple.com/newsroom/2024/09/ios-18-is-available-today-making-iphone-more-personal-and-capable-than-ever/\" target=\"_blank\" rel=\"noopener noreferrer\">where the carrier supports it</a>), which means",
+        "why": "Twin of the RU fix: https://www.apple.com/newsroom/2024/09/ios-18-is-available-today-making-iphone-more-personal-and-capable-than-ever/"
+      },
+      {
+        "field": "body.en",
+        "from": "when the EU made Apple allow sideloading.</p>",
+        "to": "when the EU made Apple allow sideloading — if only within the EU so far.</p>",
+        "why": "Twin of the RU fix"
+      },
+      {
+        "field": "body.en",
+        "from": "The programmable buttons deserve a special mention:",
+        "to": "The programmable buttons (Nothing’s doing rather than Android’s) deserve a special mention:",
+        "why": "Twin of the RU fix"
+      },
+      {
+        "field": "body.en",
+        "from": "a lot depends on the device and the skin, so",
+        "to": "a lot depends on the device, the skin and the country, so",
+        "why": "Twin of the RU fix"
+      }
+    ],
+    "arc-alternatives": [
+      {
+        "field": "body.ru",
+        "from": "<p>22 декабря браузер Arc перестанет работать. Новость грустная",
+        "to": "<p>22 декабря браузер Arc для macOS и Windows <a href=\"https://arc.net/\" target=\"_blank\" rel=\"noopener noreferrer\">перестанет работать</a> совсем, а аккаунты отключат. Новость грустная",
+        "why": "Первоисточник: «On December 22, 2026, Arc for macOS and Windows will stop working», аккаунты деактивируют — https://arc.net/"
+      },
+      {
+        "field": "body.ru",
+        "from": "Но CEO публично объяснил, что это невозможно: Arc построен на тех же проприетарных технологиях, что и Dia.",
+        "to": "Но CEO ещё <a href=\"https://browsercompany.substack.com/p/letter-to-arc-members-2025\" target=\"_blank\" rel=\"noopener noreferrer\">в мае 2025 года объяснил</a>, почему это не вариант: Arc построен на той же проприетарной основе (Arc Development Kit), что и Dia, а открывать её компания не готова.",
+        "why": "Письмо CEO от 26.05.2025 (до сделки с Atlassian): открыть Arc осмысленно нельзя без ADK, а ADK открывать не готовы — «не готовы», не «невозможно»: https://browsercompany.substack.com/p/letter-to-arc-members-2025"
+      },
+      {
+        "field": "body.en",
+        "from": "<p>On 22 December the Arc browser stops working. Sad news",
+        "to": "<p>On 22 December the Arc browser for macOS and Windows <a href=\"https://arc.net/\" target=\"_blank\" rel=\"noopener noreferrer\">stops working</a> altogether, and accounts are deactivated. Sad news",
+        "why": "Twin of the RU fix: https://arc.net/"
+      },
+      {
+        "field": "body.en",
+        "from": "But the CEO explained publicly that this is impossible: Arc is built on the same proprietary technology as Dia.",
+        "to": "But back in May 2025 the CEO <a href=\"https://browsercompany.substack.com/p/letter-to-arc-members-2025\" target=\"_blank\" rel=\"noopener noreferrer\">explained</a> why that is off the table: Arc is built on the same proprietary foundation (the Arc Development Kit) as Dia, and the company isn’t ready to open it up.",
+        "why": "Twin of the RU fix: https://browsercompany.substack.com/p/letter-to-arc-members-2025"
+      }
+    ],
+    "iphone-2025-rethink": [
+      {
+        "field": "body.ru",
+        "from": "а в июле 2022 года Apple прекратила сотрудничество с его дизайн-студией LoveFrom. После этого часть его идей пересмотрели.",
+        "to": "а в июле 2022 года <a href=\"https://9to5mac.com/2022/07/12/jony-ive-is-no-longer-an-apple-consultant/\" target=\"_blank\" rel=\"noopener noreferrer\">истёк и не был продлён</a> контракт Apple с его дизайн-студией LoveFrom. После его ухода, как я это вижу, часть его идей пересмотрели.",
+        "why": "Контракт не продлили по обоюдному решению (NYT через https://9to5mac.com/2022/07/12/jony-ive-is-no-longer-an-apple-consultant/); MacBook Pro 2021 вышел до июля 2022 — «после этого» ломало хронологию"
+      },
+      {
+        "field": "body.ru",
+        "from": "но получил огромную батарею на 5 000 мА·ч — даже крошечное место под физическую SIM-карту отдали батарее;",
+        "to": "но получил огромную батарею — у Pro Max около 5 000 мА·ч, а в <a href=\"https://www.apple.com/newsroom/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max/\" target=\"_blank\" rel=\"noopener noreferrer\">версиях только с eSIM</a> (их продают не во всех странах) батарее отдали даже крошечное место под физическую SIM-карту;",
+        "why": "~5 000 мА·ч — только у Pro Max (у 17 Pro ~4 250); eSIM-only — в 12 странах: https://www.apple.com/newsroom/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max/; ёмкости: https://www.macrumors.com/2025/09/09/iphone-17-and-17-pro-battery-capacities/"
+      },
+      {
+        "field": "body.ru",
+        "from": "Признание того, что идея с титаном была неоднозначной, и возврат к алюминию, который гораздо лучше рассеивает тепло, усиливают этот тезис и вызывают уважение.",
+        "to": "Возврат к алюминию, который гораздо лучше рассеивает тепло, я читаю как признание того, что идея с титаном была неоднозначной, — это усиливает тезис и вызывает уважение.",
+        "why": "Apple объясняет алюминий теплоотводом, «признание» — интерпретация: https://www.apple.com/newsroom/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max/"
+      },
+      {
+        "field": "body.ru",
+        "from": "Благодаря тому, что iPhone Pro обрёл собственный характер, а также благодаря появлению iPhone Air, iPhone 17 перестал быть компромиссным устройством и получил ключевые флагманские функции — например, экран 120 Гц, — которые раньше намеренно урезали и оставляли только в Pro-линейке.",
+        "to": "Мне кажется, именно благодаря тому, что iPhone Pro обрёл собственный характер, а также благодаря появлению iPhone Air, iPhone 17 перестал быть компромиссным устройством и получил ключевые флагманские функции — например, экран 120 Гц, — которые раньше оставляли только в Pro-линейке.",
+        "why": "Причинность — догадка о мотивах Apple; 120 Гц в iPhone 17 — факт: https://www.apple.com/newsroom/2025/09/apple-debuts-iphone-17/"
+      },
+      {
+        "field": "body.ru",
+        "from": "На старте Джони Айв видел в них исключительно модный аксессуар (отсюда и золотые Apple Watch Edition за 10 тысяч долларов).",
+        "to": "На старте, как мне кажется, Джони Айв видел в них прежде всего модный аксессуар (отсюда и золотые Apple Watch Edition <a href=\"https://www.apple.com/newsroom/2015/03/09Apple-Watch-Available-in-Nine-Countries-on-April-24/\" target=\"_blank\" rel=\"noopener noreferrer\">от 10 тысяч долларов</a>).",
+        "why": "Взгляды Айва — интерпретация; фитнес был в позиционировании с запуска; Edition — от $10 000: https://www.apple.com/newsroom/2015/03/09Apple-Watch-Available-in-Nine-Countries-on-April-24/"
+      },
+      {
+        "field": "body.en",
+        "from": "and in July 2022 Apple ended its partnership with his design studio LoveFrom. After that, some of his ideas were revisited.",
+        "to": "and in July 2022 Apple’s contract with his design studio LoveFrom <a href=\"https://9to5mac.com/2022/07/12/jony-ive-is-no-longer-an-apple-consultant/\" target=\"_blank\" rel=\"noopener noreferrer\">ran out and was not renewed</a>. After he left, as I see it, some of his ideas were revisited.",
+        "why": "Twin of the RU fix: https://9to5mac.com/2022/07/12/jony-ive-is-no-longer-an-apple-consultant/"
+      },
+      {
+        "field": "body.en",
+        "from": "but gained a huge 5,000 mAh battery — even the tiny space for a physical SIM card went to the battery;",
+        "to": "but gained a huge battery — around 5,000 mAh in the Pro Max, and in the <a href=\"https://www.apple.com/newsroom/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max/\" target=\"_blank\" rel=\"noopener noreferrer\">eSIM-only versions</a> (not sold everywhere) even the tiny space for a physical SIM card went to the battery;",
+        "why": "Twin of the RU fix: https://www.apple.com/newsroom/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max/"
+      },
+      {
+        "field": "body.en",
+        "from": "Admitting that the titanium idea was questionable and going back to aluminium, which dissipates heat much better, reinforces that and earns respect.",
+        "to": "I read the return to aluminium, which dissipates heat much better, as an admission that the titanium idea was questionable — that reinforces the point and earns respect.",
+        "why": "Twin of the RU fix"
+      },
+      {
+        "field": "body.en",
+        "from": "Because the iPhone Pro has found a character of its own, and because the iPhone Air has arrived, the iPhone 17 is no longer a device of compromises and has gained key flagship features — a 120 Hz display, for example — that used to be deliberately held back for the Pro line.",
+        "to": "It seems to me that it is because the iPhone Pro has found a character of its own, and because the iPhone Air has arrived, that the iPhone 17 is no longer a device of compromises and has gained key flagship features — a 120 Hz display, for example — that used to be reserved for the Pro line.",
+        "why": "Twin of the RU fix"
+      },
+      {
+        "field": "body.en",
+        "from": "At launch Jony Ive saw it purely as a fashion accessory (hence the gold Apple Watch Edition at $10,000).",
+        "to": "At launch, it seems to me, Jony Ive saw it above all as a fashion accessory (hence the gold Apple Watch Edition <a href=\"https://www.apple.com/newsroom/2015/03/09Apple-Watch-Available-in-Nine-Countries-on-April-24/\" target=\"_blank\" rel=\"noopener noreferrer\">from $10,000</a>).",
+        "why": "Twin of the RU fix: https://www.apple.com/newsroom/2015/03/09Apple-Watch-Available-in-Nine-Countries-on-April-24/"
+      }
+    ],
+    "predatory-advertising": [
+      {
+        "field": "body.ru",
+        "from": "патока — побочный продукт производства сахара, она содержит сахарозу, глюкозу и фруктозу. Гликемический индекс у патоки сопоставим с глюкозой, а иногда и выше. Чрезмерное употребление продуктов с патокой может привести к ожирению, инсулинорезистентности и повышению уровня холестерина в крови.</p>",
+        "to": "патока — это тоже сахара, только в виде сиропа.</p>",
+        "why": "Убраны общие медицинские утверждения о патоке; то, что патока — сахара, подтверждает Codex CAC/GL 23 (п. 7.1: molasses, corn syrup как sugars) https://www.fao.org/ag/humannutrition/32444-09f5545b8abe9a0c3baf01a4502ac36e4.pdf"
+      },
+      {
+        "field": "body.ru",
+        "from": "<p>При таких свойствах очевидно, что продукты с патокой категорически противопоказаны людям с сахарным диабетом (около 9% населения Узбекистана, по данным Всемирной организации здравоохранения) и с избыточным весом (около 46% населения).</p>",
+        "to": "<p>При этом «без сахара» и «без добавленного сахара» — разные заявления. По рекомендациям <a href=\"https://www.fao.org/ag/humannutrition/32444-09f5545b8abe9a0c3baf01a4502ac36e4.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Codex Alimentarius</a> (CAC/GL 23) «без сахара» пишут, когда сахаров не больше 0,5 г на 100 г, а «без добавленного сахара» — только если в продукт не добавляли сахара ни в каком виде, включая мелассу и кукурузную патоку. Сколько сахаров в этом мороженом и какие нормы маркировки действуют в Узбекистане, по коробке не понять — это вопрос к лаборатории и юристам. Но человек с диабетом (по <a href=\"https://www.who.int/publications/m/item/diabetes-uzb-country-profile-uzbekistan-2016\" target=\"_blank\" rel=\"noopener noreferrer\">оценке ВОЗ</a>, около 9% взрослых в Узбекистане) или с лишним весом (около 46%), увидев «без сахара», вряд ли ожидает найти в составе патоку.</p>",
+        "why": "Вместо вердикта «противопоказаны» — нормы Codex (sugars free ≤0,5 г/100 г; no added sugars без molasses/corn syrup) и вопрос о местных нормах; цифры ВОЗ сверены: диабет 8,7%, избыточный вес 46,3% (взрослые) https://www.fao.org/ag/humannutrition/32444-09f5545b8abe9a0c3baf01a4502ac36e4.pdf ; https://www.who.int/publications/m/item/diabetes-uzb-country-profile-uzbekistan-2016"
+      },
+      {
+        "field": "body.en",
+        "from": "molasses is a by-product of sugar production and contains sucrose, glucose and fructose. Its glycaemic index is comparable to glucose, sometimes higher. Eating too much food with molasses can lead to obesity, insulin resistance and raised blood cholesterol.</p>",
+        "to": "molasses is sugar too, just in the form of a syrup.</p>",
+        "why": "Twin of the RU change: general medical claims about molasses removed; Codex CAC/GL 23 §7.1 lists molasses and corn syrup as sugars https://www.fao.org/ag/humannutrition/32444-09f5545b8abe9a0c3baf01a4502ac36e4.pdf"
+      },
+      {
+        "field": "body.en",
+        "from": "<p>Given all that, it is obvious that products with molasses are strictly off-limits for people with diabetes (about 9% of Uzbekistan’s population, according to the World Health Organization) and people who are overweight (about 46% of the population).</p>",
+        "to": "<p>Besides, “sugar-free” and “no added sugar” are different claims. Under the <a href=\"https://www.fao.org/ag/humannutrition/32444-09f5545b8abe9a0c3baf01a4502ac36e4.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Codex Alimentarius</a> guidelines (CAC/GL 23), “sugar-free” means no more than 0.5 g of sugars per 100 g, and “no added sugar” is allowed only if no sugars of any kind were added, molasses and corn syrup included. How much sugar this ice cream contains and which labelling rules apply in Uzbekistan, you can’t tell from the box — that’s a question for a lab and lawyers. But someone with diabetes (about 9% of adults in Uzbekistan, by a <a href=\"https://www.who.int/publications/m/item/diabetes-uzb-country-profile-uzbekistan-2016\" target=\"_blank\" rel=\"noopener noreferrer\">WHO estimate</a>) or who is overweight (about 46%) hardly expects to find molasses in the ingredients after reading “sugar-free”.</p>",
+        "why": "Twin of the RU change: Codex thresholds and an open question instead of a medical verdict; WHO 2016 profile: diabetes 8.7%, overweight 46.3% https://www.fao.org/ag/humannutrition/32444-09f5545b8abe9a0c3baf01a4502ac36e4.pdf ; https://www.who.int/publications/m/item/diabetes-uzb-country-profile-uzbekistan-2016"
+      }
+    ],
+    "privacy-myths": [
+      {
+        "field": "body.ru",
+        "from": "но не прячет пользователя и его деятельность в сети.</p>",
+        "to": "но не прячет пользователя и его деятельность в сети. По сути, доверие переходит от интернет-провайдера к VPN-провайдеру: теперь ваш трафик видит он. Шифрование заканчивается на VPN-сервере — дальше данные защищает только HTTPS самого сайта. А сайты узнают вас по аккаунтам и отпечатку браузера, какой бы ни был IP. <a href=\"https://ssd.eff.org/module/choosing-vpn-thats-right-you\" target=\"_blank\" rel=\"noopener noreferrer\">EFF</a> так и пишет: VPN — не инструмент анонимности.</p>",
+        "why": "EFF SSD: browsing data «all visible to the VPN provider», encrypted tunnel only to the VPN server, «A VPN is not a tool for anonymity». https://ssd.eff.org/module/choosing-vpn-thats-right-you"
+      },
+      {
+        "field": "body.en",
+        "from": "but it doesn’t hide you or what you do online.</p>",
+        "to": "but it doesn’t hide you or what you do online. In effect, trust moves from your internet provider to the VPN provider: now it is the one that sees your traffic. Encryption ends at the VPN server — beyond it, only the site’s own HTTPS protects your data. And sites still recognise you by your accounts and your browser fingerprint, whatever your IP. As <a href=\"https://ssd.eff.org/module/choosing-vpn-thats-right-you\" target=\"_blank\" rel=\"noopener noreferrer\">EFF</a> puts it, a VPN is not a tool for anonymity.</p>",
+        "why": "Twin of the RU fix. https://ssd.eff.org/module/choosing-vpn-thats-right-you"
+      },
+      {
+        "field": "body.ru",
+        "from": "сохраняет загруженные файлы и не маскирует IP-адрес.</p>",
+        "to": "сохраняет загруженные файлы и не маскирует IP-адрес. Сайты, которые вы посещаете, и те, кто управляет сетью, — работодатель, учебное заведение, интернет-провайдер — по-прежнему видят вашу активность, об этом прямо сказано в <a href=\"https://support.google.com/chrome/answer/95464\" target=\"_blank\" rel=\"noopener noreferrer\">справке Chrome</a>.</p>",
+        "why": "Chrome Help: activity may still be visible to websites and to «your school, employer, or internet service provider». https://support.google.com/chrome/answer/95464"
+      },
+      {
+        "field": "body.en",
+        "from": "keeps the files you download and doesn’t mask your IP address.</p>",
+        "to": "keeps the files you download and doesn’t mask your IP address. The websites you visit and whoever runs the network — your employer, school or internet provider — can still see your activity, as <a href=\"https://support.google.com/chrome/answer/95464\" target=\"_blank\" rel=\"noopener noreferrer\">Chrome’s own help page</a> says.</p>",
+        "why": "Twin of the RU fix. https://support.google.com/chrome/answer/95464"
+      },
+      {
+        "field": "body.ru",
+        "from": "работает только в секретных чатах. Забавно",
+        "to": "работает только в секретных чатах. Обычные «облачные» чаты, включая все группы, шифруются только между приложением и серверами Telegram (<a href=\"https://telegram.org/faq\" target=\"_blank\" rel=\"noopener noreferrer\">FAQ Telegram</a>). А секретный чат — всегда один на один и открывается только на тех устройствах, где его начали. Забавно",
+        "why": "Telegram FAQ: «Server-client encryption is used in Cloud Chats (private and group chats)»; secret chats are device-specific, started from a user’s profile. https://telegram.org/faq"
+      },
+      {
+        "field": "body.en",
+        "from": "only works in secret chats. Funnily",
+        "to": "only works in secret chats. Regular “cloud” chats, groups included, are encrypted only between the app and Telegram’s servers (<a href=\"https://telegram.org/faq\" target=\"_blank\" rel=\"noopener noreferrer\">Telegram FAQ</a>). And a secret chat is always one-on-one and opens only on the devices where it was started. Funnily",
+        "why": "Twin of the RU fix. https://telegram.org/faq"
+      },
+      {
+        "field": "body.ru",
+        "from": "транзакция фиксируется и доступна публично.</p>",
+        "to": "транзакция фиксируется и доступна публично. В публичных блокчейнах вроде Bitcoin адрес кошелька — псевдоним, а не анонимность: как только его свяжут с вами, видна вся история операций (<a href=\"https://bitcoin.org/en/protect-your-privacy\" target=\"_blank\" rel=\"noopener noreferrer\">bitcoin.org</a> об этом и предупреждает).</p>",
+        "why": "bitcoin.org: «All Bitcoin transactions are public, traceable», «Anyone can see the balance and all transactions of any address», «Bitcoin addresses cannot remain fully anonymous». https://bitcoin.org/en/protect-your-privacy"
+      },
+      {
+        "field": "body.en",
+        "from": "transaction is recorded and public.</p>",
+        "to": "transaction is recorded and public. On public blockchains like Bitcoin, a wallet address is a pseudonym, not anonymity: once it’s linked to you, its whole history is visible (<a href=\"https://bitcoin.org/en/protect-your-privacy\" target=\"_blank\" rel=\"noopener noreferrer\">bitcoin.org</a> warns about exactly this).</p>",
+        "why": "Twin of the RU fix. https://bitcoin.org/en/protect-your-privacy"
+      }
+    ],
+    "restoring-energy": [
+      {
+        "field": "body.ru",
+        "from": "<p>Из этого можно собрать чек-лист «Перед тем как решать проблему уровня энергии»:</p>",
+        "to": "<p>Из этого можно собрать чек-лист «Перед тем как решать проблему уровня энергии» (диагноз он не заменяет: если усталость держится неделями без понятной причины, сначала к врачу):</p>",
+        "why": "Чек-лист не заменяет диагностику; у усталости бывают медицинские причины, к врачу — если усталость несколько недель без причины: https://www.nhs.uk/symptoms/tiredness-and-fatigue/"
+      },
+      {
+        "field": "body.en",
+        "from": "<p>From this you can put together a checklist, “Before tackling low energy”:</p>",
+        "to": "<p>From this you can put together a checklist, “Before tackling low energy” (it doesn’t replace a diagnosis: if tiredness lasts for weeks for no clear reason, see a doctor first):</p>",
+        "why": "Twin: the checklist does not replace a diagnosis https://www.nhs.uk/symptoms/tiredness-and-fatigue/"
+      },
+      {
+        "field": "body.ru",
+        "from": "<p>Для себя я разделяю энергию на три типа:</p>",
+        "to": "<p>Для себя я разделяю энергию на три типа (это моя рабочая модель, а не физиология):</p>",
+        "why": "Классификация автора отделена от физиологии (просьба владельца)"
+      },
+      {
+        "field": "body.en",
+        "from": "<p>I divide energy into three types:</p>",
+        "to": "<p>I divide energy into three types (my own working model, not physiology):</p>",
+        "why": "Twin: the author’s classification marked as his model"
+      },
+      {
+        "field": "body.ru",
+        "from": "Нехватка 1–2% воды (от массы тела) снижает способность к концентрации (<a href=\"https://onlinelibrary.wiley.com/doi/10.1002/ajhb.24051\" target=\"_blank\" rel=\"noopener noreferrer\">доказано</a>). Дело в том, что мозг на 75% состоит из воды, поэтому дефицит жидкости нарушает электролитный баланс, что негативно сказывается на нейронной проводимости. Меньше воды → меньше притока крови к мозгу → меньше кислорода и глюкозы.",
+        "to": "Когда потеря воды превышает 2% массы тела, ухудшаются внимание и координация — это показал <a href=\"https://doi.org/10.1249/MSS.0000000000001682\" target=\"_blank\" rel=\"noopener noreferrer\">метаанализ 33 исследований</a>; при меньшей потере эффект слабее и воспроизводится не всегда. Как именно нехватка воды мешает мозгу, пока до конца не ясно.",
+        "why": "Порог — >2% массы тела (Wittbrodt & Millard-Stafford 2018) https://doi.org/10.1249/MSS.0000000000001682; прежняя ссылка (Rosinger 2024, 10.1002/ajhb.24051) — наблюдение за 78 людьми 50+, связь только с устойчивым вниманием, не «1–2%»; механизм — гипотезы (Masento 2014, https://doi.org/10.1017/S0007114513004455)"
+      },
+      {
+        "field": "body.en",
+        "from": "Losing 1–2% of body weight in water reduces the ability to concentrate (<a href=\"https://onlinelibrary.wiley.com/doi/10.1002/ajhb.24051\" target=\"_blank\" rel=\"noopener noreferrer\">it’s been shown</a>). The brain is 75% water, so a lack of fluid upsets the electrolyte balance, which harms nerve conduction. Less water → less blood flow to the brain → less oxygen and glucose.",
+        "to": "Losing more than 2% of body weight in water impairs attention and coordination — a <a href=\"https://doi.org/10.1249/MSS.0000000000001682\" target=\"_blank\" rel=\"noopener noreferrer\">meta-analysis of 33 studies</a> showed this; with smaller losses the effect is weaker and not always reproduced. How exactly a lack of water gets in the brain’s way isn’t fully understood yet.",
+        "why": "Twin: threshold >2% BML per meta-analysis https://doi.org/10.1249/MSS.0000000000001682; mechanism unproven"
+      },
+      {
+        "field": "body.ru",
+        "from": "вызывают резкие скачки уровня сахара, из-за чего энергия становится нестабильной. После краткого подъёма наступает спад — вялость, раздражительность, трудности с концентрацией. Равномерная кривая глюкозы = ровное самочувствие в течение дня.",
+        "to": "быстро поднимают уровень сахара в крови. Бодрости это не добавляет: <a href=\"https://doi.org/10.1016/j.neubiorev.2019.03.016\" target=\"_blank\" rel=\"noopener noreferrer\">метаанализ 31 исследования</a> не нашёл «сахарного подъёма» настроения, зато в первый час после углеводов люди чувствовали себя более уставшими и менее бодрыми. Мои ощущения такие: за коротким подъёмом следует спад — вялость, раздражительность, трудности с концентрацией; ровная кривая глюкозы = ровное самочувствие в течение дня.",
+        "why": "Причинная цепочка «скачок → нестабильная энергия» не доказана; по метаанализу (Mantantzis 2019) — без подъёма настроения, больше усталости в первый час; остальное — как личный опыт https://doi.org/10.1016/j.neubiorev.2019.03.016"
+      },
+      {
+        "field": "body.en",
+        "from": "cause sharp spikes in blood sugar, which makes your energy unstable. A brief high is followed by a slump — sluggishness, irritability, trouble concentrating. A steady glucose curve = feeling steady all day.",
+        "to": "raise blood sugar quickly. That doesn’t make you livelier: a <a href=\"https://doi.org/10.1016/j.neubiorev.2019.03.016\" target=\"_blank\" rel=\"noopener noreferrer\">meta-analysis of 31 studies</a> found no “sugar rush” in mood, while in the first hour after carbohydrates people felt more tired and less alert. This is how it feels to me: a brief high is followed by a slump — sluggishness, irritability, trouble concentrating; a steady glucose curve = feeling steady all day.",
+        "why": "Twin: meta-analysis result plus the author’s experience marked as such https://doi.org/10.1016/j.neubiorev.2019.03.016"
+      },
+      {
+        "field": "body.ru",
+        "from": "<p>Концепция простая и понятная, но я решил",
+        "to": "<p>Это метафора, а не измеренный факт: похожую научную идею — что усилие воли расходует ограниченный ресурс — большие <a href=\"https://doi.org/10.1177/1745691616652873\" target=\"_blank\" rel=\"noopener noreferrer\">повторные эксперименты</a> подтвердили в лучшем случае слабо. Но как рабочая модель концепция простая и понятная, и я решил",
+        "why": "«Мыслетопливо» помечено как метафора: многолабораторная проверка ego depletion (23 лаборатории, N=2141) — d=0,04, ДИ включает 0 https://doi.org/10.1177/1745691616652873; повтор 2021 — d=0,10 https://doi.org/10.1177/1948550619887702"
+      },
+      {
+        "field": "body.en",
+        "from": "<p>The concept is simple and clear, but I decided",
+        "to": "<p>This is a metaphor, not a measured fact: a similar scientific idea — that willpower draws on a limited resource — got weak support at best in large <a href=\"https://doi.org/10.1177/1745691616652873\" target=\"_blank\" rel=\"noopener noreferrer\">replication studies</a>. But as a working model the concept is simple and clear, and I decided",
+        "why": "Twin: “thought fuel” marked as a metaphor https://doi.org/10.1177/1745691616652873"
+      }
+    ],
+    "self-hosted-vpn": [
+      {
+        "field": "body.ru",
+        "from": "Такой подход даёт больше контроля над сервисом.</li>",
+        "to": "Такой подход даёт больше контроля над сервисом. Но хостинг-провайдер остаётся доверенной стороной: метаданные трафика сервера он видит, как его ни настраивай (так прямо написано, например, в README <a href=\"https://github.com/trailofbits/algo\" target=\"_blank\" rel=\"noopener noreferrer\">Algo VPN</a>). А все ваши подключения выходят в сеть с одного IP-адреса, которым пользуетесь только вы и близкие, — по нему их легко связать между собой и с вами. Свой VPN защищает канал до сервера, но анонимности не даёт.</li>",
+        "why": "Algo README: «Your cloud provider sees and logs network traffic metadata regardless of your server configuration»; «Does not claim to provide anonymity». https://github.com/trailofbits/algo ; EFF: https://ssd.eff.org/module/choosing-vpn-thats-right-you"
+      },
+      {
+        "field": "body.en",
+        "from": "It gives you more control over the service.</li>",
+        "to": "It gives you more control over the service. But the hosting provider remains a trusted party: it sees the server’s traffic metadata however you configure it (the <a href=\"https://github.com/trailofbits/algo\" target=\"_blank\" rel=\"noopener noreferrer\">Algo VPN</a> README says so plainly, for one). And all your connections go out from a single IP address used only by you and your family — which makes them easy to link to each other and to you. Your own VPN protects the channel to the server, but it doesn’t make you anonymous.</li>",
+        "why": "Twin of the RU fix. https://github.com/trailofbits/algo"
+      },
+      {
+        "field": "body.ru",
+        "from": "учтите это в бюджете. Роутинг",
+        "to": "учтите это в бюджете. Обновлять систему на каждом сервере тоже придётся самим. Роутинг",
+        "why": "Self-hosting moves OS patching to whoever runs the server; relevant because the note says each VPS is set up separately. No external source needed (general statement)."
+      },
+      {
+        "field": "body.en",
+        "from": "plan your budget accordingly. Routing",
+        "to": "plan your budget accordingly. Keeping each server’s system updated is on you, too. Routing",
+        "why": "Twin of the RU fix. https://github.com/trailofbits/algo"
+      },
+      {
+        "field": "body.ru",
+        "from": "Учтите это, когда создаёте профили для родных и близких.</p>",
+        "to": "Учтите это, когда создаёте профили для родных и близких. Заодно так проще управлять доступом: удалили профиль — это устройство больше не подключится.</p>",
+        "why": "Access management relevant to sharing profiles with family: one profile per device makes revocation per device."
+      },
+      {
+        "field": "body.en",
+        "from": "Keep that in mind when you create profiles for family and friends.</p>",
+        "to": "Keep that in mind when you create profiles for family and friends. It also makes access easier to manage: delete a profile, and that device can no longer connect.</p>",
+        "why": "Twin of the RU fix."
+      }
+    ],
+    "swatch-internet-time": [
+      {
+        "field": "body.ru",
+        "from": "кварцевые наручные часы. Это событие",
+        "to": "кварцевые наручные часы. Стоили они <a href=\"https://museum.seiko.co.jp/en/seiko_history/milestone/milestone_03/\" target=\"_blank\" rel=\"noopener noreferrer\">450 000 иен</a> — примерно как автомобиль среднего класса. Это событие",
+        "why": "Цена Astron по Seiko: https://museum.seiko.co.jp/en/seiko_history/milestone/milestone_03/; сравнение с автомобилем: https://en.wikipedia.org/wiki/Astron_(wristwatch)"
+      },
+      {
+        "field": "body.ru",
+        "from": "Поэтому релиз Seiko воспринимался в Швейцарии как катастрофа: дешёвые, надёжные, гораздо более точные и неприхотливые часы на батарейке буквально по щелчку пальцев нанесли сокрушительный удар по многовековой часовой индустрии Швейцарии.",
+        "to": "Поэтому кварц воспринимался в Швейцарии как катастрофа, хотя и не сразу. Сам Astron был дорогой новинкой, но уже в 1970 году Seiko <a href=\"https://www.seikowatches.com/sg-en/products/astron/special/story_qa50th_1\" target=\"_blank\" rel=\"noopener noreferrer\">решила запустить кварцевые часы в массовое производство</a>, и за 1970-е дешёвые, надёжные, гораздо более точные и неприхотливые часы на батарейке нанесли сокрушительный удар по многовековой часовой индустрии Швейцарии.",
+        "why": "Появление технологии ≠ её удешевление: массовое производство Seiko с 1970 г. (https://www.seikowatches.com/sg-en/products/astron/special/story_qa50th_1); кризис от дешёвого азиатского кварца в 1970-е (https://www.swatchgroup.com/en/swatch-group/swatch-group-history)"
+      },
+      {
+        "field": "body.en",
+        "from": "the world’s first quartz wristwatch. It marked",
+        "to": "the world’s first quartz wristwatch. It cost <a href=\"https://museum.seiko.co.jp/en/seiko_history/milestone/milestone_03/\" target=\"_blank\" rel=\"noopener noreferrer\">450,000 yen</a>, roughly the price of a mid-sized car. It marked",
+        "why": "Twin of the RU price fix: https://museum.seiko.co.jp/en/seiko_history/milestone/milestone_03/; https://en.wikipedia.org/wiki/Astron_(wristwatch)"
+      },
+      {
+        "field": "body.en",
+        "from": "That’s why the Seiko release was seen in Switzerland as a disaster: cheap, reliable, much more accurate and undemanding battery-powered watches dealt a crushing blow to Switzerland’s centuries-old watch industry, literally at the snap of a finger.",
+        "to": "That’s why quartz was seen in Switzerland as a disaster, though not overnight. The Astron itself was an expensive novelty, but as early as 1970 Seiko <a href=\"https://www.seikowatches.com/sg-en/products/astron/special/story_qa50th_1\" target=\"_blank\" rel=\"noopener noreferrer\">decided to mass-produce quartz watches</a>, and over the 1970s cheap, reliable, much more accurate and undemanding battery-powered watches dealt a crushing blow to Switzerland’s centuries-old watch industry.",
+        "why": "Twin of the RU fix: https://www.seikowatches.com/sg-en/products/astron/special/story_qa50th_1; https://www.swatchgroup.com/en/swatch-group/swatch-group-history"
+      }
+    ],
+    "work-life-balance": [
+      {
+        "field": "title.ru",
+        "from": "Work-life balance не существует",
+        "to": "Почему я не верю в work-life balance",
+        "why": "Новый заголовок одобрен владельцем"
+      },
+      {
+        "field": "title.en",
+        "from": "Work-life balance doesn’t exist",
+        "to": "Why I don’t believe in work-life balance",
+        "why": "New title approved by the owner"
+      },
+      {
+        "field": "body.ru",
+        "from": "не позволяет корректно расставить жизненные приоритеты.</p>",
+        "to": "не позволяет корректно расставить жизненные приоритеты. Но это мой расклад, а не рецепт. Сколько сил и времени вкладывать в работу — личный выбор каждого, и делается он в своих обстоятельствах: у кого-то дети, проблемы со здоровьем или работа, которая не даёт ничего, кроме зарплаты. Для них баланс может быть вполне рабочим инструментом.</p>",
+        "why": "Личная позиция, а не закон; чужие обстоятельства признаны; фраза совпадает с цитатой из /notes/restoring-energy («сколько сил и времени вкладывать в работу — личный выбор каждого»)"
+      },
+      {
+        "field": "body.en",
+        "from": "doesn’t let me set my priorities in life properly.</p>",
+        "to": "doesn’t let me set my priorities in life properly. But that’s my situation, not a recipe. How much effort and time to put into work is everyone’s personal choice, and everyone makes it in their own circumstances: some have children, health problems, or a job that gives them nothing but a salary. For them balance may be a perfectly good tool.</p>",
+        "why": "Twin: a personal position, not a universal law; matches the quote in /en/notes/restoring-energy"
+      }
+    ],
+    "yubikey": [
+      {
+        "field": "body.ru",
+        "from": "поднесённого к NFC-модулю, войти в аккаунт не получится.</li>",
+        "to": "поднесённого к NFC-модулю, войти в аккаунт не получится — если у аккаунта не осталось других способов входа (о них ниже).</li>",
+        "why": "Overstated: recovery codes and other fallback methods (the note’s own step 6) are still a way in. NIST SP 800-63B, account recovery: https://pages.nist.gov/800-63-4/sp800-63b.html"
+      },
+      {
+        "field": "body.en",
+        "from": "tapped against the NFC reader, nobody gets into the account.</li>",
+        "to": "tapped against the NFC reader, nobody gets into the account — unless the account still has other ways in (more on them below).</li>",
+        "why": "Twin of the RU fix: fallback methods remain a way in. https://pages.nist.gov/800-63-4/sp800-63b.html"
+      },
+      {
+        "field": "body.ru",
+        "from": "без физического ключа в аккаунт всё равно не зайдут.</p>",
+        "to": "без физического ключа в аккаунт всё равно не зайдут. Это верно для входа по FIDO2/WebAuthn: ключ привязан к адресу сайта и не подпишет вход для подделки. Но если аккаунт ещё принимает одноразовые коды, поддельный сайт попросит их — а коды, которые вводят вручную, по <a href=\"https://pages.nist.gov/800-63-4/sp800-63b.html\" target=\"_blank\" rel=\"noopener noreferrer\">NIST</a> от фишинга не защищены.</p>",
+        "why": "Phishing resistance is a property of FIDO2/WebAuthn (origin/verifier-name binding), not of OTP: «OTP authentication is not phishing-resistant». https://pages.nist.gov/800-63-4/sp800-63b.html ; https://developers.yubico.com/WebAuthn/WebAuthn_Developer_Guide/FAQ.html"
+      },
+      {
+        "field": "body.en",
+        "from": "nobody gets in without the physical key.</p>",
+        "to": "nobody gets in without the physical key. That holds for FIDO2/WebAuthn sign-in: the key is bound to the site’s address and won’t sign a login for a fake. But if the account still accepts one-time codes, the fake site will ask for them — and codes typed in by hand, according to <a href=\"https://pages.nist.gov/800-63-4/sp800-63b.html\" target=\"_blank\" rel=\"noopener noreferrer\">NIST</a>, are not phishing-resistant.</p>",
+        "why": "Twin of the RU fix. https://pages.nist.gov/800-63-4/sp800-63b.html"
+      },
+      {
+        "field": "body.ru",
+        "from": "подключаю ключ к новому устройству — и они снова доступны.</p>",
+        "to": "подключаю ключ к новому устройству — и они снова доступны. Но это всё те же одноразовые коды (OATH-TOTP): секрет хранится в железе, а сам код можно ввести и на фишинговом сайте — защиты, как у FIDO2, у них нет.</p>",
+        "why": "Separates OATH-TOTP on the key from FIDO2: a TOTP code is still manually entered and phishable. https://pages.nist.gov/800-63-4/sp800-63b.html ; https://docs.yubico.com/software/yubikey/tools/authenticator/auth-guide/oath.html"
+      },
+      {
+        "field": "body.en",
+        "from": "I connect the key to the new device and the codes are there again.</p>",
+        "to": "I connect the key to the new device and the codes are there again. But these are still the same one-time codes (OATH-TOTP): the secret lives in hardware, yet the code itself can be typed into a phishing site — they don’t have the protection FIDO2 has.</p>",
+        "why": "Twin of the RU fix. https://pages.nist.gov/800-63-4/sp800-63b.html"
+      },
+      {
+        "field": "body.ru",
+        "from": "придётся использовать то, что он поддерживает;</li>\n<li>Если сознательно",
+        "to": "придётся использовать то, что он поддерживает;</li>\n<li>Если у аккаунта остались запасные способы входа — SMS, коды восстановления, восстановление через поддержку, — атаковать будут через них, в обход ключа;</li>\n<li>Если сознательно",
+        "why": "Real threat model: fallback/recovery methods bypass the key; NIST treats recovery as a separate path and PSTN as restricted. https://pages.nist.gov/800-63-4/sp800-63b.html"
+      },
+      {
+        "field": "body.en",
+        "from": "you have to use what it does support;</li>\n<li>If you knowingly",
+        "to": "you have to use what it does support;</li>\n<li>If the account still has fallback ways in — SMS, recovery codes, recovery through support — attackers will go through them, around the key;</li>\n<li>If you knowingly",
+        "why": "Twin of the RU fix. https://pages.nist.gov/800-63-4/sp800-63b.html"
+      },
+      {
+        "field": "body.ru",
+        "from": "Как PIN на банковской карте: даже если кто-то найдёт ключ, без PIN он им не воспользуется.</li>",
+        "to": "Как PIN на банковской карте, но не для всего. Ключ спрашивает PIN от FIDO2, когда сайт запрашивает проверку пользователя, а сайт может обойтись и касанием — оно подтверждает лишь, что рядом есть человек (<a href=\"https://developers.yubico.com/WebAuthn/WebAuthn_Developer_Guide/User_Presence_vs_User_Verification.html\" target=\"_blank\" rel=\"noopener noreferrer\">Yubico</a>). Коды в Yubico Authenticator защищает отдельный пароль, если его задать. Так что ключ лучше не терять, а потерянный — сразу отвязать от аккаунтов.</li>",
+        "why": "FIDO2 PIN = user verification, requested by the site (userVerification required/preferred/discouraged); touch = user presence; OATH has its own password, PIV its own PIN. https://developers.yubico.com/WebAuthn/WebAuthn_Developer_Guide/User_Presence_vs_User_Verification.html ; https://docs.yubico.com/software/yubikey/tools/authenticator/auth-guide/oath.html ; https://docs.yubico.com/hardware/yubikey/yk-tech-manual/yk5-apps-fido.html"
+      },
+      {
+        "field": "body.en",
+        "from": "Like the PIN on a bank card: even if someone finds the key, it’s useless without the PIN.</li>",
+        "to": "Like the PIN on a bank card, but not for everything. The key asks for the FIDO2 PIN when a site requests user verification, and a site can settle for a touch — which only proves that a person is present (<a href=\"https://developers.yubico.com/WebAuthn/WebAuthn_Developer_Guide/User_Presence_vs_User_Verification.html\" target=\"_blank\" rel=\"noopener noreferrer\">Yubico</a>). The codes in Yubico Authenticator are protected by a separate password, if you set one. So don’t lose the key, and if you do, remove it from your accounts right away.</li>",
+        "why": "Twin of the RU fix. https://developers.yubico.com/WebAuthn/WebAuthn_Developer_Guide/User_Presence_vs_User_Verification.html ; https://docs.yubico.com/software/yubikey/tools/authenticator/auth-guide/oath.html"
+      }
+    ]
+  }
+}
