@@ -1,7 +1,7 @@
 // v3.0.0 — one site menu on every page. The bar holds the site's pages (About,
 // Publications, Privacy and the «Work with me» group: Consulting, Partnerships &
 // media); a page's own sections moved to the on-page line under its hero. The
-// footer has one link of its own, to /thanks. v5.0.0 (owner, 2026-12-04): /uses
+// footer has one link of its own, to /thanks. v4.16.0 (owner, 2026-12-04): /uses
 // waits for a rewrite — no menu item, no button and no link leads to it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,7 +22,7 @@ const PAGES = [
   ['collaborate.html', 'ru', '/collaborate'], ['en/collaborate.html', 'en', '/en/collaborate'],
   ['privacy.html', 'ru', '/privacy'], ['en/privacy.html', 'en', '/en/privacy'],
   ['thanks.html', 'ru', null], ['en/thanks.html', 'en', null],
-  // v5.0.0: /uses is not in the menu, so it marks no item.
+  // v4.16.0: /uses is not in the menu, so it marks no item.
   ['uses.html', 'ru', null], ['en/uses.html', 'en', null],
   // v4.4.0: reached from the homepage's product card and from links, not from the menu.
   ['social-tracker.html', 'ru', null], ['en/social-tracker.html', 'en', null],
@@ -43,7 +43,7 @@ test('every page has the same site menu, in order, with the current page marked 
     const inGroup = current && /consulting|collaborate/.test(current);
     assert.equal(/v4-nav-group is-current/.test(nav), Boolean(inGroup), `${f}: the group`);
     assert.match(nav, /<button class="v4-nav-group-btn" type="button" aria-controls="nav-work">(Сотрудничество|Work with me)<svg/, f);
-    // v5.0.0 (owner, from user interviews): the phone's panel had the group's name as a grey
+    // v4.16.0 (owner, from user interviews): the phone's panel had the group's name as a grey
     // caption among the links, and people took it for a link that does not work. The name is
     // the toggle of the wide bar only; in the panel the two pages stand between hairlines.
     assert.doesNotMatch(nav, /v4-nav-group-cap/, `${f}: no caption in the menu panel`);
@@ -355,7 +355,7 @@ test('readers in Russia: a static page stays under 14 KB compressed (ISPs cut a 
   }
 });
 
-test('/uses («Стек и принципы») stays indexable — the sitemap, llms.txt, «Как устроен этот сайт» — but nothing on the site leads to it (v5.0.0); every note ends with the thanks line', () => {
+test('/uses («Стек и принципы») stays indexable — the sitemap, llms.txt, «Как устроен этот сайт» — but nothing on the site leads to it (v4.16.0); every note ends with the thanks line', () => {
   const sm = read('functions/_lib/render-notes.js');
   assert.match(sm, /loc: '\/uses'/);
   assert.match(read('llms.txt'), /s\.morgunov\.tech\/uses/);

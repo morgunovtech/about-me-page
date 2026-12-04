@@ -714,7 +714,7 @@ html:not([data-js]) .v4-bar-mid::before {
   }
   /* The menu panel marks the current page as every menu does — the round
      mark, no underline. The group's items stand in the list with no toggle and
-     no caption of their own (v5.0.0 of s.morgunov.tech: a caption among the
+     no caption of their own (v4.16.0 of s.morgunov.tech: a caption among the
      links read as a link that does not work), and the group is set off by
      hairlines, not by an indent: every label of the panel starts on one edge
      and every mark sits in one gutter. */

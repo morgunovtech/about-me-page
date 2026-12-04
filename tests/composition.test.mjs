@@ -231,7 +231,7 @@ test('6. the build mark is the version, a link to the changelog on GitHub; the f
     assert.doesNotMatch(foot, /_build|<code/, f);
     // The footer is one module: the left span, the privacy line, nothing else. Its one slot is
     // «up to two links of the page's own» after the build mark (ds/v1/USAGE.md, «Footer»).
-    // v4.13.0 made the plate a link to «Как устроен этот сайт» on /uses; v5.0.0 (owner): /uses
+    // v4.13.0 made the plate a link to «Как устроен этот сайт» on /uses; v4.16.0 (owner): /uses
     // waits for a rewrite and nothing leads to it, so the plate is the layer's plain span again.
     const spans = foot.match(/<span[\s>]/g) || [];
     assert.equal(spans.length, 2, `${f}: the footer's line and the plate`);
