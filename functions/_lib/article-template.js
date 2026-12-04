@@ -39,7 +39,6 @@ const T = {
     work: 'Сотрудничество',
     consulting: 'Консалтинг',
     collaborate: 'Партнёрства и медиа',
-    usesNav: 'Стек',
     thanks: 'Сказать спасибо или сообщить об ошибке',
     thanksLine: 'Если заметка пригодилась — [вот как можно сказать спасибо]({href}).',
     thanksLineEssay: 'Если эссе пригодилось — [вот как можно сказать спасибо]({href}).',
@@ -62,7 +61,6 @@ const T = {
     work: 'Work with me',
     consulting: 'Consulting',
     collaborate: 'Partnerships &amp; media',
-    usesNav: 'Uses',
     thanks: 'Say thanks or report a bug',
     thanksLine: 'If this note was useful, [here’s how you can say thanks]({href}).',
     thanksLineEssay: 'If this essay was useful, [here’s how you can say thanks]({href}).',
@@ -83,7 +81,7 @@ const SCRIPT_VER = 'v=f2317f0d';
 const FONTS_VER = 'v=499be680';
 const TOKENS_VER = 'v=50fa198d';
 const BASE_VER = 'v=03b78c6e';
-const COMPONENTS_VER = 'v=e3070e59';
+const COMPONENTS_VER = 'v=1fb232fb';
 
 const L = (lang) => (lang === 'en' ? 'en' : 'ru');
 const p = (lang, path) => (L(lang) === 'en' ? '/en' : '') + path;
@@ -174,12 +172,10 @@ export function siteNav(lang, active) {
           <div class="v4-dropdown v4-nav-group${grp ? ' is-current' : ''}">
             <button class="v4-nav-group-btn" type="button" aria-controls="nav-work">${t.work}${CHEVRON}</button>
             <div class="v4-menu v4-nav-sub" id="nav-work">
-              <span class="v4-nav-group-cap" aria-hidden="true">${t.work}</span>
               <a class="v4-menu-item" href="${p(l, '/consulting')}"${cur('consulting')}>${t.consulting}</a>
               <a class="v4-menu-item" href="${p(l, '/collaborate')}"${cur('collaborate')}>${t.collaborate}</a>
             </div>
-          </div>
-          <a href="${p(l, '/uses')}"${cur('uses')}>${t.usesNav}</a>`;
+          </div>`;
 }
 
 // The top bar. `ru`/`en` are the two language hrefs; `enAttrs` lets the
@@ -220,7 +216,7 @@ function footChrome(lang, build) {
   // never starts with «·».
   return typo(`    <footer class="v4-foot">
       <span><a class="v4-build" href="${CHANGELOG_URL}" target="_blank" rel="noopener noreferrer">v${VERSION}</a> · <a href="${p(l, '/thanks')}">${t.thanks}</a></span>
-      <a class="v4-foot-privacy" href="${p(l, '/uses')}#principles">${t.privacy}</a>
+      <span class="v4-foot-privacy">${t.privacy}</span>
     </footer>`, l);
 }
 

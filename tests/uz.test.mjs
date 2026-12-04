@@ -91,7 +91,7 @@ test('the three /privacy pages name each other; the menus lead to the Russian pa
   }
   assert.match(page, /aria-label="UZ — [^"]+">UZ<svg/, 'the toggle names the language');
   const bar = page.split('<div class="v4-bar-mid" id="site-nav">')[1].split('</nav>')[0];
-  assert.deepEqual([...bar.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/', '/notes', '/uz/privacy', '/consulting', '/collaborate', '/uses']);
+  assert.deepEqual([...bar.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/', '/notes', '/uz/privacy', '/consulting', '/collaborate']);
   assert.match(bar, /<a href="\/uz\/privacy" aria-current="page">/);
   // The notes are Russian: the articles section leads to the topic, and says it is in Russian.
   const articles = page.split('<section id="articles"')[1].split('</section>')[0];

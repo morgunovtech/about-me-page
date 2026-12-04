@@ -1,7 +1,8 @@
 // v3.0.0 — one site menu on every page. The bar holds the site's pages (About,
 // Publications, Privacy and the «Work with me» group: Consulting, Partnerships &
 // media); a page's own sections moved to the on-page line under its hero. The
-// footer has one link of its own, to /thanks. /uses is hidden with /about.
+// footer has one link of its own, to /thanks. v5.0.0 (owner, 2026-12-04): /uses
+// waits for a rewrite — no menu item, no button and no link leads to it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,8 +13,8 @@ import { cardUrl } from '../functions/_lib/share-cards.js';
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const MENU = {
-  ru: [['/', 'Обо мне'], ['/notes', 'Публикации'], ['/privacy', 'Приватность'], ['/consulting', 'Консалтинг'], ['/collaborate', 'Партнёрства и медиа'], ['/uses', 'Стек']],
-  en: [['/en/', 'About'], ['/en/notes', 'Publications'], ['/en/privacy', 'Privacy'], ['/en/consulting', 'Consulting'], ['/en/collaborate', 'Partnerships &amp; media'], ['/en/uses', 'Uses']],
+  ru: [['/', 'Обо мне'], ['/notes', 'Публикации'], ['/privacy', 'Приватность'], ['/consulting', 'Консалтинг'], ['/collaborate', 'Партнёрства и медиа']],
+  en: [['/en/', 'About'], ['/en/notes', 'Publications'], ['/en/privacy', 'Privacy'], ['/en/consulting', 'Consulting'], ['/en/collaborate', 'Partnerships &amp; media']],
 };
 const PAGES = [
   ['index.html', 'ru', '/'], ['en/index.html', 'en', '/en/'],
@@ -21,7 +22,8 @@ const PAGES = [
   ['collaborate.html', 'ru', '/collaborate'], ['en/collaborate.html', 'en', '/en/collaborate'],
   ['privacy.html', 'ru', '/privacy'], ['en/privacy.html', 'en', '/en/privacy'],
   ['thanks.html', 'ru', null], ['en/thanks.html', 'en', null],
-  ['uses.html', 'ru', '/uses'], ['en/uses.html', 'en', '/en/uses'],
+  // v5.0.0: /uses is not in the menu, so it marks no item.
+  ['uses.html', 'ru', null], ['en/uses.html', 'en', null],
   // v4.4.0: reached from the homepage's product card and from links, not from the menu.
   ['social-tracker.html', 'ru', null], ['en/social-tracker.html', 'en', null],
   ['tofsdevops.html', 'ru', null], ['en/tofsdevops.html', 'en', null],
@@ -34,13 +36,17 @@ test('every page has the same site menu, in order, with the current page marked 
   for (const [f, lang, current, html] of [...PAGES.map(([f, l, c]) => [f, l, c, read(f)]), ...shells]) {
     const nav = bar(html);
     const links = [...nav.matchAll(/<a (?:class="v4-menu-item" )?href="([^"]+)"( aria-current="page")?>([^<]+)<\/a>/g)];
-    assert.deepEqual(links.map((m) => [m[1], m[3]]), MENU[lang], `${f}: the six links`);
+    assert.deepEqual(links.map((m) => [m[1], m[3]]), MENU[lang], `${f}: the five links`);
     const marked = links.filter((m) => m[2]).map((m) => m[1]);
     assert.deepEqual(marked, current ? [current] : [], `${f}: aria-current`);
     // The group reads as current when one of its pages is.
     const inGroup = current && /consulting|collaborate/.test(current);
     assert.equal(/v4-nav-group is-current/.test(nav), Boolean(inGroup), `${f}: the group`);
     assert.match(nav, /<button class="v4-nav-group-btn" type="button" aria-controls="nav-work">(Сотрудничество|Work with me)<svg/, f);
+    // v5.0.0 (owner, from user interviews): the phone's panel had the group's name as a grey
+    // caption among the links, and people took it for a link that does not work. The name is
+    // the toggle of the wide bar only; in the panel the two pages stand between hairlines.
+    assert.doesNotMatch(nav, /v4-nav-group-cap/, `${f}: no caption in the menu panel`);
     assert.doesNotMatch(nav, /href="#/, `${f}: no section anchors in the bar`);
   }
   // The article shell's helper is the same menu.
@@ -132,7 +138,7 @@ test('the 404 page carries the site menu like every page — both languages in o
   // chevron with it, so each toggle keeps its label in a span of its own.
   assert.match(html, /<button class="v4-bar-btn v4-nav-toggle" type="button" aria-controls="site-nav"><span data-i18n-ru="Меню" data-i18n-en="Menu">Меню<\/span><svg class="v4-chevron"/);
   assert.match(nav, /<button class="v4-nav-group-btn" type="button" aria-controls="nav-work"><span data-i18n-ru="Сотрудничество" data-i18n-en="Work with me">Сотрудничество<\/span><svg class="v4-chevron"/);
-  assert.match(nav, /<span class="v4-nav-group-cap" aria-hidden="true" data-i18n-ru="Сотрудничество" data-i18n-en="Work with me">Сотрудничество<\/span>/);
+  assert.doesNotMatch(nav, /v4-nav-group-cap/);
   assert.match(html, /<nav class="v4-nav v4-dropdown" aria-label="Основная навигация" data-i18n-aria-en="Main navigation">/);
   // The same holds for everything the script rewrites: it is text only, and the text in the
   // markup is its Russian label.
@@ -143,7 +149,7 @@ test('the 404 page carries the site menu like every page — both languages in o
     // (The text in the markup is typeset — scripts/typo-static.mjs — the label is plain.)
     assert.equal(/\sdata-i18n-ru="([^"]*)"/.exec(attrs)[1], inner.replace(/&nbsp;/g, ' '), 'the visible text is the Russian label');
   }
-  assert.ok(swapped >= 20, `${swapped} labels`);
+  assert.ok(swapped >= 19, `${swapped} labels`);
   // The hero: what happened and ONE button. «Консалтинг» and «Telegram» were buttons here —
   // the menu above leads to every page, and a missing page is no reason to write.
   const hero = /<section class="v4-hero v4-hero--simple"[\s\S]*?<\/section>/.exec(html)[0];
@@ -168,7 +174,7 @@ test('/thanks: the dogs first, then support, the free ways and where to report a
     assert.match(html, /href="https:\/\/github\.com\/sponsors\/morgunovtech"/, f);
     assert.match(html, /href="https:\/\/t\.me\/boost\/raschet7"/, f);
     // The referral links go to /uses when it comes back (owner): not here.
-    assert.doesNotMatch(html.replace(/<header class="v4-bar"[\s\S]*?<\/header>/, ''), /href="(\/en)?\/uses"/, `${f}: the site menu aside`);
+    assert.doesNotMatch(html, /href="(\/en)?\/uses"/, f);
     // Mehr: straight to the payment details, not through the channel.
     assert.doesNotMatch(html, /t\.me\/raschet7\/152/, f);
     // «Бесплатно»: one action a line, the channel first.
@@ -349,10 +355,20 @@ test('readers in Russia: a static page stays under 14 KB compressed (ISPs cut a 
   }
 });
 
-test('/uses («Стек и принципы», v4.0.0) is public: in the sitemap and llms.txt, with «Как устроен этот сайт»; every note ends with the thanks line', () => {
+test('/uses («Стек и принципы») stays indexable — the sitemap, llms.txt, «Как устроен этот сайт» — but nothing on the site leads to it (v5.0.0); every note ends with the thanks line', () => {
   const sm = read('functions/_lib/render-notes.js');
   assert.match(sm, /loc: '\/uses'/);
   assert.match(read('llms.txt'), /s\.morgunov\.tech\/uses/);
+  // Owner, 2026-12-04: the page is to be rewritten; until then no menu item, button, footer
+  // plate or line of text links to it. Its own two files keep the language switch and the
+  // canonical — a page names itself.
+  const own = new Set(['uses.html', 'en/uses.html']);
+  for (const [f] of [...PAGES, ['404.html'], ['uz/privacy.html']]) {
+    if (!own.has(f)) assert.doesNotMatch(read(f), /(href|data-i18n-href-en)="(https:\/\/s\.morgunov\.tech)?(\/en)?\/uses[#"?\/]/, `${f}: a link to /uses`);
+  }
+  for (const f of own) assert.doesNotMatch(bar(read(f)) + /<footer class="v4-foot">[\s\S]*?<\/footer>/.exec(read(f))[0], /\/uses/, `${f}: its menu and footer`);
+  for (const lang of ['ru', 'en']) assert.doesNotMatch(notesIndexHtml(lang, '', '{}', 'abc', { intro: 'x' }), /href="(\/en)?\/uses/, `the notes shell, ${lang}`);
+  assert.doesNotMatch(JSON.stringify(JSON.parse(read('content.seed.json')).collaborate), /\/uses/, 'the seed of /collaborate');
   for (const f of ['uses.html', 'en/uses.html']) {
     const html = read(f);
     assert.match(html, /<section id="principles" class="v4-section">[\s\S]*?data-cms-list="usesPrinciples"/, f);

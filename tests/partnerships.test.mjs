@@ -41,8 +41,8 @@ test('the hero: who he is in two short paragraphs, no portrait (v4.15.5), «Св
     const hero = read(f).split('<section class="v4-hero')[1].split('</section>')[0];
     const buttons = hero.match(/<a class="v4-btn[^"]*"[^>]*>[^<]*<\/a>/g) || [];
     assert.deepEqual(buttons, lang === 'en'
-      ? ['<a class="v4-btn v4-btn-primary" href="#contact">Get in touch →</a>', '<a class="v4-btn" href="/en/uses">What I use →</a>']
-      : ['<a class="v4-btn v4-btn-primary" href="#contact">Связаться со мной →</a>', '<a class="v4-btn" href="/uses">Чем я пользуюсь →</a>'], f);
+      ? ['<a class="v4-btn v4-btn-primary" href="#contact">Get in touch →</a>']
+      : ['<a class="v4-btn v4-btn-primary" href="#contact">Связаться со мной →</a>'], f); // v5.0.0: no «Чем я пользуюсь →» while /uses waits for a rewrite
     // v4.15.5 (owner): the homepage's portrait is not repeated here — the hero is the plain one.
     assert.doesNotMatch(hero, /<img|v4-portrait/, f);
     assert.doesNotMatch(read(f), /Hero_Photo/, f);

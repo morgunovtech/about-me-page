@@ -231,22 +231,21 @@ test('6. the build mark is the version, a link to the changelog on GitHub; the f
     assert.doesNotMatch(foot, /_build|<code/, f);
     // The footer is one module: the left span, the privacy line, nothing else. Its one slot is
     // «up to two links of the page's own» after the build mark (ds/v1/USAGE.md, «Footer»).
-    // v4.13.0 (owner): the plate is a link to the proof of its promise, «Как устроен этот сайт».
+    // v4.13.0 made the plate a link to «Как устроен этот сайт» on /uses; v5.0.0 (owner): /uses
+    // waits for a rewrite and nothing leads to it, so the plate is the layer's plain span again.
     const spans = foot.match(/<span[\s>]/g) || [];
-    assert.equal(spans.length, 1, `${f}: the footer's line is one span`);
-    const en = f.startsWith('en/');
-    const principles = en ? '/en/uses#principles' : '/uses#principles';
-    assert.match(foot, new RegExp(`<a class="v4-foot-privacy" href="${principles}"[^>]*>[^<]+<\\/a>\\s*<\\/footer>$`), f);
-    const links = (foot.match(/<a\s[^>]*>/g) || []).filter((a) => !a.includes('class="v4-foot-privacy"'));
+    assert.equal(spans.length, 2, `${f}: the footer's line and the plate`);
+    assert.match(foot, /<span class="v4-foot-privacy"[^>]*>[^<]+<\/span>\s*<\/footer>$/, f);
+    const links = foot.match(/<a\s[^>]*>/g) || [];
     assert.ok(links[0].includes('class="v4-build"'), `${f}: the build mark is the first link`);
     assert.ok(links.length - 1 <= 2, `${f}: ${links.length - 1} own links in the footer, the slot holds two`);
     assert.doesNotMatch(foot, /<(button|svg|img|br|p|div|ul|nav)[\s>]/, f);
   }
   assert.ok(read('functions/_lib/article-template.js').includes('<a class="v4-build" href="${CHANGELOG_URL}" target="_blank" rel="noopener noreferrer">v${VERSION}</a>'));
-  assert.ok(read('functions/_lib/article-template.js').includes('<a class="v4-foot-privacy" href="${p(l, \'/uses\')}#principles">${t.privacy}</a>'), 'the notes too');
-  assert.match(read('404.html'), /<a class="v4-foot-privacy" href="\/uses#principles" data-i18n-href-en="\/en\/uses#principles"/);
-  for (const f of ['uses.html', 'en/uses.html']) assert.match(read(f), /<section id="principles" class="v4-section">/, `${f}: where the plate leads`);
-  // A link in a frame: no underline — the frame answers the pointer with the words.
+  assert.ok(read('functions/_lib/article-template.js').includes('<span class="v4-foot-privacy">${t.privacy}</span>'), 'the notes too');
+  assert.match(read('404.html'), /<span class="v4-foot-privacy" data-i18n-ru="[^"]+" data-i18n-en="[^"]+">/);
+  // The layer keeps the plate's form as a link (a service may link its own page): a link in a
+  // frame has no underline — the frame answers the pointer with the words.
   const link = rules(COMPONENTS).find(([sel]) => sel === '.v4-foot a.v4-foot-privacy')[1];
   assert.match(link, /text-decoration: none/);
   assert.match(rules(COMPONENTS).find(([sel]) => /\.v4-foot a\.v4-foot-privacy:hover/.test(sel))[1], /border-color: var\(--v4-orange-text\)/);
