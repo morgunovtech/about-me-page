@@ -1,0 +1,334 @@
+{
+  "notes": {
+    "luckin-coffee": [
+      {
+        "field": "body.ru",
+        "from": "более чем 20 000 точек в трёх странах: Китае, Сингапуре и Малайзии.",
+        "to": "более чем 20 000 точек в Китае и Сингапуре.",
+        "why": "На апрель 2025 года за пределами Китая у Luckin был только Сингапур; Малайзия открылась в третьем квартале 2025-го (квартальные отчёты компании)."
+      },
+      {
+        "field": "body.en",
+        "from": "more than 20,000 outlets in three countries: China, Singapore and Malaysia.",
+        "to": "more than 20,000 outlets in China and Singapore.",
+        "why": "In April 2025 Singapore was Luckin's only market outside China; Malaysia opened in Q3 2025 (the company's quarterly reports)."
+      },
+      {
+        "field": "body.ru",
+        "from": "<p>Сперва стоимость акций обваливается на 80%, а затем, 7 апреля,",
+        "to": "<p>2 апреля компания признаёт, что сотрудники выдумали продажи примерно на $310 млн. Стоимость акций обваливается на 80%, а затем, 7 апреля,",
+        "why": "Обвал акций последовал за признанием самой компании 2 апреля 2020 года (пресс-релиз SEC 2020-319; Fortune, 20.05.2020)."
+      },
+      {
+        "field": "body.en",
+        "from": "<p>First the shares crash by 80%, and then, on 7 April,",
+        "to": "<p>On 2 April the company admits that its employees made up about $310 million in sales. The shares crash by 80%, and then, on 7 April,",
+        "why": "The crash followed the company's own admission on 2 April 2020 (SEC press release 2020-319; Fortune, 20 May 2020)."
+      }
+    ],
+    "nintendo-app-store": [
+      {
+        "field": "body.ru",
+        "from": "безраздельно доминировать полтора десятка лет",
+        "to": "безраздельно доминировать несколько лет",
+        "why": "Безраздельное лидерство NES — примерно 1985–1991: в начале 1990-х большую долю взяла Sega, с 1995 года — Sony."
+      },
+      {
+        "field": "body.en",
+        "from": "dominate unchallenged for a decade and a half",
+        "to": "dominate unchallenged for several years",
+        "why": "The NES led unchallenged roughly from 1985 to 1991: Sega took a large share in the early 1990s, Sony arrived in 1995."
+      }
+    ],
+    "clive-sinclair": [
+      {
+        "field": "body.ru",
+        "from": "В 1980 году выпустил сверхпопулярный домашний персональный компьютер «ZX80»;",
+        "to": "В 1980 году выпустил домашний компьютер «ZX80» (хитами стали его преемники ZX81 и ZX Spectrum);",
+        "why": "Массовыми хитами были ZX81 и ZX Spectrum, а не ZX80."
+      },
+      {
+        "field": "body.en",
+        "from": "In 1980 he released the hugely popular home computer, the “ZX80”;",
+        "to": "In 1980 he released the “ZX80” home computer (the hits were its successors, the ZX81 and the ZX Spectrum);",
+        "why": "The mass-market hits were the ZX81 and the ZX Spectrum, not the ZX80."
+      },
+      {
+        "field": "body.ru",
+        "from": "<a href=\"https://www.kinopoisk.ru/film/468930/\" target=\"_blank\" rel=\"noopener noreferrer\">«Micro Men»</a> — биографическая драма о Клайве Синклере, снятая по заказу BBC.",
+        "to": "<a href=\"https://ru.wikipedia.org/wiki/Micro_Men\" target=\"_blank\" rel=\"noopener noreferrer\">«Micro Men»</a> — телевизионная драма BBC о соперничестве Синклера и Acorn.",
+        "why": "Micro Men (BBC Four, 2009) — о соперничестве Sinclair и Acorn (Криса Карри), а не биография; ссылка на Кинопоиск без входа уводила на страницу логина Яндекса."
+      },
+      {
+        "field": "body.en",
+        "from": "<a href=\"https://www.kinopoisk.ru/film/468930/\" target=\"_blank\" rel=\"noopener noreferrer\">Micro Men</a> (in Russian) — a biographical drama about Clive Sinclair made for the BBC.",
+        "to": "<a href=\"https://en.wikipedia.org/wiki/Micro_Men\" target=\"_blank\" rel=\"noopener noreferrer\">Micro Men</a> — a BBC TV drama about the rivalry between Sinclair and Acorn.",
+        "why": "Micro Men (BBC Four, 2009) is about the Sinclair–Acorn (Chris Curry) rivalry, not a biography; the Kinopoisk link bounced to a Yandex login page."
+      }
+    ],
+    "pet-projects": [
+      {
+        "field": "body.ru",
+        "from": "<p>В августе случилась блокировка Telegram — ",
+        "to": "<p>В августе в России ограничили звонки в Telegram — ",
+        "why": "В августе 2025 года Роскомнадзор ограничил звонки в Telegram и WhatsApp; сам мессенджер не блокировали."
+      },
+      {
+        "field": "body.en",
+        "from": "<p>In August Telegram got blocked — ",
+        "to": "<p>In August Russia restricted calls in Telegram — ",
+        "why": "In August 2025 Roskomnadzor restricted Telegram and WhatsApp calls; the messenger itself was not blocked."
+      }
+    ],
+    "worse-or-louder": [
+      {
+        "field": "body.ru",
+        "from": "в котором изучали влияние эмоциональной окраски заголовков на кликабельность новостей. Если кратко, основной вывод такой: каждое дополнительное негативное слово в заголовке средней длины увеличивало CTR (открываемость новости) в среднем на 2,3%.",
+        "to": "в котором на материале A/B-тестов заголовков Upworthy (около 105 тысяч вариантов) изучали влияние эмоциональной окраски заголовков на клики. Если кратко, основной вывод такой: каждое дополнительное негативное слово в заголовке средней длины увеличивало долю кликов в среднем на 2,3%.",
+        "why": "Исследование (Nature Human Behaviour, 2023) построено на A/B-тестах заголовков Upworthy, а не на новостях вообще; CTR — доля кликов по заголовку, а не открываемость."
+      },
+      {
+        "field": "body.en",
+        "from": "of how the emotional tone of headlines affects click-through on news. In short, the main finding is that each additional negative word in an average-length headline increased the CTR by 2.3% on average.",
+        "to": "of how the emotional tone of headlines affects clicks, based on A/B tests of Upworthy headlines (about 105,000 variants). In short, the main finding is that each additional negative word in an average-length headline increased the click-through rate by 2.3% on average.",
+        "why": "The study (Nature Human Behaviour, 2023) used Upworthy headline A/B tests, not news in general."
+      },
+      {
+        "field": "body.ru",
+        "from": "а количество пикселей на экране — в 20 раз.",
+        "to": "а количество пикселей на экране — более чем в 20 раз.",
+        "why": "153 600 пикселей у первого iPhone против 3,2–3,8 млн сейчас — в 21–25 раз."
+      },
+      {
+        "field": "body.en",
+        "from": "and the number of pixels on the screen by 20 times.",
+        "to": "and the number of pixels on the screen by more than 20 times.",
+        "why": "153,600 pixels on the first iPhone against 3.2–3.8 million now: 21 to 25 times."
+      }
+    ],
+    "email-security": [
+      {
+        "field": "body.ru",
+        "from": "а без него пройти двухфакторную аутентификацию невозможно.",
+        "to": "а без него пройти двухфакторную аутентификацию в этих аккаунтах невозможно.",
+        "why": "Ключ закрывает вход только там, где он привязан; без уточнения фраза читается как общее правило."
+      },
+      {
+        "field": "body.en",
+        "from": "and without it nobody gets past two-factor authentication.",
+        "to": "and without it nobody gets past two-factor authentication on those accounts.",
+        "why": "The key only guards the accounts it is added to."
+      },
+      {
+        "field": "body.ru",
+        "from": "открытый код, шифрование по умолчанию, защита",
+        "to": "открытый код, шифрование по умолчанию (сквозное — между пользователями Proton, остальная почта шифруется при хранении), защита",
+        "why": "Сквозное шифрование у Proton — только между его пользователями; письма с других сервисов шифруются при хранении."
+      },
+      {
+        "field": "body.en",
+        "from": "open source, encryption by default, protection",
+        "to": "open source, encryption by default (end-to-end between Proton users; other mail is encrypted at rest), protection",
+        "why": "Proton's end-to-end encryption covers only mail between Proton users; other mail is encrypted at rest."
+      },
+      {
+        "field": "body.ru",
+        "from": "проще атаковать другие аккаунты на ту же почту: даже если пароль другой, злоумышленник может нажать «забыли пароль» и попытаться восстановить доступ.",
+        "to": "проще атаковать другие аккаунты на ту же почту и телефон: через повторно использованный пароль, сброс по SMS или обман поддержки.",
+        "why": "Ссылка для сброса приходит в ящик, поэтому одного адреса мало: нужен ящик, телефон или повторно использованный пароль."
+      },
+      {
+        "field": "body.en",
+        "from": "easier to attack other accounts on the same address: even if the password is different, an attacker can hit “forgot password” and try to recover access.",
+        "to": "easier to attack other accounts on the same address and phone: through a reused password, an SMS reset or by tricking support.",
+        "why": "A reset link goes to the inbox, so the address alone is not enough: it takes the inbox, the phone or a reused password."
+      }
+    ],
+    "korzinka-go-launch": [
+      {
+        "field": "body.ru",
+        "from": "два крупнейших в Узбекистане даркстора.",
+        "to": "два даркстора полного цикла.",
+        "why": "«Крупнейшие» не подтверждается; в пресс-релизе запуска — «два даркстора полного цикла»."
+      },
+      {
+        "field": "body.en",
+        "from": "the two largest dark stores in Uzbekistan.",
+        "to": "two full-cycle dark stores.",
+        "why": "“Largest” is not confirmed; the launch press release says two full-cycle dark stores."
+      },
+      {
+        "field": "body.ru",
+        "from": "скопившихся за восемь лет:",
+        "to": "скопившихся за шесть-семь лет:",
+        "why": "LeBazar разрабатывали с 2016 года и запустили в феврале 2017-го: к 2023 году прошло шесть-семь лет."
+      },
+      {
+        "field": "body.en",
+        "from": "accumulated over eight years:",
+        "to": "accumulated over six or seven years:",
+        "why": "LeBazar was built from 2016 and launched in February 2017: six or seven years by 2023."
+      }
+    ],
+    "zoom-in-zoom-out": [
+      {
+        "field": "body.ru",
+        "from": "А раз конкурентов на тот момент не было,",
+        "to": "А раз конкурентов в нашем формате на тот момент не было,",
+        "why": "В 2023 году продукты в Ташкенте уже возили Express24, Yandex Eats и Uzum Tezkor; без «в нашем формате» утверждение неверно."
+      },
+      {
+        "field": "body.en",
+        "from": "And since there was no competition at the time,",
+        "to": "And since there was no competition in our format at the time,",
+        "why": "In 2023 Express24, Yandex Eats and Uzum Tezkor already delivered groceries in Tashkent."
+      },
+      {
+        "field": "body.ru",
+        "from": "Все товары оригинальные, сертифицированные и безопасные для малышей, а за условиями",
+        "to": "Мы отбираем оригинальные сертифицированные товары, а за условиями",
+        "why": "Абсолютную гарантию безопасности на странице ничто не подтверждает."
+      },
+      {
+        "field": "body.en",
+        "from": "Every product is genuine, certified and safe for babies, and our quality managers",
+        "to": "We pick genuine, certified products, and our quality managers",
+        "why": "Nothing on the page backs an absolute safety guarantee."
+      }
+    ],
+    "slow-replies": [
+      {
+        "field": "body.ru",
+        "from": "Качество в моём случае напрямую связано со скоростью ответа, поэтому",
+        "to": "Качество ответа в моём случае обратно связано со скоростью, поэтому",
+        "why": "По смыслу фразы чем быстрее ответ, тем он хуже — связь обратная."
+      },
+      {
+        "field": "body.en",
+        "from": "In my case quality is directly tied to response speed, so",
+        "to": "In my case the quality of a reply is inversely related to its speed, so",
+        "why": "The faster the reply, the worse it is: the relation is inverse."
+      }
+    ],
+    "self-assessment": [
+      {
+        "field": "title.ru",
+        "from": "Фреймворк самооценки профессиональных компетенций при долгой работе на одном месте",
+        "to": "Слайды моего выступления: самооценка компетенций после долгой работы на одном месте",
+        "why": "В тексте нет фреймворка — только слайды выступления (PDF) и их краткое изложение."
+      },
+      {
+        "field": "title.en",
+        "from": "A framework for assessing your professional skills after years in one job",
+        "to": "Slides from my talk: assessing your skills after years in one job",
+        "why": "The note holds the talk's slides (PDF) and a summary, not a framework."
+      },
+      {
+        "field": "meta.title.ru",
+        "from": "Как оценить свои компетенции после долгой работы на одном месте",
+        "to": "Слайды выступления: самооценка компетенций после долгой работы",
+        "why": "Заголовок для поиска обещал инструкцию «как оценить», которой в тексте нет."
+      },
+      {
+        "field": "meta.title.en",
+        "from": "A framework for assessing your skills after years in one job",
+        "to": "Slides from my talk: assessing your skills after years in one job",
+        "why": "The search title promised a framework the note does not contain."
+      }
+    ],
+    "annual-planning": [
+      {
+        "field": "body.ru",
+        "from": "<li>личные истории;</li>\n<li>список книг и ресурсов для более глубокого изучения темы.</li>",
+        "to": "<li>личные истории.</li>",
+        "why": "Резюме обещало список книг и ресурсов, которого в заметке нет."
+      },
+      {
+        "field": "body.en",
+        "from": "<li>personal stories;</li>\n<li>a list of books and resources to dig deeper.</li>",
+        "to": "<li>personal stories.</li>",
+        "why": "The summary promised a reading list the note does not have."
+      }
+    ],
+    "18-years-principles": [
+      {
+        "field": "body.ru",
+        "from": "отказался от позиции в Apple Rus",
+        "to": "отказался от штатной позиции в Apple Rus",
+        "why": "Выше сказано, что автор был Apple Certified Sales Trainer в Apple Rus: без «штатной» читается как противоречие."
+      },
+      {
+        "field": "body.en",
+        "from": "I turned down a position at Apple Rus",
+        "to": "I turned down a staff position at Apple Rus",
+        "why": "The list above says the author was an Apple Certified Sales Trainer at Apple Rus."
+      }
+    ],
+    "airalo": [
+      {
+        "field": "body.ru",
+        "from": "портфель состоит из 450 компаний,",
+        "to": "портфель состоит из сотен компаний,",
+        "why": "У Antler к 2025 году больше тысячи компаний в портфеле; 450 — заниженная цифра без источника."
+      },
+      {
+        "field": "body.en",
+        "from": "its portfolio has 450 companies,",
+        "to": "its portfolio has hundreds of companies,",
+        "why": "By 2025 Antler had well over a thousand portfolio companies; 450 has no source."
+      },
+      {
+        "field": "body.ru",
+        "from": "$67 млн инвестиций при оценке ~$300 млн.",
+        "to": "$67 млн инвестиций.",
+        "why": "Оценку ~$300 млн источники не подтверждают (CB Insights: $190–250 млн на раунде 2023 года); сумма инвестиций сходится с раундами до 2025 года."
+      },
+      {
+        "field": "body.en",
+        "from": "$67 million in investment at a valuation of ~$300 million.",
+        "to": "$67 million in investment.",
+        "why": "No source confirms the ~$300M valuation (CB Insights: $190–250M at the 2023 round)."
+      }
+    ],
+    "casio-f91w": [
+      {
+        "field": "body.ru",
+        "from": "«Аль-Каиды» и в то же время были элементом экипировки вооружённых сил Сингапура.",
+        "to": "«Аль-Каиды».",
+        "why": "Источника, что F91W был в экипировке вооружённых сил Сингапура, нет."
+      },
+      {
+        "field": "body.en",
+        "from": "al-Qaeda’s explosive devices and, at the same time, was part of the Singapore Armed Forces’ kit.",
+        "to": "al-Qaeda’s explosive devices.",
+        "why": "No source for the F91W being Singapore Armed Forces kit."
+      },
+      {
+        "field": "body.ru",
+        "from": "Их носили и носят Барак Обама, Усама бен Ладен, азиатские крестьяне и европейские модники.",
+        "to": "Их носят азиатские крестьяне и европейские модники.",
+        "why": "Источника, что их носили Обама и бен Ладен, нет; это утверждения о названных людях."
+      },
+      {
+        "field": "body.en",
+        "from": "It has been worn by Barack Obama, Osama bin Laden, Asian farmers and European fashionistas.",
+        "to": "It is worn by Asian farmers and European fashionistas.",
+        "why": "No source for Obama or bin Laden wearing it."
+      }
+    ],
+    "market-understanding": [
+      {
+        "field": "body.ru",
+        "from": "Доля современного ритейла в Узбекистане — около 20%, остальные 80% приходятся на базары.",
+        "to": "Доля современного ритейла в Узбекистане — около 10–15%, остальное приходится на базары.",
+        "why": "Сведено с заметкой uzbekistan-korzinka (10–15%): в двух заметках была разная цифра."
+      },
+      {
+        "field": "body.en",
+        "from": "Modern retail makes up about 20% of the market in Uzbekistan; the other 80% is bazaars.",
+        "to": "Modern retail makes up about 10–15% of the market in Uzbekistan; the rest is bazaars.",
+        "why": "Aligned with the uzbekistan-korzinka note (10–15%)."
+      }
+    ]
+  }
+}
