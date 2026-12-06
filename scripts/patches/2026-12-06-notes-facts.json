@@ -1,0 +1,106 @@
+{
+  "notes": {
+    "icloud-pmf": [
+      {
+        "field": "body.ru",
+        "from": "→ 49,95 $ в год;",
+        "to": "→ 99,95 $ в год;",
+        "why": "Годовая подписка .Mac стоила 99,95 $; 49,95 $ — цена первого года для участников iTools (Apple Newsroom, 17.07.2002)."
+      },
+      {
+        "field": "body.en",
+        "from": "→ $49.95 a year;",
+        "to": "→ $99.95 a year;",
+        "why": ".Mac cost $99.95 a year; $49.95 was the first-year offer for iTools members (Apple Newsroom, 17 July 2002)."
+      },
+      {
+        "field": "body.ru",
+        "from": "В «новом» сервисе мы снова видим файловое хранилище, email, магазин приложений и контентные проекты. Появились и новинки: онлайн-календарь и облачные резервные копии.",
+        "to": "В «новом» сервисе мы снова видим файловое хранилище (iDisk), email и контентные проекты. Появились и новинки: конструктор личных сайтов HomePage и родительский фильтр KidSafe.",
+        "why": "В iTools не было магазина приложений; календарь и резервные копии пришли позже, с .Mac (iSync, Backup). В iTools 2000 года: iDisk, почта Mac.com, HomePage, KidSafe (презентация Macworld, январь 2000)."
+      },
+      {
+        "field": "body.en",
+        "from": "In the “new” service we again see file storage, email, an app store and content projects. There were new things too: an online calendar and cloud backups.",
+        "to": "In the “new” service we again see file storage (iDisk), email and content projects. There were new things too: the HomePage personal site builder and the KidSafe parental filter.",
+        "why": "iTools had no app store; calendar sync and backups came later with .Mac (iSync, Backup). iTools in 2000: iDisk, Mac.com mail, HomePage, KidSafe (Macworld keynote, January 2000)."
+      },
+      {
+        "field": "body.ru",
+        "from": "Из новых функций — Gallery, почти полный клон нынешнего iPhoto; Find my Phone и Remote Wipe (в представлении не нуждаются), а также Back to My Mac, позволявшая установить прямое защищённое соединение между двумя Mac.",
+        "to": "Главная новинка — push-синхронизация почты, контактов и календаря между Mac, iPhone и PC. Gallery, почти полный клон нынешнего iPhoto, и Back to My Mac, позволявшая установить прямое защищённое соединение между двумя Mac, перешли из .Mac, а Find My iPhone и Remote Wipe (в представлении не нуждаются) добавились в июне 2009 года.",
+        "why": "Gallery (январь 2008) и Back to My Mac (Leopard, 2007) появились ещё в .Mac; Find My iPhone и Remote Wipe — в MobileMe в июне 2009. Новым в MobileMe в 2008 был push-синк (Apple Newsroom, 09.06.2008 и 08.06.2009)."
+      },
+      {
+        "field": "body.en",
+        "from": "New features included Gallery, an almost complete clone of today’s iPhoto; Find my Phone and Remote Wipe (they need no introduction); and Back to My Mac, which set up a direct secure connection between two Macs.",
+        "to": "The main new feature was push sync of mail, contacts and calendars across Mac, iPhone and PC. Gallery, an almost complete clone of today’s iPhoto, and Back to My Mac, which set up a direct secure connection between two Macs, carried over from .Mac, while Find My iPhone and Remote Wipe (they need no introduction) were added in June 2009.",
+        "why": "Gallery (January 2008) and Back to My Mac (Leopard, 2007) were already in .Mac; Find My iPhone and Remote Wipe came to MobileMe in June 2009. MobileMe’s 2008 novelty was push sync (Apple Newsroom, 9 June 2008 and 8 June 2009)."
+      }
+    ],
+    "luckin-coffee": [
+      {
+        "field": "body.ru",
+        "from": "показывает стремительный рост с $17 до $26 (правда, на второй день цена корректируется до $16).",
+        "to": "показывает стремительный рост: акции, размещённые по $17, днём доходят почти до $26 и закрываются на $20,38 (правда, уже через несколько дней цена опускается ниже цены размещения).",
+        "why": "Цена закрытия первого дня — $20,38, $26 — внутридневной максимум; ниже $17 акции ушли в течение недели (TechCrunch, 17 и 24 мая 2019)."
+      },
+      {
+        "field": "body.en",
+        "from": "shoots up from $17 to $26 (though on the second day the price corrects to $16).",
+        "to": "shoots up: shares priced at $17 reach almost $26 during the day and close at $20.38 (though within days the price falls below the offer price).",
+        "why": "The first-day close was $20.38, $26 was the intraday high; the shares fell below $17 within a week (TechCrunch, 17 and 24 May 2019)."
+      },
+      {
+        "field": "body.ru",
+        "from": "выпускает 90-страничное расследование",
+        "to": "публикует анонимное 89-страничное расследование",
+        "why": "Muddy Waters опубликовала полученный анонимно отчёт на 89 страницах (Muddy Waters, 31.01.2020)."
+      },
+      {
+        "field": "body.en",
+        "from": "releases a 90-page investigation",
+        "to": "publishes an anonymous 89-page investigation",
+        "why": "Muddy Waters published an anonymous 89-page report it had received (Muddy Waters, 31 January 2020)."
+      },
+      {
+        "field": "body.ru",
+        "from": "Ключевое обвинение: Luckin завысили продажи в отчётах на 70%.",
+        "to": "Ключевое обвинение: в отчёте за третий квартал 2019 года Luckin завысили число продаж на кофейню в день как минимум на 69%.",
+        "why": "В отчёте — «как минимум 69%» продаж на точку в день за 3-й квартал 2019 года, а не 70% продаж вообще (отчёт Muddy Waters, 31.01.2020)."
+      },
+      {
+        "field": "body.en",
+        "from": "The key allegation: Luckin inflated the sales in its reports by 70%.",
+        "to": "The key allegation: in its Q3 2019 results Luckin inflated the number of items sold per store per day by at least 69%.",
+        "why": "The report says items per store per day were inflated by at least 69% in Q3 2019, not sales by 70% (Muddy Waters report, 31 January 2020)."
+      },
+      {
+        "field": "body.ru",
+        "from": "а затем, 8 апреля, торги",
+        "to": "а затем, 7 апреля, торги",
+        "why": "Nasdaq остановил торги акциями Luckin 7 апреля 2020 года (Fortune, 20.05.2020; обвинение SEC — пресс-релиз 2020-319)."
+      },
+      {
+        "field": "body.en",
+        "from": "and then, on 8 April, trading",
+        "to": "and then, on 7 April, trading",
+        "why": "Nasdaq halted trading in Luckin shares on 7 April 2020 (Fortune, 20 May 2020; the SEC charges are press release 2020-319)."
+      }
+    ],
+    "clive-sinclair": [
+      {
+        "field": "body.ru",
+        "from": "В 1966 году представил первый в мире портативный телевизор «Microvision»;",
+        "to": "В 1966 году показал карманный телевизор «Microvision» (в продажу он вышел только в 1977-м);",
+        "why": "Первым портативным транзисторным телевизором был Sony TV8-301 (1960); Microvision показан в 1966-м как прототип, продавался с 1977 года (MTV-1)."
+      },
+      {
+        "field": "body.en",
+        "from": "In 1966 he unveiled the world’s first portable television, the “Microvision”;",
+        "to": "In 1966 he showed the “Microvision” pocket television (it only went on sale in 1977);",
+        "why": "The first portable transistor TV was Sony’s TV8-301 (1960); the Microvision was shown as a prototype in 1966 and sold from 1977 (MTV-1)."
+      }
+    ]
+  }
+}
