@@ -43,6 +43,29 @@ const doc = (slug, en = true, extra = {}) => ({
   ...extra,
 });
 
+test('relative links resolve against the note; three list levels; preformatted code keeps its spaces', () => {
+  const base = 'https://s.morgunov.tech/en/notes/x';
+  const md = htmlToMarkdown(
+    [
+      '<p><a href="other">rel</a> <a href="mailto:s@morgunov.tech">mail</a> <a href="#part">anchor</a></p>',
+      '<ol><li>one<ul><li>mid<ol><li>deep</li></ol></li></ul></li></ol>',
+      '<pre><code>if ready:\n    work() &amp;&amp; x &lt; 1</code></pre>',
+    ].join('\n'),
+    base,
+  );
+  assert.match(md, /\[rel\]\(https:\/\/s\.morgunov\.tech\/en\/notes\/other\)/);
+  assert.match(md, /\[mail\]\(mailto:s@morgunov\.tech\)/);
+  assert.match(md, /\[anchor\]\(https:\/\/s\.morgunov\.tech\/en\/notes\/x#part\)/);
+  assert.match(md, /^1\. one\n {2}- mid\n {4}1\. deep$/m);
+  assert.match(md, /^```\nif ready:\n {4}work\(\) && x < 1\n```$/m);
+});
+
+test('the route answers 503, not a cached file with a hole, when a listed note is missing', () => {
+  const src = read('functions/llms-full.txt.js');
+  assert.match(src, /docs\.some\(\(d\) => !d\)/);
+  assert.match(src, /status: 503/);
+});
+
 test('a note goes in English with both addresses, else in Russian, marked so', () => {
   const en = noteSection(doc('a'), notesDoc);
   assert.match(en, /^### Title a$/m);

@@ -14,6 +14,14 @@ export async function onRequest(ctx) {
   return cached(ctx, async () => {
     const { text, published, notesDoc } = await llmsText(env, request);
     const docs = await Promise.all(published.map((a) => loadArticle(env, a.slug)));
+    // A note the index lists but KV did not return: answer 503 rather than cache a
+    // file with a hole in it for the next five minutes (cached() stores only 200s).
+    if (docs.some((d) => !d)) {
+      return new Response('llms-full.txt is temporarily incomplete; try again in a minute.\n', {
+        status: 503,
+        headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '60' },
+      });
+    }
     const body = renderLlmsFull(text, docs, notesDoc);
     return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers: TEXT_HEADERS });
   });

@@ -21,13 +21,32 @@ const attr = (tag, name) => {
   const m = new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, 'i').exec(tag);
   return m ? m[1] : '';
 };
-const abs = (href) => (href.startsWith('/') && !href.startsWith('//') ? ORIGIN + href : href);
+// A link as an absolute address: relative ones resolve against the note's own page;
+// https:, mailto:, tel: and the like stay as they are.
+const abs = (href, base) => {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return href;
+  try {
+    return new URL(href, base || ORIGIN + '/').href;
+  } catch {
+    return href;
+  }
+};
+// Lines that start a list item keep their indentation (it is the nesting).
+const LIST_LINE = /^\s*(?:- |\d+\. )/;
+const PRE = '\u0000PRE';
 const inner = (s) => s.replace(/\s+/g, ' ').trim();
 
 // The body of a note as markdown. Headings of the note sit two levels below the
-// note's own («#### » for h2), so the file keeps one outline.
-export function htmlToMarkdown(html) {
+// note's own («#### » for h2), so the file keeps one outline. `base` is the note's
+// address, for relative links.
+export function htmlToMarkdown(html, base) {
   let s = String(html || '').replace(/\r\n?/g, '\n');
+  // Preformatted code goes aside first, so no later pass touches its whitespace.
+  const pres = [];
+  s = s.replace(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi, (m, body) => {
+    pres.push(decode(body.replace(/<[^>]*>/g, '')).replace(/^\n+|\s+$/g, ''));
+    return `\n\n${PRE}${pres.length - 1}\u0000\n\n`;
+  });
   // Pictures: the caption (else the alt text) in words; the image itself is not text.
   s = s.replace(/<figure\b[^>]*>([\s\S]*?)<\/figure>/gi, (m, body) => {
     const cap = /<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i.exec(body);
@@ -44,7 +63,7 @@ export function htmlToMarkdown(html) {
     const href = attr(a, 'href');
     const t = inner(text);
     if (!href) return t;
-    return t ? `[${t}](${abs(href)})` : abs(href);
+    return t ? `[${t}](${abs(href, base)})` : abs(href, base);
   });
   s = s.replace(/<(strong|b)\b[^>]*>([\s\S]*?)<\/\1>/gi, (m, t, x) => (inner(x) ? `**${inner(x)}**` : ''));
   s = s.replace(/<(em|i)\b[^>]*>([\s\S]*?)<\/\1>/gi, (m, t, x) => (inner(x) ? `*${inner(x)}*` : ''));
@@ -63,7 +82,7 @@ export function htmlToMarkdown(html) {
     s = s.replace(LIST, (m, kind, body) => {
       const items = [...body.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((x) => x[1]);
       const out = items.map((it, i) => {
-        const lines = it.replace(/\n{2,}/g, '\n').trim().split('\n').map((l) => l.trim()).filter(Boolean);
+        const lines = it.replace(/\n{2,}/g, '\n').trim().split('\n').map((l) => (LIST_LINE.test(l) ? l.trimEnd() : l.trim())).filter(Boolean);
         const mark = kind.toLowerCase() === 'ol' ? `${i + 1}. ` : '- ';
         return mark + lines.map((l, k) => (k ? '  ' + l : l)).join('\n');
       });
@@ -78,10 +97,11 @@ export function htmlToMarkdown(html) {
   s = decode(s).replace(/[  ]/g, ' ');
   return s
     .split('\n')
-    .map((l) => l.replace(/[ \t]+$/, '').replace(/^([ \t]+)(.*)$/, (m, sp, rest) => (/^(?:- |\d+\. )/.test(rest) ? sp + rest : rest)))
+    .map((l) => (LIST_LINE.test(l) ? l.trimEnd() : l.trim()))
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
-    .trim();
+    .trim()
+    .replace(new RegExp(PRE + '(\\d+)\u0000', 'g'), (m, i) => '```\n' + pres[Number(i)] + '\n```');
 }
 
 const nonEmpty = (v) => typeof v === 'string' && v.trim() !== '';
@@ -101,7 +121,7 @@ export function noteSection(doc, notesDoc) {
     `- Published: ${doc.date || ''}` + (doc.dateModified && doc.dateModified !== doc.date ? ` · updated ${String(doc.dateModified).slice(0, 10)}` : ''),
   ];
   if (topics.length) head.push(`- Topics: ${topics.join(', ')}`);
-  return head.join('\n') + '\n\n' + htmlToMarkdown(pickL(doc.body, lang)) + '\n';
+  return head.join('\n') + '\n\n' + htmlToMarkdown(pickL(doc.body, lang), url) + '\n';
 }
 
 // The whole file: the rendered llms.txt, then the notes newest first.
