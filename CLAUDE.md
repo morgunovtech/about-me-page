@@ -22,7 +22,7 @@ This file holds what binds every task: the rules, the release checklist, the com
 
 - **Pure static HTML/CSS/JS** — no framework, no build step, no npm. Cloudflare Pages serves the repo root as is, with `_headers`, `_redirects` and `_routes.json`.
 - **CSS Custom Properties** for theming (4 themes: light, dark, auto, high-contrast), set by `data-theme` on `<html>` (NOT body).
-- **Vanilla JS** wrapped in one IIFE in `script.js`, ~320 lines: theme, one generic dropdown controller (mobile nav / language / theme), anchor smooth-scroll, the 404 page's client-side EN copy. No modules, no imports, no scroll listener.
+- **Vanilla JS** wrapped in one IIFE in `script.js`, ~375 lines: theme, one generic dropdown controller (mobile nav / language / theme), anchor smooth-scroll, the 404 page's client-side EN copy. No modules, no imports, no scroll listener.
 - **Pages Functions** (`functions/`) render the public pages at the edge: the committed HTML files are templates with `data-cms-*` hooks, filled from KV (`CONTENT`), with `content.seed.json` as the fallback. `/admin` is the inline editor; R2 (`MEDIA`) holds uploads.
 - Pages: `index`, `consulting`, `collaborate`, `uses`, `privacy` (CMS pages), `thanks`, `social-tracker`, `tofsdevops` (static), each with an `en/` twin; `uz/privacy.html` (built, never edited by hand); `404.html`; notes at `/notes` (KV only).
 
