@@ -12,7 +12,7 @@ const ENTITY = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", md
 const decode = (s) =>
   s.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => {
     if (e[0] === '#') {
-      const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      const code = e[1] === 'x' || e[1] === 'X' ? Number.parseInt(e.slice(2), 16) : Number.parseInt(e.slice(1), 10);
       return Number.isInteger(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
     }
     return ENTITY[e.toLowerCase()] ?? m;
@@ -33,7 +33,23 @@ const abs = (href, base) => {
 };
 // Lines that start a list item keep their indentation (it is the nesting).
 const LIST_LINE = /^\s*(?:- |\d+\. )/;
-const PRE = '\u0000PRE';
+// A private-use character marks a set-aside <pre> block (never in a note's text).
+const MARK = '\uE000';
+const PRE = MARK + 'PRE';
+// Tags removed in one linear pass (a regex like /<[^>]*>/g rescans on an unclosed «<»).
+function stripTags(str) {
+  let out = '';
+  let i = 0;
+  while (i < str.length) {
+    const lt = str.indexOf('<', i);
+    if (lt === -1) return out + str.slice(i);
+    const gt = str.indexOf('>', lt + 1);
+    if (gt === -1) return out + str.slice(i);
+    out += str.slice(i, lt);
+    i = gt + 1;
+  }
+  return out;
+}
 const inner = (s) => s.replace(/\s+/g, ' ').trim();
 
 // The body of a note as markdown. Headings of the note sit two levels below the
@@ -44,14 +60,14 @@ export function htmlToMarkdown(html, base) {
   // Preformatted code goes aside first, so no later pass touches its whitespace.
   const pres = [];
   s = s.replace(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi, (m, body) => {
-    pres.push(decode(body.replace(/<[^>]*>/g, '')).replace(/^\n+|\s+$/g, ''));
-    return `\n\n${PRE}${pres.length - 1}\u0000\n\n`;
+    pres.push(decode(stripTags(body)).replace(/^\n+/, '').trimEnd());
+    return `\n\n${PRE}${pres.length - 1}${MARK}\n\n`;
   });
   // Pictures: the caption (else the alt text) in words; the image itself is not text.
   s = s.replace(/<figure\b[^>]*>([\s\S]*?)<\/figure>/gi, (m, body) => {
     const cap = /<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i.exec(body);
     const img = /<img\b[^>]*>/i.exec(body);
-    const text = inner((cap && cap[1].replace(/<[^>]*>/g, '')) || (img && attr(img[0], 'alt')) || '');
+    const text = inner((cap && stripTags(cap[1])) || (img && attr(img[0], 'alt')) || '');
     return text ? `\n\n[Image: ${text}]\n\n` : '\n\n';
   });
   s = s.replace(/<img\b[^>]*>/gi, (m) => {
@@ -90,10 +106,10 @@ export function htmlToMarkdown(html, base) {
     });
   }
   s = s.replace(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi, (m, x) => {
-    const lines = x.replace(/<[^>]*>/g, '').trim().split('\n').map((l) => l.trim());
+    const lines = stripTags(x).trim().split('\n').map((l) => l.trim());
     return '\n\n' + lines.map((l) => (l ? '> ' + l : '>')).join('\n') + '\n\n';
   });
-  s = s.replace(/<[^>]*>/g, '');
+  s = stripTags(s);
   s = decode(s).replace(/[  ]/g, ' ');
   return s
     .split('\n')
@@ -101,7 +117,7 @@ export function htmlToMarkdown(html, base) {
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
-    .replace(new RegExp(PRE + '(\\d+)\u0000', 'g'), (m, i) => '```\n' + pres[Number(i)] + '\n```');
+    .replace(new RegExp(PRE + '(\\d+)' + MARK, 'g'), (m, i) => '```\n' + pres[Number(i)] + '\n```');
 }
 
 const nonEmpty = (v) => typeof v === 'string' && v.trim() !== '';
