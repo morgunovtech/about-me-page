@@ -1,0 +1,162 @@
+{
+  "notes": {
+    "worse-or-louder": [
+      {
+        "field": "meta.description.ru",
+        "from": "Почему кажется, что новые iPhone и технологии стали хуже: узкие техноблогеры, выгода негативных заголовков, грамотные пользователи и в разы более сложные устройства.",
+        "to": "Почему кажется, что новые iPhone и техника стали хуже: узкие техноблогеры, выгода негативных заголовков, грамотные пользователи и куда более сложные устройства.",
+        "why": "search shows about 160 characters: 165 → 160 (/seo-geo, 2026-12-09)"
+      },
+      {
+        "field": "meta.description.en",
+        "from": "Why new iPhones, and tech in general, seem to be getting worse: niche tech bloggers, the payoff of negative headlines, savvier users and far more complex devices.",
+        "to": "Why new iPhones, and tech in general, seem worse: niche tech bloggers, the payoff of negative headlines, savvier users and far more complex devices.",
+        "why": "search shows about 160 characters: 162 → 148 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "email-security": [
+      {
+        "field": "meta.description.en",
+        "from": "After my data leaked: SimpleLogin aliases on top of Proton Mail, passkeys, SSO, recovery hygiene, plus-addressing and disposable mail — with a checklist at the end.",
+        "to": "After my data leaked: SimpleLogin aliases on top of Proton Mail, passkeys, SSO, recovery hygiene, plus-addressing and disposable mail — and a checklist.",
+        "why": "search shows about 160 characters: 164 → 152 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "airalo": [
+      {
+        "field": "meta.description.ru",
+        "from": "Как работает eSIM, почему я перешёл с Drimsim на Airalo и как идея, с которой основатель пришёл в инкубатор Antler в 2019 году, выросла в крупнейший маркетплейс eSIM.",
+        "to": "Как работает eSIM, почему я перешёл с Drimsim на Airalo и как идея, с которой основатель пришёл в Antler в 2019 году, выросла в крупнейший маркетплейс eSIM.",
+        "why": "search shows about 160 characters: 166 → 156 (/seo-geo, 2026-12-09)"
+      },
+      {
+        "field": "meta.description.en",
+        "from": "How eSIM works, why I switched from Drimsim to Airalo, and how an idea its founder brought to the Antler incubator in 2019 grew into the largest eSIM marketplace.",
+        "to": "How eSIM works, why I switched from Drimsim to Airalo, and how an idea its founder brought to Antler in 2019 grew into the largest eSIM marketplace.",
+        "why": "search shows about 160 characters: 162 → 148 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "luckin-coffee": [
+      {
+        "field": "meta.description.ru",
+        "from": "Полностью автоматизированная кофейня, выход на Nasdaq, обвинения в завышении продаж и остановка торгов — и как Luckin Coffee после этого выросла до 20 000 точек.",
+        "to": "Полностью автоматизированная кофейня, выход на Nasdaq, обвинения в завышении продаж и остановка торгов — и как Luckin Coffee потом выросла до 20 000 точек.",
+        "why": "search shows about 160 characters: 161 → 155 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "grab": [
+      {
+        "field": "meta.description.ru",
+        "from": "Как приложение для вызова такси в Малайзии стало первым декакорном Юго-Восточной Азии: сервисы Grab, ключевые даты и годы запуска похожих супераппов в других странах.",
+        "to": "Как приложение такси из Малайзии стало первым декакорном Юго-Восточной Азии: сервисы Grab, ключевые даты и годы запуска похожих супераппов в других странах.",
+        "why": "search shows about 160 characters: 166 → 156 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "restoring-energy": [
+      {
+        "field": "meta.description.ru",
+        "from": "Чек-лист перед тем, как разбираться с нехваткой энергии, три её типа и что помогает мне не тратить её зря — от сна и воды до «мыслетоплива» и цифровых субботников.",
+        "to": "Чек-лист перед борьбой с нехваткой энергии, три её типа и что помогает мне не тратить её зря — от сна и воды до «мыслетоплива» и цифровых субботников.",
+        "why": "search shows about 160 characters: 163 → 150 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "annual-planning": [
+      {
+        "field": "meta.description.en",
+        "from": "A recording of my live session with Misha Donskoy on yearly goals: self-audit, the wheel of life, ikigai, SMART goals, motivation and common mistakes, plus notes.",
+        "to": "My recorded live session with Misha Donskoy on yearly goals: self-audit, the wheel of life, ikigai, SMART goals, motivation and common mistakes, plus notes.",
+        "why": "search shows about 160 characters: 162 → 156 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "uzbekistan-korzinka": [
+      {
+        "field": "meta.description.en",
+        "from": "How a holiday trip via Tashkent led me to LeBazar and Korzinka: a test task with a shift in a store, an interrogation of an interview and the factors behind my choice.",
+        "to": "How a holiday trip via Tashkent led me to LeBazar and Korzinka: a test task with a store shift, an interrogation of an interview and what made me choose.",
+        "why": "search shows about 160 characters: 167 → 153 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "apple-notes": [
+      {
+        "field": "meta.description.en",
+        "from": "Why I’ve written in Apple Notes for over ten years rather than in Bear or Notion, and my framework: a buffer zone, the rule of seven, master notes and shortcuts.",
+        "to": "Why I’ve written in Apple Notes for over ten years rather than Bear or Notion, and my framework: a buffer zone, the rule of seven, master notes and shortcuts.",
+        "why": "search shows about 160 characters: 161 → 158 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "predatory-advertising": [
+      {
+        "field": "meta.description.en",
+        "from": "What predatory advertising is, how to spot it in the ingredients on the pack, how it relates to dark patterns, and who answers for a supplier’s claims in a catalogue.",
+        "to": "What predatory advertising is, how to spot it in a pack’s ingredients, how it relates to dark patterns, and who answers for a supplier’s claims in a catalogue.",
+        "why": "search shows about 160 characters: 166 → 159 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "morning-thoughts": [
+      {
+        "field": "meta.description.en",
+        "from": "How 15–30 minutes on the bathroom floor without my phone help me sort out my thoughts before the working day — and what Windows disk defragmentation has to do with it.",
+        "to": "How 15–30 minutes on the bathroom floor without my phone help me sort my thoughts before work — and what Windows disk defragmentation has to do with it.",
+        "why": "search shows about 160 characters: 167 → 152 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "zoom-in-zoom-out": [
+      {
+        "field": "meta.description.en",
+        "from": "How the Korzinka Go team moved from a feature conveyor to a “category as a product” paradigm and built a complete scenario for young parents out of existing features.",
+        "to": "How the Korzinka Go team moved from a feature conveyor to “category as a product” and built a complete scenario for young parents out of existing features.",
+        "why": "search shows about 160 characters: 166 → 155 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "market-understanding": [
+      {
+        "field": "meta.description.en",
+        "from": "Which questions help a product manager understand a local market — using grocery delivery in Uzbekistan as the example — and how to stay in context once the product is live.",
+        "to": "Which questions help a product manager understand a local market, with grocery delivery in Uzbekistan as the example, and how to stay in context after launch.",
+        "why": "search shows about 160 characters: 173 → 158 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "korzinka-go-launch": [
+      {
+        "field": "meta.description.ru",
+        "from": "Разбор перезапуска сервиса доставки продуктов в Ташкенте: проблемы старого сервиса, решения, которые вдвое подняли конверсию, и что было готово к запуску Korzinka Go.",
+        "to": "Разбор перезапуска доставки продуктов в Ташкенте: проблемы старого сервиса, решения, которые вдвое подняли конверсию, и что было готово к запуску Korzinka Go.",
+        "why": "search shows about 160 characters: 166 → 158 (/seo-geo, 2026-12-09)"
+      },
+      {
+        "field": "meta.description.en",
+        "from": "A case study of relaunching a grocery delivery service in Tashkent: the old service’s problems, the decisions that doubled conversion, and what was ready for the Korzinka Go launch.",
+        "to": "Relaunching grocery delivery in Tashkent: the old service’s problems, the decisions that doubled conversion and what was ready for the Korzinka Go launch.",
+        "why": "search shows about 160 characters: 181 → 154 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "icloud-pmf": [
+      {
+        "field": "meta.description.ru",
+        "from": "eWorld, iTools, .Mac, MobileMe и, наконец, iCloud: как Apple 17 лет меняла название, функции и модель монетизации облачного сервиса, пока не нашла product-market fit.",
+        "to": "eWorld, iTools, .Mac, MobileMe и, наконец, iCloud: как Apple 17 лет меняла название, функции и цену облачного сервиса, пока не нашла product-market fit.",
+        "why": "search shows about 160 characters: 166 → 152 (/seo-geo, 2026-12-09)"
+      },
+      {
+        "field": "meta.description.en",
+        "from": "eWorld, iTools, .Mac, MobileMe and finally iCloud: how Apple spent 17 years changing the name, features and price of its cloud service until it found product-market fit.",
+        "to": "eWorld, iTools, .Mac, MobileMe, then iCloud: how Apple changed its cloud service’s name, features and price for 17 years until it found product-market fit.",
+        "why": "search shows about 160 characters: 169 → 155 (/seo-geo, 2026-12-09)"
+      }
+    ],
+    "nintendo-app-store": [
+      {
+        "field": "meta.description.ru",
+        "from": "Картриджи, лицензии, цензура и эксклюзивы: как Nintendo в 1980-е контролировала свою платформу жёстче, чем сегодня Apple и Google, — и книга, где это подробно описано.",
+        "to": "Картриджи, лицензии, цензура и эксклюзивы: как Nintendo в 1980-е контролировала свою платформу жёстче, чем сегодня Apple и Google, — и книга об этом.",
+        "why": "search shows about 160 characters: 167 → 149 (/seo-geo, 2026-12-09)"
+      },
+      {
+        "field": "meta.description.en",
+        "from": "Cartridges, licences, censorship and exclusives: how Nintendo in the 1980s controlled its platform more tightly than Apple and Google do today, and a book about it.",
+        "to": "Cartridges, licences, censorship and exclusives: how 1980s Nintendo controlled its platform more tightly than Apple and Google do today, and a book about it.",
+        "why": "search shows about 160 characters: 164 → 157 (/seo-geo, 2026-12-09)"
+      }
+    ]
+  }
+}
