@@ -25,7 +25,7 @@ test('the editor HTML becomes plain markdown: headings, marks, links, lists, quo
   assert.match(md, /^#### Part$/m);
   assert.match(md, /^##### Sub$/m);
   assert.match(md, /\[a link\]\(https:\/\/example\.com\/a\) and \[a note\]\(https:\/\/s\.morgunov\.tech\/notes\/x\)/);
-  assert.match(md, /^1\. one\n {2}- inner\n {2}- two lines\n2\. second$/m);
+  assert.match(md, /^1\. one\n {3}- inner\n {3}- two lines\n2\. second$/m);
   assert.match(md, /^> quoted$/m);
   assert.match(md, /^\[Image: The caption\]$/m);
   assert.match(md, /^line\nbreak — end$/m);
@@ -50,14 +50,16 @@ test('relative links resolve against the note; three list levels; preformatted c
       '<p><a href="other">rel</a> <a href="mailto:s@morgunov.tech">mail</a> <a href="#part">anchor</a></p>',
       '<ol><li>one<ul><li>mid<ol><li>deep</li></ol></li></ul></li></ol>',
       '<pre><code>if ready:\n    work() &amp;&amp; x &lt; 1</code></pre>',
+      '<pre>if imported:<br>    run()</pre>',
     ].join('\n'),
     base,
   );
   assert.match(md, /\[rel\]\(https:\/\/s\.morgunov\.tech\/en\/notes\/other\)/);
   assert.match(md, /\[mail\]\(mailto:s@morgunov\.tech\)/);
   assert.match(md, /\[anchor\]\(https:\/\/s\.morgunov\.tech\/en\/notes\/x#part\)/);
-  assert.match(md, /^1\. one\n {2}- mid\n {4}1\. deep$/m);
+  assert.match(md, /^1\. one\n {3}- mid\n {5}1\. deep$/m);
   assert.match(md, /^```\nif ready:\n {4}work\(\) && x < 1\n```$/m);
+  assert.match(md, /^```\nif imported:\n {4}run\(\)\n```$/m, 'a Telegram import writes <br> inside <pre>');
 });
 
 test('the route answers 503, not a cached file with a hole, when a listed note is missing', () => {

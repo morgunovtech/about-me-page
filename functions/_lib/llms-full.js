@@ -60,7 +60,7 @@ export function htmlToMarkdown(html, base) {
   // Preformatted code goes aside first, so no later pass touches its whitespace.
   const pres = [];
   s = s.replace(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi, (m, body) => {
-    pres.push(decode(stripTags(body)).replace(/^\n+/, '').trimEnd());
+    pres.push(decode(stripTags(body.replace(/<br\s*\/?>/gi, '\n'))).replace(/^\n+/, '').trimEnd());
     return `\n\n${PRE}${pres.length - 1}${MARK}\n\n`;
   });
   // Pictures: the caption (else the alt text) in words; the image itself is not text.
@@ -100,7 +100,9 @@ export function htmlToMarkdown(html, base) {
       const out = items.map((it, i) => {
         const lines = it.replace(/\n{2,}/g, '\n').trim().split('\n').map((l) => (LIST_LINE.test(l) ? l.trimEnd() : l.trim())).filter(Boolean);
         const mark = kind.toLowerCase() === 'ol' ? `${i + 1}. ` : '- ';
-        return mark + lines.map((l, k) => (k ? '  ' + l : l)).join('\n');
+        // Continuation lines sit under the item's text (CommonMark nesting: «1. » → 3 spaces).
+        const pad = ' '.repeat(mark.length);
+        return mark + lines.map((l, k) => (k ? pad + l : l)).join('\n');
       });
       return `\n\n${out.join('\n')}\n\n`;
     });
