@@ -89,7 +89,7 @@ test('{years} and the other placeholders: the number with its noun, everywhere t
   assert.match(renderers.collabAbout(c, 'en'), /<p>9 years in product/);
   assert.match(renderers.collabAbout(c, 'en', true), /<p>\{years\} in product/, 'the editor keeps the placeholder');
   assert.deepEqual([...HOME_PAGES], ['consulting', 'privacy']);
-  assert.match(read('functions/llms.txt.js'), /fillFacts\(text, facts\(doc\), 'en'\)/);
+  assert.match(read('functions/_lib/llms.js'), /fillFacts\(text, facts\(doc\), 'en'\)/);
 });
 
 test('the static twins are counted on the date of their release, not on the day CI runs', () => {
