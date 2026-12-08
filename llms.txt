@@ -25,6 +25,7 @@
 
 - [Publications / Публикации](https://s.morgunov.tech/notes) — one feed of own notes (the Telegram channel's writing, platform-independent and citable) and articles and talks published elsewhere (vc.ru, YouTube, spot.uz, Telegram); English at https://s.morgunov.tech/en/notes
 - RSS feed (own notes only): https://s.morgunov.tech/notes/feed.xml
+- Full text of every own note in one file: https://s.morgunov.tech/llms-full.txt
 - Topics: each has its own page, linked from its heading in the list below (for example https://s.morgunov.tech/notes/topics/management; English under /en/notes/topics/)
 - [How low-cost airlines make money](https://vc.ru/id679509/445698-na-chem-zarabatyvayut-loukostery) — vc.ru, 6,700+ views
 - [How discount grocers make money](https://vc.ru/id679509/448213-bez-izlishestv-na-chem-zarabatyvayut-magaziny-diskauntery) — vc.ru, 31,900+ views

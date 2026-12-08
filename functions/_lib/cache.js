@@ -23,7 +23,7 @@ async function contentVersion(env) {
 // /consulting and /privacy show the homepage's own content (v4.13.0): the
 // years in tech it counts (facts.js) and its product cards («Мои инструменты»).
 export const PAGE_PATHS = {
-  home: ['/', '/en/', '/llms.txt', '/sitemap.xml', '/consulting', '/en/consulting', '/privacy', '/en/privacy'],
+  home: ['/', '/en/', '/llms.txt', '/llms-full.txt', '/sitemap.xml', '/consulting', '/en/consulting', '/privacy', '/en/privacy'],
   collaborate: ['/collaborate', '/en/collaborate', '/sitemap.xml'],
   consulting: ['/consulting', '/en/consulting', '/sitemap.xml'],
   uses: ['/uses', '/en/uses', '/sitemap.xml'],
@@ -31,7 +31,7 @@ export const PAGE_PATHS = {
 };
 // The homepage shows the three newest feed entries and /privacy lists some notes
 // by slug («Статьи»), so a notes change purges them too.
-export const NOTES_PATHS = ['/notes', '/en/notes', '/', '/en/', '/privacy', '/en/privacy', '/llms.txt', '/sitemap.xml', '/notes/feed.xml', '/en/notes/feed.xml'];
+export const NOTES_PATHS = ['/notes', '/en/notes', '/', '/en/', '/privacy', '/en/privacy', '/llms.txt', '/llms-full.txt', '/sitemap.xml', '/notes/feed.xml', '/en/notes/feed.xml'];
 export const articlePaths = (slug) => ['/notes/' + slug, '/en/notes/' + slug, ...NOTES_PATHS];
 // The pages of a note's topics (/notes/topics/<key>, both languages) — purged with the note.
 export const topicPaths = (tags) => (tags || []).flatMap((k) => ['/notes/topics/' + k, '/en/notes/topics/' + k]);

@@ -74,7 +74,7 @@ test('cached() stores GET 200s, serves hits, purge() clears them', async () => {
   const head = await cached({ request: new Request('https://s.morgunov.tech/notes', { method: 'HEAD' }) }, render);
   assert.equal(renders, 3); assert.equal(head.headers.get('x-edge-cache'), null);
   // v4.13.0: /consulting and /privacy show the homepage's figures and cards, so a home write purges them too.
-  assert.deepEqual(PAGE_PATHS.home, ['/', '/en/', '/llms.txt', '/sitemap.xml', '/consulting', '/en/consulting', '/privacy', '/en/privacy']);
+  assert.deepEqual(PAGE_PATHS.home, ['/', '/en/', '/llms.txt', '/llms-full.txt', '/sitemap.xml', '/consulting', '/en/consulting', '/privacy', '/en/privacy']);
   // duplicate slashes collapse into the canonical key; a KV content version becomes part of it
   assert.equal(cacheKey(new Request('https://x.test///uses?q=1')).url, 'https://x.test/uses');
   assert.equal(cacheKey(new Request('https://x.test/uses'), null, '42').url, 'https://x.test/uses?cv=42');
