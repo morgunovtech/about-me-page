@@ -309,7 +309,7 @@
           {
             "repo": "morgunovtech/Tofs_DevOps_bot",
             "tag": "BOT",
-            "version": "v3.17",
+            "version": "v3.20",
             "name": "TofsDevOps",
             "desc": {
               "ru": "Мониторинг сайтов для тех, кто не знает, что такое DNS и ошибка 502. Если сайт перестал открываться, сертификат скоро истечёт или поисковики и ИИ-ассистенты перестали его видеть, бот напишет первым и объяснит простыми словами, что делать. Что может, чинит сам; пока всё в порядке, молчит.",
@@ -336,11 +336,11 @@
           {
             "repo": "morgunovtech/social-tracker-bot",
             "tag": "BOT",
-            "version": "v1.27",
+            "version": "v1.30",
             "name": "SocialTracker",
             "desc": {
-              "ru": "Бесплатный Telegram-бот с открытым кодом для тех, кто хочет вести соцсети, но не хочет в них залипать: следит за ростом аудитории в Telegram, YouTube, Instagram и LinkedIn, замечает признаки угона и утечки почты, проверяет комментарии и подозрительные ссылки и показывает, как вас находят люди и ИИ. Пока всё в порядке — молчит.",
-              "en": "A free, open-source Telegram bot for people who want to run their social media without getting stuck in it: it tracks your audience on Telegram, YouTube, Instagram and LinkedIn, spots signs of a hijack and your email in data breaches, checks comments and suspicious links, and shows how people and AI find you. Quiet while all is well."
+              "ru": "Бесплатный Telegram-бот с открытым кодом для тех, кто хочет вести соцсети, но не хочет в них залипать: следит за ростом аудитории в Telegram, YouTube, Instagram, LinkedIn и GitHub, замечает признаки угона и утечки почты, проверяет комментарии и подозрительные ссылки и показывает, как вас находят люди и ИИ. Пока всё в порядке — молчит.",
+              "en": "A free, open-source Telegram bot for people who want to run their social media without getting stuck in it: it tracks your audience on Telegram, YouTube, Instagram, LinkedIn and GitHub, spots signs of a hijack and your email in data breaches, checks comments and suspicious links, and shows how people and AI find you. Quiet while all is well."
             },
             "cta": {
               "label": {
@@ -363,7 +363,7 @@
           {
             "repo": "morgunovtech/FoundYou",
             "tag": "WEB",
-            "version": "v1.8",
+            "version": "v1.10",
             "name": "Found You",
             "desc": {
               "ru": "Проверка фото перед публикацией: что снимок выдаёт о вас — место, время, телефон и людей в кадре. Сервис сделает чистую копию, а файл никуда не загружается.",
