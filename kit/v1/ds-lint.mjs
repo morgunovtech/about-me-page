@@ -152,8 +152,10 @@ export function lintCss(css, file, options = {}) {
   // family under.
   const monoCaps = (s, media) => {
     const given = families.get(s) || [];
-    // A family holds under a chain of conditions when its own chain is that one or encloses it.
-    const under = (f, chain) => f.media === '' || f.media === chain || chain.startsWith(`${f.media} `);
+    // A family holds under a chain of conditions when its own chain is that one or encloses it:
+    // parseCss joins a nested at-rule to the ones around it with a space, so the chain goes on
+    // with ` @` — `@media screen` encloses `@media screen @supports (…)`, not `@media screen , print`.
+    const under = (f, chain) => f.media === '' || f.media === chain || chain.startsWith(`${f.media} @`);
     const others = new Set(given.filter((f) => !under(f, media)).map((f) => f.media));
     return [media, ...others].some((also) => winner(given.filter((f) => under(f, media) || under(f, also)))?.mono);
   };

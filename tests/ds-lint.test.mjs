@@ -108,6 +108,10 @@ test('caps in a rule that sets a sans family itself are not «mono in one rule a
   // Where the inner condition holds the outer one does too: its !important sans still wins.
   assert.deepEqual(lintCss(`.a { font-family: sans-serif; text-transform: uppercase } ${narrow('.a { font-family: sans-serif !important } @supports (display: grid) { .a { font-family: monospace } }')}`, 'x.css'), [], 'the enclosing condition holds with the nested one');
   assert.deepEqual(lintCss(`.a { font-family: sans-serif; text-transform: uppercase } ${narrow('.a { font-family: sans-serif } @supports (display: grid) { .a { font-family: monospace } }')}`, 'x.css'), ['x.css: .a is mono in one rule and caps in another'], 'a nested mono that wins there');
+  // A query that only starts with the text of another is its own condition, not one inside it.
+  for (const query of ['screen , print', 'screen, print', 'screen and (max-width: 640px)']) {
+    assert.deepEqual(lintCss(`.a { font-family: sans-serif; text-transform: uppercase } @media screen { .a { font-family: sans-serif !important } } @media ${query} { .a { font-family: monospace } }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another'], query);
+  }
   assert.deepEqual(lintCss(`.a { font-family: sans-serif } ${narrow('.a { text-transform: uppercase }')} @media print { .a { font-family: monospace } }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another'], 'two conditions can hold at once');
   // No family of its own: the mono of the other rule is what the caps are drawn in.
   assert.deepEqual(lintCss(`${mono} .a { text-transform: uppercase }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
