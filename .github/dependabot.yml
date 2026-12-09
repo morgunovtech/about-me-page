@@ -1,7 +1,7 @@
 # The site has no package manager (no npm, no package.json), so the only
-# dependencies to keep fresh are the Actions in CI. CI checks the PR;
-# minor/patch bumps merge on their own once it passes
-# (workflows/dependabot-automerge.yml), majors wait for a human.
+# dependencies to keep fresh are the Actions in CI. CI checks the PR; every
+# bump, a major included, merges on its own once it passes
+# (workflows/dependabot-automerge.yml).
 version: 2
 updates:
   - package-ecosystem: github-actions
