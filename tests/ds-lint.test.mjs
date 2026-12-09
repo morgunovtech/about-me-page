@@ -137,6 +137,15 @@ test('mono caps: a sans that a later `inherit` beats suppresses nothing', () => 
   assert.deepEqual(lintCss(chain(' !important', ' !important'), 'x.css'), found);
   assert.deepEqual(lintCss('.a { font-family: monospace } .a { font-family: inherit } .a { font-family: sans-serif } .a { text-transform: uppercase }', 'x.css'), [], 'an inherit before the sans is beaten by it');
   assert.deepEqual(lintCss('.a { font-family: sans-serif } .a { font-family: revert-layer } .a { text-transform: uppercase }', 'x.css'), [], 'no mono of the selector: nothing to report');
+  // A family under `screen` says nothing about caps under `print`: the two never hold at once
+  // (the second review of about-me-page#165). A list of media, or a feature, may hold with either.
+  const print = '@media print { .a { font-family: monospace } .a { font-family: sans-serif; text-transform: uppercase } }';
+  assert.deepEqual(lintCss(`${print} @media screen { .a { font-family: inherit } }`, 'x.css'), []);
+  assert.deepEqual(lintCss(`${print} @media only screen and (min-width: 700px) { .a { font-family: monospace } }`, 'x.css'), []);
+  assert.deepEqual(lintCss(`${print} @media print { .a { font-family: inherit } }`, 'x.css'), found, 'the same medium');
+  assert.deepEqual(lintCss(`${print} @media screen, print { .a { font-family: inherit } }`, 'x.css'), found, 'a list holds with print');
+  assert.deepEqual(lintCss(`${print} @media (min-width: 700px) { .a { font-family: monospace } }`, 'x.css'), found, 'a feature holds with print');
+  assert.deepEqual(lintCss(`${print} @media not screen { .a { font-family: monospace } }`, 'x.css'), found, '`not` is not read');
   // Under a query the inherit undoes the sans only there — and there the caps may be mono.
   assert.deepEqual(lintCss('.a { font-family: monospace } .a { font-family: sans-serif } .a { text-transform: uppercase } @media print { .a { font-family: unset } }', 'x.css'), found);
 });

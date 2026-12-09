@@ -176,13 +176,24 @@ export function lintCss(css, file, options = {}) {
   // not take the mono away outside it. So the cascade is resolved once with the conditions of
   // the caps rule alone, and once more with each other condition the selector is given a
   // family under.
+  // Two chains that can never hold together: each names one medium, `print` or `screen`, and
+  // they differ. Nothing else about a query is read — a list, a `not` or a feature alone names
+  // no medium, and such conditions are taken as able to hold at once.
+  const medium = (chain) => {
+    for (const [, query] of chain.matchAll(/@media\s+([^@]*)/gi)) {
+      const one = query.includes(',') ? null : /^(?:only\s+)?(print|screen)\b/i.exec(query.trim());
+      if (one) return one[1].toLowerCase();
+    }
+    return null;
+  };
+  const apart = (a, b) => Boolean(medium(a) && medium(b) && medium(a) !== medium(b));
   const monoCaps = (s, media) => {
     const given = families.get(s) || [];
     // A family holds under a chain of conditions when its own chain is that one or encloses it:
     // parseCss joins a nested at-rule to the ones around it with a space, so the chain goes on
     // with ` @` — `@media screen` encloses `@media screen @supports (…)`, not `@media screen , print`.
     const under = (f, chain) => f.media === '' || f.media === chain || chain.startsWith(`${f.media} @`);
-    const others = new Set(given.filter((f) => !under(f, media)).map((f) => f.media));
+    const others = new Set(given.filter((f) => !under(f, media) && !apart(f.media, media)).map((f) => f.media));
     // Where the winner is the parent's family, the text may be any mono the selector was given.
     const drawnMono = (set) => { const win = winner(set); return Boolean(win && (win.unknown ? set.some((f) => f.mono) : win.mono)); };
     return [media, ...others].some((also) => drawnMono(given.filter((f) => under(f, media) || under(f, also))));
