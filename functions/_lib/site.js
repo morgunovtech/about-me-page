@@ -25,12 +25,12 @@ export function withName(base, lang) {
 
 // Short SHA of the deployed commit, stamped by scripts/version-stamp.py and
 // resolved into the `{build}` placeholder of CMS prose (see overlay.js).
-export const BUILD = 'd26c9a7';
+export const BUILD = '2f86a6f';
 
 // The release, as the top entry of CHANGELOG.md names it; stamped by
 // scripts/version-stamp.py. The footer shows it as the build mark, a link to
 // the changelog on GitHub (ds/v1/USAGE.md, «Build mark»).
-export const VERSION = '4.21.2';
+export const VERSION = '4.22.0';
 export const CHANGELOG_URL = 'https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md';
 
 // The commit actually deployed: Pages exposes CF_PAGES_COMMIT_SHA to Functions;
