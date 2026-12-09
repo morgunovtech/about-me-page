@@ -593,9 +593,10 @@ The manifest, with every key the kit reads (all but `origin`, `root` and
   folder, the repo root — `root` places the copies only.
 - `locales` — what `locale-pages.mjs` reads: `page`, the page of the first
   language (an `index.html`), and `words`, the service's module that exports
-  `pages`. Both stay inside the repository, symlinks resolved, and a language
-  is two or three small letters: a bad line stops the tool before the module
-  is loaded.
+  `pages`. Both stay inside the repository, symlinks resolved: a bad path
+  stops the tool before the module is loaded. A language is two or three
+  small letters; the module names it, so a bad one stops the build after the
+  module is loaded and before any page is made.
 - `lint` — the stylesheets and texts `ds-lint.mjs` reads; `sizes` adds steps
   to the scale, `only` gives a size to exactly one selector, `round` names the
   selectors that may be round. An exception is written here, next to its
