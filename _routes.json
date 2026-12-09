@@ -4,6 +4,7 @@
   "include": ["/*"],
   "exclude": [
     "/ds/*",
+    "/kit/*",
     "/fonts/*",
     "/images/*",
     "/styles.css",

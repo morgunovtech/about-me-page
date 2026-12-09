@@ -1,5 +1,12 @@
 // Site-wide constants shared by the renderers and the embedded shells.
+import { buildOf as deployedBuild } from '../../kit/v1/edge.js';
+
 export const ORIGIN = 'https://s.morgunov.tech';
+
+// The Pages project's own address. A page request to it moves to ORIGIN (_middleware.js); the
+// name is exact, so a copy someone deploys from this repository keeps its own pages.dev (v4.19.0;
+// it was «any <name>.pages.dev», which sent the visitors of such a copy here).
+export const TECHNICAL_HOST = 'about-me-page-cr2.pages.dev';
 
 // The owner's name as it appears in <title>, share cards and JSON-LD — one
 // string per language, so RU routes never fall back to the Latin spelling.
@@ -18,17 +25,16 @@ export function withName(base, lang) {
 
 // Short SHA of the deployed commit, stamped by scripts/version-stamp.py and
 // resolved into the `{build}` placeholder of CMS prose (see overlay.js).
-export const BUILD = '73d1288';
+export const BUILD = '3a7df2b';
 
 // The release, as the top entry of CHANGELOG.md names it; stamped by
 // scripts/version-stamp.py. The footer shows it as the build mark, a link to
 // the changelog on GitHub (ds/v1/USAGE.md, «Build mark»).
-export const VERSION = '4.18.2';
+export const VERSION = '4.19.0';
 export const CHANGELOG_URL = 'https://github.com/morgunovtech/about-me-page/blob/main/CHANGELOG.md';
 
 // The commit actually deployed: Pages exposes CF_PAGES_COMMIT_SHA to Functions;
 // the stamped BUILD is the fallback (local dev, static twins).
 export function buildOf(env) {
-  const sha = env && env.CF_PAGES_COMMIT_SHA;
-  return typeof sha === 'string' && /^[0-9a-f]{7,40}$/i.test(sha) ? sha.slice(0, 7).toLowerCase() : BUILD;
+  return deployedBuild(env, BUILD);
 }

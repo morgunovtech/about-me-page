@@ -2,6 +2,8 @@
 // public site. Key (ANTHROPIC_API_KEY) stays on the server. AI_DEV_MOCK lets
 // local dev exercise the UI without a key.
 
+import { rateLimit } from '../../kit/v1/edge.js';
+
 export function aiAvailable(env) {
   return !!(env.AI_DEV_MOCK || env.ANTHROPIC_API_KEY);
 }
@@ -27,11 +29,6 @@ export async function callClaude(env, { system, user, maxTokens = 1024, model = 
 }
 
 // Per-IP rate limit for AI endpoints (counter in KV).
-export async function aiRateLimit(env, ip, max = 40, windowSec = 60) {
-  if (!env.CONTENT) return true;
-  const key = `rl:ai:${ip}`;
-  const current = Number.parseInt((await env.CONTENT.get(key)) || '0', 10);
-  if (current >= max) return false;
-  await env.CONTENT.put(key, String(current + 1), { expirationTtl: windowSec });
-  return true;
+export function aiRateLimit(env, ip, max = 40, windowSec = 60) {
+  return rateLimit(env.CONTENT, `rl:ai:${ip}`, max, windowSec);
 }

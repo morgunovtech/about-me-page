@@ -17,6 +17,8 @@ while IFS= read -r f; do node --check "$f"; done < <(find functions -name '*.js'
 node --check admin-app.js
 node --check script.js
 node --check ds/v1/chrome.js
+node --check ds/v1/theme-init.js
+for f in kit/v1/*.js kit/v1/*.mjs; do node --check "$f"; done
 for f in scripts/*.mjs; do node --check "$f"; done
 echo "  ok"
 

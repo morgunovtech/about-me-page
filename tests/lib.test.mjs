@@ -107,20 +107,26 @@ test('renderArticleJsonLd builds an Article linked to the Person', () => {
   assert.ok(g.find((n) => n['@type'] === 'Person' && n['@id'] === 'https://s.morgunov.tech/#person'));
 });
 
-test('sameOrigin allows same origin and missing Origin, blocks cross', () => {
+test('sameOrigin: this origin only; a request that names no origin at all is refused', () => {
   const req = (headers, url = 'https://s.morgunov.tech/admin/api/save') => ({
-    headers: { get: (h) => headers[h] ?? null },
+    headers: { get: (h) => headers[h.toLowerCase()] ?? null },
     url,
   });
-  assert.equal(sameOrigin(req({ Origin: 'https://s.morgunov.tech' })), true);
-  assert.equal(sameOrigin(req({})), true); // no Origin, no Sec-Fetch-Site
-  assert.equal(sameOrigin(req({ Origin: 'https://evil.com' })), false);
+  assert.equal(sameOrigin(req({ origin: 'https://s.morgunov.tech' })), true);
+  assert.equal(sameOrigin(req({ origin: 'https://evil.com' })), false);
+  // No Sec-Fetch-Site and no Origin (an older browser's same-origin GET): the Referer decides.
+  assert.equal(sameOrigin(req({ referer: 'https://s.morgunov.tech/admin' })), true);
+  assert.equal(sameOrigin(req({ referer: 'https://evil.com/admin' })), false);
+  // Nothing at all — a script, not a page of the admin (it passed until v4.19.0).
+  assert.equal(sameOrigin(req({})), false);
   // Sec-Fetch-Site gate: only same-origin passes. 'none' (direct navigation /
   // non-browser client) is rejected — a mutation API should never be hit that way.
-  assert.equal(sameOrigin(req({ 'Sec-Fetch-Site': 'same-origin' })), true);
-  assert.equal(sameOrigin(req({ 'Sec-Fetch-Site': 'none' })), false);
-  assert.equal(sameOrigin(req({ 'Sec-Fetch-Site': 'cross-site' })), false);
-  assert.equal(sameOrigin(req({ 'Sec-Fetch-Site': 'same-site' })), false);
+  assert.equal(sameOrigin(req({ 'sec-fetch-site': 'same-origin' })), true);
+  assert.equal(sameOrigin(req({ 'sec-fetch-site': 'none' })), false);
+  assert.equal(sameOrigin(req({ 'sec-fetch-site': 'cross-site' })), false);
+  assert.equal(sameOrigin(req({ 'sec-fetch-site': 'same-site' })), false);
+  // The header wins over an Origin that would pass.
+  assert.equal(sameOrigin(req({ 'sec-fetch-site': 'cross-site', origin: 'https://s.morgunov.tech' })), false);
 });
 
 test('auth: password verify + session round-trip', async () => {
