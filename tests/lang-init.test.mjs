@@ -136,5 +136,5 @@ test('the site loads the script on «/», after the hreflang lines; USAGE.md say
   for (const other of ['en/index.html', 'privacy.html', '404.html']) assert.doesNotMatch(read(other), /lang-init\.js/, other);
   const usage = read('ds/v1/USAGE.md');
   assert.match(usage, /`lang-preference`/);
-  assert.match(usage, /<script src="\/ds\/v1\/lang-init\.js\?v=HASH"><\/script>/);
+  assert.match(usage, /<script data-cfasync="false" src="\/ds\/v1\/lang-init\.js\?v=HASH"><\/script>/);
 });

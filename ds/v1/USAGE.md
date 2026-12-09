@@ -99,7 +99,7 @@ this one (see «Family kit») — and loads it the same way, in `<head>`, before
 stylesheets, without `defer`:
 
 ```html
-<script src="/theme-init.js?v=HASH"></script>
+<script src="/ds/v1/theme-init.js?v=HASH"></script>
 ```
 
 The `try/catch` matters: `localStorage` itself throws when storage is blocked
@@ -137,13 +137,15 @@ keeps the query and the hash, and happens before the first paint — load the
 script in `<head>`, after the `hreflang` lines it reads, without `defer`:
 
 ```html
-<script src="/ds/v1/lang-init.js?v=HASH"></script>
+<script data-cfasync="false" src="/ds/v1/lang-init.js?v=HASH"></script>
 ```
 
 A service keeps a copy (`ds.json` lists `ds/v1/lang-init.js`, as it does
 `theme-init.js`) at the layer's own place, `<root>/ds/v1/lang-init.js`:
 `ds-sync.mjs` keeps a pin written as `ds/v1/<file>?v=`, and a copy that `paths`
-moves to a shorter address is loaded without a pin. The page at `/` loads it; a
+moves to a shorter address is loaded without a pin — the same holds for
+`theme-init.js`. `data-cfasync="false"` keeps Cloudflare's Rocket Loader, should
+it ever be switched on, from putting the move off. The page at `/` loads it; a
 template that also serves `/en/` may carry the tag — the script returns at once
 on any other address. `lang-preference` is the one key for the language in the
 whole family, next to `theme-preference`; a page with a menu of its own (not
@@ -473,7 +475,6 @@ The manifest, with every key the kit reads (all but `origin`, `root` and
     "kit/v1/locale-page.js": "00000000"
   },
   "paths": {
-    "ds/v1/theme-init.js": "public/theme-init.js",
     "kit/v1/ds-sync.mjs": "scripts/ds-sync.mjs",
     "kit/v1/edge.js": "functions/_lib/edge.js",
     "kit/v1/locale-page.js": "functions/_lib/locale-page.js"
@@ -560,7 +561,7 @@ blocked and the page gets no `data-theme`. Two ways, and the first is the
 family's:
 
 - **the script as a file** — the copy of `theme-init.js` that `ds.json` lists,
-  loaded from the page's own origin (`<script src="/theme-init.js?v=HASH">`,
+  loaded from the page's own origin (`<script src="/ds/v1/theme-init.js?v=HASH">`,
   in `<head>`, before the stylesheets, without `defer`); `'self'` covers it;
 - **the script inline, by its hash** — `script-src 'self' 'sha256-…'
   https://s.morgunov.tech`, where the hash is of the exact text between

@@ -166,6 +166,8 @@ export function lintCss(css, file, options = {}) {
       else {
         // A family the caps rule sets itself is the one its caps are drawn in — unless a mono of
         // the same selector wins the cascade: an !important one, or one later in the file.
+        // Cascade layers are not read (parseCss keeps a rule's @media, not its @layer): a page's
+        // own stylesheet in the family has none, and the layer's files are not linted.
         const own = 'font-family' in d ? important(d['font-family']) : null;
         const wins = (mono) => own === null || (mono.important !== own ? mono.important : mono.at > at);
         for (const s of r.selectors) {
