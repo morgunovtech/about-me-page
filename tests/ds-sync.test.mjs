@@ -4,17 +4,19 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  ALLOWED_ORIGINS,
   CRITICAL_SELECTORS,
   alignCriticalBase,
   criticalLines,
   findings,
   freshUrl,
   localPath,
+  manifestProblems,
   replaceCriticalLines,
   replacePins,
   shortHash,
@@ -277,6 +279,7 @@ test('the manifest example of USAGE.md is a manifest the tool accepts', () => {
   for (const page of example.pages) tree[page] = [...pins, ...Object.values(criticalLines(tokens))].join('\n');
   const over = (t) => (p) => (t[p] === undefined ? null : Buffer.from(t[p]));
   assert.ok(example.critical.length, 'the example shows «critical»');
+  assert.deepEqual(manifestProblems(example), []);
   assert.deepEqual(findings(filled, over(tree)), []);
   // What the example said before: a pin is not a copy, and a page is named from the repo root.
   const { 'ds/v1/tokens.css': hash, ...rest } = filled.files;
@@ -291,19 +294,152 @@ test('freshUrl asks for every file under a query the CDN has not cached', () => 
   assert.notEqual(freshUrl('https://s.morgunov.tech', 'ds/v1/tokens.css'), freshUrl('https://s.morgunov.tech', 'ds/v1/tokens.css', 1));
 });
 
-test('the CLI checks the manifest it is given, from any directory, and exits 1 on a difference', () => {
+// A service's tree in a temp folder: ./ds.json, the copy under public/, and the service's own
+// copy of the tool in scripts/ — the tool serves the tree it lives in.
+function serviceTree(changes = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'ds-sync-'));
   mkdirSync(path.join(dir, 'public/ds/v1'), { recursive: true });
+  mkdirSync(path.join(dir, 'scripts'));
   writeFileSync(path.join(dir, 'public/ds/v1/tokens.css'), TOKENS);
-  writeFileSync(path.join(dir, 'ds.json'), JSON.stringify({ origin: 'https://example.test', root: 'public', files: { 'ds/v1/tokens.css': shortHash(TOKENS) } }));
-  const ok = spawnSync(process.execPath, [TOOL, '--check'], { cwd: dir, encoding: 'utf8' });
+  copyFileSync(TOOL, path.join(dir, 'scripts/ds-sync.mjs'));
+  const manifest = { origin: 'https://s.morgunov.tech', root: 'public', files: { 'ds/v1/tokens.css': shortHash(TOKENS) }, ...changes };
+  writeFileSync(path.join(dir, 'ds.json'), JSON.stringify(manifest));
+  const run = (args, options = {}) => spawnSync(process.execPath, [path.join(dir, 'scripts/ds-sync.mjs'), ...args], { cwd: dir, encoding: 'utf8', ...options });
+  return { dir, run };
+}
+
+test('the CLI checks the manifest it is given, from any directory, and exits 1 on a difference', () => {
+  const { dir, run } = serviceTree();
+  const ok = run(['--check']);
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /matches ds\.json/);
   writeFileSync(path.join(dir, 'public/ds/v1/tokens.css'), TOKENS + '\n/* a hand edit */\n');
-  const bad = spawnSync(process.execPath, [TOOL, '--check', path.join(dir, 'ds.json')], { encoding: 'utf8' });
+  const bad = run(['--check', path.join(dir, 'ds.json')], { cwd: tmpdir() });
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /ds\/v1\/tokens\.css: manifest [0-9a-f]{8}, file [0-9a-f]{8}/);
-  assert.equal(spawnSync(process.execPath, [TOOL], { cwd: dir }).status, 2);
+  assert.equal(run([]).status, 2);
+});
+
+// The manifest is data and --write puts bytes from the network on disk: what the Python twin of
+// this tool refused (TofsDevOps, SocialProfile — scripts/ds_sync.py until 2026-12-09) is refused here.
+const SOUND = { origin: 'https://s.morgunov.tech', root: 'web/s.morgunov.tech', files: { 'ds/v1/tokens.css': '00000000', 'kit/v1/ds-sync.mjs': '00000000' }, paths: { 'kit/v1/ds-sync.mjs': 'scripts/ds-sync.mjs' } };
+
+test('a sound manifest has no problems; a root of «.» or one with a folder in it is sound', () => {
+  assert.deepEqual(manifestProblems(SOUND), []);
+  assert.deepEqual(manifestProblems({ ...SOUND, root: '.' }), []);
+  assert.deepEqual(manifestProblems({ ...SOUND, root: 'copy/../public', links: {}, pages: ['public/index.html'], critical: [] }), []);
+  assert.deepEqual(manifestProblems([]), ['the manifest is not an object']);
+  assert.deepEqual(manifestProblems({}), ['no «origin»', 'no «root»', 'no «files»']);
+  assert.deepEqual(ALLOWED_ORIGINS, ['https://s.morgunov.tech']);
+});
+
+test('only the allowed origin is a manifest origin, to the letter', () => {
+  for (const origin of ['http://s.morgunov.tech', 'https://example.com', 'https://s.morgunov.tech:8443', 'https://s.morgunov.tech@example.com',
+    'https://s.morgunov.tech.example.com', 'file:///etc', 'https://169.254.169.254', 'https://s.morgunov.tech/ds/..', 'https://s.morgunov.tech/',
+    'https://S.morgunov.tech', '', null, ['https://s.morgunov.tech']]) {
+    const problems = manifestProblems({ ...SOUND, origin });
+    assert.equal(problems.length, 1, String(origin));
+    assert.match(problems[0], /^origin «.*»: expected https:\/\/s\.morgunov\.tech, to the letter$/);
+  }
+});
+
+test('a listed file is plain names: it cannot leave the root or the origin', () => {
+  for (const file of ['../../../outside.css', '/etc/cron.d/x', 'ds/../../x.css', 'ds//x.css', '', 'ds/./x.css', '..', 'ds\\x.css',
+    'ds/x.css?v=1', 'ds/x.css#a', '.hidden/x.css', '//example.com/x', 'ds/x y.css', 'ds/%2e%2e/x.css']) {
+    for (const key of ['files', 'links', 'paths']) {
+      const problems = manifestProblems({ ...SOUND, [key]: { ...SOUND[key], [file]: key === 'paths' ? 'scripts/x' : '00000000' } });
+      assert.deepEqual(problems, [`«${key}»: file «${file}» — a relative path of plain names is expected (ds/v1/tokens.css)`]);
+    }
+  }
+  assert.deepEqual(manifestProblems({ ...SOUND, files: ['ds/v1/tokens.css'] }), ['«files» is not an object']);
+});
+
+test('the root, a place of «paths» and a page stay inside the manifest\'s folder', () => {
+  for (const out of ['..', '../..', '/tmp', 'copy/../../..', '../scripts/ds-sync.mjs', 'C:\\Windows', 'c:/x', 'a\\..\\..\\b', '', 7]) {
+    assert.deepEqual(manifestProblems({ ...SOUND, root: out }), [`root «${out}» leaves the manifest's folder`]);
+    assert.deepEqual(manifestProblems({ ...SOUND, paths: { 'kit/v1/ds-sync.mjs': out } }), [`«paths»: «${out}» (kit/v1/ds-sync.mjs) leaves the manifest's folder`]);
+    assert.deepEqual(manifestProblems({ ...SOUND, pages: ['index.html', out] }), [`«pages»: «${out}» leaves the manifest's folder`]);
+    assert.deepEqual(manifestProblems({ ...SOUND, critical: [out] }), [`«critical»: «${out}» leaves the manifest's folder`]);
+  }
+  assert.deepEqual(manifestProblems({ ...SOUND, pages: 'index.html' }), ['«pages» is not a list']);
+});
+
+test('the CLI stops on a bad manifest in both modes, before anything is fetched or written', () => {
+  for (const [changes, said] of [
+    [{ origin: 'https://example.com' }, /ds\.json: origin «https:\/\/example\.com»/],
+    [{ root: '..' }, /ds\.json: root «\.\.» leaves/],
+    [{ files: { 'ds/v1/tokens.css': '00000000', '../outside.css': '00000000' } }, /plain names/],
+    [{ files: { 'ds/v1/tokens.css': '00000000', 'kit/v1/x.mjs': '00000000' }, paths: { 'kit/v1/x.mjs': '../outside.mjs' } }, /«paths»: «\.\.\/outside\.mjs»/],
+  ]) {
+    const { dir, run } = serviceTree(changes);
+    const before = readFileSync(path.join(dir, 'ds.json'), 'utf8');
+    for (const mode of ['--check', '--write']) {
+      const res = run([mode]);
+      assert.equal(res.status, 1, `${mode} ${JSON.stringify(changes)}`);
+      assert.match(res.stderr, said);
+    }
+    assert.equal(readFileSync(path.join(dir, 'ds.json'), 'utf8'), before);
+    assert.equal(readFileSync(path.join(dir, 'public/ds/v1/tokens.css'), 'utf8'), TOKENS);
+    assert.ok(!existsSync(path.join(dir, '../outside.css')) && !existsSync(path.join(dir, '../outside.mjs')));
+  }
+});
+
+test('a symlink inside the tree does not lead out of it', () => {
+  const elsewhere = mkdtempSync(path.join(tmpdir(), 'ds-sync-elsewhere-'));
+  const { dir, run } = serviceTree({ files: { 'ds/v1/tokens.css': shortHash(TOKENS), 'out/x.css': '00000000' } });
+  symlinkSync(elsewhere, path.join(dir, 'public/out'));
+  writeFileSync(path.join(elsewhere, 'x.css'), 'kept');
+  for (const mode of ['--check', '--write']) {
+    const res = run([mode]);
+    assert.equal(res.status, 1, mode);
+    assert.match(res.stderr, /public\/out\/x\.css: leaves /);
+  }
+  assert.equal(readFileSync(path.join(elsewhere, 'x.css'), 'utf8'), 'kept');
+  // A dangling link is no place to write through either.
+  const dangling = serviceTree({ files: { 'ds/v1/tokens.css': shortHash(TOKENS), 'gone/x.css': '00000000' } });
+  symlinkSync(path.join(elsewhere, 'not-there'), path.join(dangling.dir, 'public/gone'));
+  assert.equal(dangling.run(['--write']).status, 1);
+  assert.ok(!existsSync(path.join(elsewhere, 'not-there')));
+});
+
+test('the manifest is a .json file in the tree this copy of the tool lives in', () => {
+  const { dir, run } = serviceTree();
+  const other = serviceTree();
+  writeFileSync(path.join(dir, 'notes.txt'), readFileSync(path.join(dir, 'ds.json')));
+  symlinkSync(path.join(other.dir, 'ds.json'), path.join(dir, 'link.json'));
+  mkdirSync(path.join(dir, 'web'));
+  writeFileSync(path.join(dir, 'web/ds.json'), readFileSync(path.join(dir, 'ds.json')));
+  for (const [arg, said] of [
+    ['notes.txt', /the manifest is a \.json file/],
+    ['/etc/passwd', /the manifest is a \.json file/],
+    ['missing.json', /no such file/],
+    [path.join(other.dir, 'ds.json'), /must hold this copy of the tool/],
+    ['link.json', /must hold this copy of the tool/],
+    // A manifest in a subfolder puts the tool outside its folder: the manifest sits at the root.
+    ['web/ds.json', /must hold this copy of the tool/],
+  ]) {
+    for (const mode of ['--check', '--write']) {
+      const res = run([mode, arg]);
+      assert.equal(res.status, 1, `${mode} ${arg}`);
+      assert.match(res.stderr, said);
+    }
+  }
+  // The origin's own copy (kit/v1/) over a service's tree is another tree too.
+  assert.match(spawnSync(process.execPath, [TOOL, '--check', path.join(dir, 'ds.json')], { encoding: 'utf8' }).stderr, /must hold this copy of the tool/);
+});
+
+// Node resolves symlinks in a module's own address and leaves argv as typed: compared as they
+// stand, a run through a linked path looked like an import, and --check exited 0 having checked
+// nothing (found on macOS, where the temp folder is /var → /private/var).
+test('the CLI runs when it is started through a linked path', () => {
+  const { dir } = serviceTree();
+  const link = `${dir}-link`;
+  symlinkSync(dir, link);
+  const res = spawnSync(process.execPath, [path.join(link, 'scripts/ds-sync.mjs'), '--check'], { cwd: link, encoding: 'utf8' });
+  assert.equal(res.status, 0, res.stderr);
+  assert.match(res.stdout, /matches ds\.json/);
+  writeFileSync(path.join(dir, 'public/ds/v1/tokens.css'), 'a hand edit');
+  assert.equal(spawnSync(process.execPath, [path.join(link, 'scripts/ds-sync.mjs'), '--check'], { cwd: link }).status, 1);
 });
 
 test('the file is served as part of the layer: no dependency, nothing of one service in it', () => {

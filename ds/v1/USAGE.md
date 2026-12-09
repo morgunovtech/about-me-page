@@ -247,7 +247,7 @@ look-alikes.
     </main>
 
     <footer class="v4-foot">
-      <span>morgunov.tech / service&nbsp;· 2026&nbsp;· <a class="v4-build" href="https://github.com/morgunovtech/SERVICE/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.21.1</a></span>
+      <span>morgunov.tech / service&nbsp;· 2026&nbsp;· <a class="v4-build" href="https://github.com/morgunovtech/SERVICE/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.21.2</a></span>
       <span class="v4-foot-privacy">Без cookies, трекеров и аналитики</span>
     </footer>
   </div>
@@ -415,19 +415,23 @@ URLs (`src: url("https://s.morgunov.tech/fonts/plex-sans-latin-400.woff2")`,
 `font-display: swap` the system stack of `--v4-sans` stands in until the files
 arrive, or for good when the origin is unreachable.
 
-A copy drifts, so every copy is kept by one mechanism (TofsDevOps, Lenses,
-Found You): a manifest `ds.json` next to the copy names the origin, the
-directory and every file with the origin's hash — the first 8 hex characters
-of `sha1(file)`, the value `scripts/version-stamp.py` writes into `?v=`, so an
-entry reads «synced to `tokens.css` `fa7fc139`»:
+A copy drifts, so every copy is kept by one mechanism and one tool — the
+kit's `ds-sync.mjs` («Family kit»), in the Python projects too (TofsDevOps,
+SocialProfile: Node runs it in CI and on the developer's machine, nothing of
+it is shipped; the Python twin `scripts/ds_sync.py` is gone since
+2026-12-09). A manifest `ds.json` at the repo root names the origin, the
+directory of the copies and every file with the origin's hash — the first 8
+hex characters of `sha1(file)`, the value `scripts/version-stamp.py` writes
+into `?v=`, so an entry reads «synced to `tokens.css` `fa7fc139`»:
 
 ```json
-{"origin": "https://s.morgunov.tech", "root": "s.morgunov.tech",
- "files": {"ds/v1/tokens.css": "fa7fc139", "ds/v1/fonts.css": "64eea157"}}
+{"origin": "https://s.morgunov.tech", "root": "web/s.morgunov.tech",
+ "files": {"ds/v1/tokens.css": "fa7fc139", "ds/v1/fonts.css": "64eea157",
+           "kit/v1/ds-sync.mjs": "00000000"},
+ "paths": {"kit/v1/ds-sync.mjs": "scripts/ds-sync.mjs"}}
 ```
 
-`scripts/ds_sync.py <manifest> --check` (or, in a Node project, the kit's
-`ds-sync.mjs --check` — «Family kit») runs offline in the consumer's CI: a file edited by hand or a
+`node scripts/ds-sync.mjs --check` runs offline in the consumer's CI: a file edited by hand or a
 half-done sync fails it. `--write` fetches every listed file from the origin
 and updates the manifest; the consumer's `.github/workflows/ds-sync.yml` runs
 it weekly and opens a PR when anything changed, so a change here reaches
@@ -600,6 +604,20 @@ node scripts/shots.mjs --out .shots     # every picture; --only home, --list, --
 `ds-sync.mjs` renews itself: it is one of the files it syncs. The first copy
 is taken by hand — `curl -o scripts/ds-sync.mjs https://s.morgunov.tech/kit/v1/ds-sync.mjs`
 — and `--write` fills in the hashes.
+
+The manifest is data, and `--write` puts bytes from the network on disk, so
+`ds-sync.mjs` trusts nothing in it; a bad line stops `--check` and `--write`
+alike, before a file is fetched or written:
+
+- `origin` is `https://s.morgunov.tech`, to the letter — no other scheme, host,
+  port, login or path — and a redirect is not followed;
+- a file of `files`, `links` and `paths` is named in plain segments of letters,
+  digits, «.», «_» and «-»: no `..`, no query, no backslash;
+- `root`, a place of `paths` and a page of `pages` / `critical` stay inside
+  the manifest's folder, symlinks resolved;
+- the manifest is a `.json` file whose folder holds the copy of the tool that
+  reads it — so it sits at the repo root, and a service's copy never syncs
+  another tree (nor does the origin's own `kit/v1/ds-sync.mjs`).
 
 `shots.mjs` needs Node 22 or later, a Chrome (`CHROME` names the binary when it is not
 where the system keeps it) and `npx` for wrangler — nothing is installed
