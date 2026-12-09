@@ -129,8 +129,15 @@ export function lintCss(css, file, options = {}) {
   const round = new Set(options.round ?? []);
   const rules = parseCss(css);
   const out = [];
-  const monoSelectors = new Set(rules.filter((r) => isMono(r.decls)).flatMap((r) => r.selectors));
-  for (const r of rules) {
+  // Where each selector is given a mono family: the place of the rule in the file and whether
+  // the declaration is !important — what decides which family of two rules is drawn.
+  const important = (value) => /!\s*important$/i.test(value || '');
+  const monoRules = new Map();
+  rules.forEach((r, at) => {
+    if (!isMono(r.decls)) return;
+    for (const s of r.selectors) monoRules.set(s, [...(monoRules.get(s) || []), { at, important: important(r.decls['font-family']) }]);
+  });
+  rules.forEach((r, at) => {
     const d = r.decls;
     const where = `${file}: ${r.selectors.join(', ')}${r.media ? ` (${r.media})` : ''}`;
     for (const [prop, value] of Object.entries(d)) {
@@ -156,11 +163,17 @@ export function lintCss(css, file, options = {}) {
     }
     if (isCaps(d)) {
       if (isMono(d)) out.push(`${where} — caps are never mono`);
-      // A family the caps rule sets itself is the one its caps are drawn in: it wins over a mono
-      // set for the same selector in another rule.
-      else if (!('font-family' in d)) for (const s of r.selectors) if (monoSelectors.has(s)) out.push(`${file}: ${s} is mono in one rule and caps in another`);
+      else {
+        // A family the caps rule sets itself is the one its caps are drawn in — unless a mono of
+        // the same selector wins the cascade: an !important one, or one later in the file.
+        const own = 'font-family' in d ? important(d['font-family']) : null;
+        const wins = (mono) => own === null || (mono.important !== own ? mono.important : mono.at > at);
+        for (const s of r.selectors) {
+          if ((monoRules.get(s) || []).some(wins)) out.push(`${file}: ${s} is mono in one rule and caps in another`);
+        }
+      }
     }
-  }
+  });
   return out;
 }
 

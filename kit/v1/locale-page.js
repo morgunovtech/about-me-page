@@ -30,8 +30,10 @@ const literal = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // The value of `set` in the first <tag … key="name" …> — whatever else the tag carries and in
 // either order of the two attributes. `was` narrows it to a tag that holds that value now.
+// The inside of a tag is read attribute by attribute: a «>» in a quoted value does not end it.
+const INSIDE = `(?:[^>"']|"[^"]*"|'[^']*')`;
 const tagValue = (tag, key, name, set, was) =>
-  new RegExp(`(<${tag}\\b(?=[^>]*\\s${key}="${literal(name)}")[^>]*?\\s${set}=")${was === undefined ? '[^"]*' : literal(was)}(")`);
+  new RegExp(`(<${tag}\\b(?=${INSIDE}*?\\s${key}="${literal(name)}")${INSIDE}*?\\s${set}=")${was === undefined ? '[^"]*' : literal(was)}(")`);
 const put = (value) => (_, open, close) => `${open}${attr(value)}${close}`;
 
 // Where a JSON string ends: the index after its closing quote, -1 when it has none.
@@ -92,7 +94,7 @@ export function headRules(page) {
   const address = `${site}/${lang}/`;
   const meta = (key, name, was) => tagValue('meta', key, name, 'content', was);
   const rules = [
-    ['html lang', new RegExp(`(<html\\b[^>]*?\\slang=")${literal(from.lang)}(")`), put(lang)],
+    ['html lang', new RegExp(`(<html\\b${INSIDE}*?\\slang=")${literal(from.lang)}(")`), put(lang)],
     // The document title the page's script would set: a reader without JavaScript never sees it set.
     ['title', /(<title\b[^>]*>)[^<]*(<\/title>)/, (_, open, close) => `${open}${text(title)}${close}`],
     ['description', meta('name', 'description'), put(description)],

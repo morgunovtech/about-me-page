@@ -113,6 +113,21 @@ test('missing names the tags the page no longer has; an optional tag is rewritte
   assert.equal(headRules(EN).filter((rule) => rule[3]).length, 4);
 });
 
+test('a «>» inside a quoted value does not end the tag, in either order of the attributes', () => {
+  const page = PAGE
+    .replace('<meta content="Инструмент — что он делает" property="og:title" />', '<meta content="Инструмент: 2 > 1" property="og:title" />')
+    .replace('<meta property="og:description" content="Русское описание" />', `<meta data-note='a > b' property="og:description" content="Русское > описание" />`)
+    .replace('<html lang="ru" data-theme="auto">', '<html data-note="x > y" lang="ru" data-theme="auto">');
+  const { html, missing } = localePage(page, EN);
+  assert.deepEqual(missing, []);
+  assert.equal(content(html, 'property', 'og:title'), '<meta content="Tool — what it does &amp; why" property="og:title" />');
+  assert.match(html, /<meta data-note='a > b' property="og:description" content="An &quot;English&quot; description, 1 &lt; 2" \/>/);
+  assert.match(html, /<html data-note="x > y" lang="en" data-theme="auto">/);
+  // The value of one tag is never taken from the next: a tag without the attribute is not the tag.
+  const split = localePage('<html lang="ru"><head><meta name="x"><meta property="og:title" content="Т"></head></html>', EN).html;
+  assert.match(split, /<meta name="x"><meta property="og:title" content="Tool/);
+});
+
 test('rewrite: a string, a replacer and a function as the new text; a «$» in the text is text', () => {
   const rules = [
     ['heading', /<h1>[^<]*<\/h1>/, '<h1>Costs $1 & $&</h1>'],

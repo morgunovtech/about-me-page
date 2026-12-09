@@ -129,12 +129,12 @@ test('chrome.js writes the key lang-init.js reads, on a click of a language link
 
 test('the site loads the script on «/», after the hreflang lines; USAGE.md says how', () => {
   const page = read('index.html');
-  const tag = /<script src="\/ds\/v1\/lang-init\.js\?v=[0-9a-f]{8}"><\/script>/.exec(page);
+  const tag = /<script data-cfasync="false" src="\/ds\/v1\/lang-init\.js\?v=[0-9a-f]{8}"><\/script>/.exec(page);
   assert.ok(tag, 'index.html loads /ds/v1/lang-init.js with a pin');
   assert.ok(tag.index > page.lastIndexOf('rel="alternate" hreflang'), 'after the hreflang lines');
   assert.ok(tag.index < page.indexOf('</head>'), 'in the head');
   for (const other of ['en/index.html', 'privacy.html', '404.html']) assert.doesNotMatch(read(other), /lang-init\.js/, other);
   const usage = read('ds/v1/USAGE.md');
   assert.match(usage, /`lang-preference`/);
-  assert.match(usage, /<script src="\/lang-init\.js\?v=HASH"><\/script>/);
+  assert.match(usage, /<script src="\/ds\/v1\/lang-init\.js\?v=HASH"><\/script>/);
 });

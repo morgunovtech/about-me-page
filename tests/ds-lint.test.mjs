@@ -88,6 +88,15 @@ test('caps in a rule that sets a sans family itself are not «mono in one rule a
   // No family of its own: the mono of the other rule is what the caps are drawn in.
   assert.deepEqual(lintCss(`${mono} .a { text-transform: uppercase }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
   assert.match(lintCss(`${mono} .a { font-family: ui-monospace, monospace; text-transform: uppercase }`, 'x.css')[0], /caps are never mono/);
+  // The family that wins the cascade is the one the caps are drawn in: a mono later in the file
+  // wins over the sans of the caps rule, and an !important one wins from anywhere.
+  const caps = '.a { font-family: var(--v4-sans); text-transform: uppercase }';
+  const found = ['x.css: .a is mono in one rule and caps in another'];
+  assert.deepEqual(lintCss(`${caps} ${mono}`, 'x.css'), found);
+  assert.deepEqual(lintCss(`.a { font-family: var(--v4-mono) !important } ${caps}`, 'x.css'), found);
+  assert.deepEqual(lintCss(`.a { font-family: var(--v4-sans) !important; text-transform: uppercase } ${mono}`, 'x.css'), []);
+  assert.deepEqual(lintCss(`.a { font-family: var(--v4-sans) !important; text-transform: uppercase } .a { font-family: var(--v4-mono) !important }`, 'x.css'), found);
+  assert.deepEqual(lintCss(`${caps} .b { font-family: var(--v4-mono) }`, 'x.css'), [], 'another selector');
 });
 
 test('a service adds its own steps, a size of one selector, its round shapes', () => {

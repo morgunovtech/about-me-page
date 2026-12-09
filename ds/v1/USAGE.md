@@ -137,14 +137,18 @@ keeps the query and the hash, and happens before the first paint — load the
 script in `<head>`, after the `hreflang` lines it reads, without `defer`:
 
 ```html
-<script src="/lang-init.js?v=HASH"></script>
+<script src="/ds/v1/lang-init.js?v=HASH"></script>
 ```
 
 A service keeps a copy (`ds.json` lists `ds/v1/lang-init.js`, as it does
-`theme-init.js`) and loads it on the page at `/` only. `lang-preference` is the
-one key for the language in the whole family, next to `theme-preference`; a
-page with a menu of its own (not `chrome.js`) writes the same key on the same
-click. A page that lists what it stores names both keys.
+`theme-init.js`) at the layer's own place, `<root>/ds/v1/lang-init.js`:
+`ds-sync.mjs` keeps a pin written as `ds/v1/<file>?v=`, and a copy that `paths`
+moves to a shorter address is loaded without a pin. The page at `/` loads it; a
+template that also serves `/en/` may carry the tag — the script returns at once
+on any other address. `lang-preference` is the one key for the language in the
+whole family, next to `theme-preference`; a page with a menu of its own (not
+`chrome.js`) writes the same key on the same click. A page that lists what it
+stores names both keys.
 
 ## Service chrome (required for a family service)
 
@@ -219,7 +223,7 @@ look-alikes.
       <span class="v4-foot-privacy">Без cookies, трекеров и аналитики</span>
     </footer>
   </div>
-  <script defer src="https://s.morgunov.tech/ds/v1/chrome.js?v=212eecd2"></script>
+  <script defer src="https://s.morgunov.tech/ds/v1/chrome.js?v=ba57f476"></script>
 </body>
 ```
 <!-- chrome:snippet:end -->
@@ -460,6 +464,7 @@ The manifest, with every key the kit reads (all but `origin`, `root` and
   "root": "public",
   "files": {
     "ds/v1/USAGE.md": "00000000",
+    "ds/v1/base.css": "00000000",
     "ds/v1/lang-init.js": "00000000",
     "ds/v1/theme-init.js": "00000000",
     "ds/v1/tokens.css": "00000000",
@@ -468,7 +473,6 @@ The manifest, with every key the kit reads (all but `origin`, `root` and
     "kit/v1/locale-page.js": "00000000"
   },
   "paths": {
-    "ds/v1/lang-init.js": "public/lang-init.js",
     "ds/v1/theme-init.js": "public/theme-init.js",
     "kit/v1/ds-sync.mjs": "scripts/ds-sync.mjs",
     "kit/v1/edge.js": "functions/_lib/edge.js",
