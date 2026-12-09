@@ -96,6 +96,16 @@ test('caps in a rule that sets a sans family itself are not «mono in one rule a
   assert.deepEqual(lintCss('.a { font-family: monospace } .a { font-family: sans-serif } .a { text-transform: uppercase !important }', 'x.css'), []);
   assert.deepEqual(lintCss('.a { text-transform: uppercase } .a { font-family: monospace } .a { font-family: var(--v4-sans) }', 'x.css'), []);
   assert.deepEqual(lintCss('.a { font-family: monospace !important } .a { font-family: sans-serif } .a { text-transform: uppercase }', 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
+  // A family given under a condition holds only there: a sans inside @media leaves the mono
+  // caps outside it, a mono inside @media makes mono caps there.
+  const narrow = (rule) => `@media (max-width: 640px) { ${rule} }`;
+  assert.deepEqual(lintCss(`.a { font-family: monospace } .a { text-transform: uppercase } ${narrow('.a { font-family: sans-serif }')}`, 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
+  assert.deepEqual(lintCss(`.a { font-family: sans-serif } .a { text-transform: uppercase } ${narrow('.a { font-family: monospace }')}`, 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
+  // Caps that exist only under the condition are drawn in the family that wins under it.
+  assert.deepEqual(lintCss(`.a { font-family: monospace } ${narrow('.a { font-family: sans-serif; text-transform: uppercase }')}`, 'x.css'), []);
+  assert.deepEqual(lintCss(`.a { font-family: monospace } ${narrow('.a { font-family: sans-serif }')} ${narrow('.a { text-transform: uppercase }')}`, 'x.css'), []);
+  assert.deepEqual(lintCss(`.a { font-family: monospace } ${narrow(`.a { font-family: sans-serif } @supports (gap: 1px) { .a { text-transform: uppercase } }`)}`, 'x.css'), [], 'a condition inside the condition');
+  assert.deepEqual(lintCss(`.a { font-family: sans-serif } ${narrow('.a { text-transform: uppercase }')} @media print { .a { font-family: monospace } }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another'], 'two conditions can hold at once');
   // No family of its own: the mono of the other rule is what the caps are drawn in.
   assert.deepEqual(lintCss(`${mono} .a { text-transform: uppercase }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
   assert.match(lintCss(`${mono} .a { font-family: ui-monospace, monospace; text-transform: uppercase }`, 'x.css')[0], /caps are never mono/);

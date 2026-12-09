@@ -139,11 +139,23 @@ export function lintCss(css, file, options = {}) {
   const families = new Map();
   rules.forEach((r, at) => {
     if (!('font-family' in r.decls) || NO_FAMILY.test(bare(r.decls['font-family']).trim())) return;
-    const given = { at, important: important(r.decls['font-family']), mono: isMono(r.decls) };
+    const given = { at, important: important(r.decls['font-family']), mono: isMono(r.decls), media: r.media || '' };
     for (const s of r.selectors) families.set(s, [...(families.get(s) || []), given]);
   });
-  // The one the cascade draws: an !important declaration over a plain one, else the later.
-  const drawn = (s) => (families.get(s) || []).reduce((win, f) => (!win || (f.important === win.important ? f.at > win.at : f.important) ? f : win), null);
+  // The one the cascade draws among `given`: an !important declaration over a plain one, else
+  // the later.
+  const winner = (given) => given.reduce((win, f) => (!win || (f.important === win.important ? f.at > win.at : f.important) ? f : win), null);
+  // Whether the caps of a rule under `media` ('' — under none) are ever drawn in mono. A family
+  // given under a condition counts only where that condition holds: a sans inside @media does
+  // not take the mono away outside it. So the cascade is resolved once with the conditions of
+  // the caps rule alone, and once more with each other condition the selector is given a
+  // family under.
+  const monoCaps = (s, media) => {
+    const given = families.get(s) || [];
+    const always = (f) => f.media === '' || f.media === media || media.startsWith(`${f.media} `);
+    const others = new Set(given.filter((f) => !always(f)).map((f) => f.media));
+    return [null, ...others].some((also) => winner(given.filter((f) => always(f) || f.media === also))?.mono);
+  };
   rules.forEach((r, at) => {
     const d = r.decls;
     const where = `${file}: ${r.selectors.join(', ')}${r.media ? ` (${r.media})` : ''}`;
@@ -173,11 +185,12 @@ export function lintCss(css, file, options = {}) {
       else {
         // The caps are drawn in the family that wins the cascade among every rule of the same
         // selector — the caps rule's own, an earlier one, a later one: a mono that a later sans
-        // overrides is not a finding, a mono left standing by `font-family: inherit` is.
+        // overrides wherever the caps apply is not a finding, a mono left standing by
+        // `font-family: inherit`, or outside the @media of the sans, is.
         // Cascade layers are not read (parseCss keeps a rule's @media, not its @layer): a page's
         // own stylesheet in the family has none, and the layer's files are not linted.
         for (const s of r.selectors) {
-          if (drawn(s)?.mono) out.push(`${file}: ${s} is mono in one rule and caps in another`);
+          if (monoCaps(s, r.media || '')) out.push(`${file}: ${s} is mono in one rule and caps in another`);
         }
       }
     }
