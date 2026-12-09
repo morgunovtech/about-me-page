@@ -25,8 +25,9 @@
  *     "round": [".dot"]                       the selectors allowed a border-radius (optional)
  *   }
  *
- *   node scripts/ds-lint.mjs [manifest]   exit 1 and one line per finding; the manifest defaults
- *                                         to ./ds.json, its folder is the repo root.
+ *   node scripts/ds-lint.mjs   exit 1 and one line per finding. The manifest is ./ds.json of the
+ *                              folder the command runs in — the repo root; the command takes no
+ *                              path, and reads no file outside that folder.
  *
  * Node >= 22, ESM, no deps. The pure functions are exported for about-me-page
  * tests/ds-lint.test.mjs and for the origin's own composition tests.
@@ -200,22 +201,26 @@ export function findings(manifest, read, list = () => null) {
 // ── CLI ─────────────────────────────────────────────────────────────────────
 
 function main() {
-  const manifestPath = path.resolve(process.argv[2] ?? 'ds.json');
-  const root = path.dirname(manifestPath);
+  const root = process.cwd();
+  // A path of the manifest that leaves the repo is a file, or a folder, that is not there.
+  const inside = (rel) => {
+    const file = path.resolve(root, rel);
+    return file.startsWith(root + path.sep) && existsSync(file) ? file : null;
+  };
   const read = (rel) => {
-    const file = path.join(root, rel);
-    return existsSync(file) && statSync(file).isFile() ? readFileSync(file, 'utf8') : null;
+    const file = inside(rel);
+    return file && statSync(file).isFile() ? readFileSync(file, 'utf8') : null;
   };
   const TEXT = /\.(html?|css|m?js|jsx?|tsx?|json|md|svg|txt)$/;
   const list = (rel) => {
-    const dir = path.join(root, rel);
-    if (!existsSync(dir) || !statSync(dir).isDirectory()) return null;
+    const dir = inside(rel);
+    if (!dir || !statSync(dir).isDirectory()) return null;
     return readdirSync(dir, { recursive: true, withFileTypes: true })
       .filter((e) => e.isFile() && TEXT.test(e.name))
       .map((e) => path.relative(root, path.join(e.parentPath, e.name)).split(path.sep).join('/'))
       .sort();
   };
-  const problems = findings(JSON.parse(readFileSync(manifestPath, 'utf8')), read, list);
+  const problems = findings(JSON.parse(readFileSync(path.join(root, 'ds.json'), 'utf8')), read, list);
   for (const line of problems) console.error(line);
   if (problems.length) {
     console.error(`ds-lint: ${problems.length} finding(s)`);

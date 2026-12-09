@@ -33,8 +33,9 @@
  *     "languages": ["ru", "en"]               optional: the hreflang of the switch, in order
  *   }
  *
- *   node scripts/chrome-check.mjs [manifest]   exit 1 and one line per finding; the manifest
- *                                              defaults to ./ds.json, its folder is the repo root.
+ *   node scripts/chrome-check.mjs   exit 1 and one line per finding. The manifest is ./ds.json of
+ *                                   the folder the command runs in — the repo root; the command
+ *                                   takes no path, and reads no file outside that folder.
  *
  * Node >= 22, ESM, no deps. The pure functions are exported: a service that draws its chrome in
  * code (Found You) hands them the markup it renders.
@@ -180,7 +181,7 @@ export function footFindings(foot, options = {}) {
     else if (options.version && text !== `v${options.version}`) out.push(`the build mark reads ${text}; the top entry of the changelog is v${options.version}`);
   }
   if (line.length > 3) out.push(`${line.length - 1} links of the page's own in the footer; the slot holds two`);
-  const visible = foot.replace(/<[^>]*>/g, '');
+  const visible = foot.replace(/<[^<>]*>/g, '');
   if (/(?<!&nbsp;| )·/.test(visible)) out.push('a «·» of the footer is written «&nbsp;·»: a row must not start with a separator');
   return out;
 }
@@ -263,13 +264,13 @@ export function findings(manifest, read) {
 // ── CLI ─────────────────────────────────────────────────────────────────────
 
 function main() {
-  const manifestPath = path.resolve(process.argv[2] ?? 'ds.json');
-  const root = path.dirname(manifestPath);
+  const root = process.cwd();
+  // A path of the manifest that leaves the repo is a file that is not there.
   const read = (rel) => {
-    const file = path.join(root, rel);
-    return existsSync(file) ? readFileSync(file, 'utf8') : null;
+    const file = path.resolve(root, rel);
+    return file.startsWith(root + path.sep) && existsSync(file) ? readFileSync(file, 'utf8') : null;
   };
-  const problems = findings(JSON.parse(readFileSync(manifestPath, 'utf8')), read);
+  const problems = findings(JSON.parse(readFileSync(path.join(root, 'ds.json'), 'utf8')), read);
   for (const line of problems) console.error(line);
   if (problems.length) {
     console.error(`chrome-check: ${problems.length} finding(s)`);
