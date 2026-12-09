@@ -67,7 +67,8 @@ test('robots.txt: one group for every crawler, one Content-Signal line (Yandex f
   const agents = directives.filter((l) => /^User-agent:/i.test(l)).map((l) => l.split(':')[1].trim());
   assert.deepEqual(directives.slice(0, agents.length).map((l) => l.split(':')[1].trim()), agents);
   assert.equal(agents[0], '*');
-  for (const bot of ['GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended']) assert.ok(agents.includes(bot), bot);
+  // The list the family's services name too (v4.21.0 added the last two, which they had and the site did not).
+  assert.deepEqual(agents.slice(1), ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bytespider', 'cohere-ai']);
   assert.doesNotMatch(robots, /^Disallow:/m);
   assert.match(robots, /^Allow: \/$/m);
   assert.match(robots, /^Sitemap: https:\/\/s\.morgunov\.tech\/sitemap\.xml$/m);
