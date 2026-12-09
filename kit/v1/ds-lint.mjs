@@ -197,14 +197,17 @@ export function lintCss(css, file, options = {}) {
         // same selector is a finding unless a family of the selector's own beats it: an
         // !important one over a plain one, else the one later in the file — and only a family
         // that holds wherever the mono does (no query, the mono's query, or the query of the
-        // caps rule itself). `inherit` beats nothing: what it draws is the parent's to say.
+        // caps rule itself). `inherit` beats nothing: what it draws is the parent's to say — and
+        // a family of the selector's own that an `inherit` in turn beats no longer answers for
+        // the caps, so it suppresses nothing either.
         // Cascade layers are not read (parseCss keeps a rule's @media, not its @layer): a page's
         // own stylesheet in the family has none, and the layer's files are not linted.
         const beats = (f, mono) => (f.important !== mono.important ? f.important : f.at > mono.at);
         for (const s of r.selectors) {
           const all = families.get(s) || [];
           const holds = (f, mono) => f.kind === 'own' && (f.media === '' || f.media === mono.media || f.media === r.media);
-          if (all.some((mono) => mono.kind === 'mono' && !all.some((f) => holds(f, mono) && beats(f, mono)))) {
+          const stands = (f) => !all.some((u) => u.kind === 'unknown' && beats(u, f));
+          if (all.some((mono) => mono.kind === 'mono' && !all.some((f) => holds(f, mono) && beats(f, mono) && stands(f)))) {
             out.push(`${file}: ${s} is mono in one rule and caps in another`);
           }
         }
