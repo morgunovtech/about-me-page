@@ -99,7 +99,7 @@ this one (see «Family kit») — and loads it the same way, in `<head>`, before
 stylesheets, without `defer`:
 
 ```html
-<script src="/ds/v1/theme-init.js?v=HASH"></script>
+<script data-cfasync="false" src="/ds/v1/theme-init.js?v=HASH"></script>
 ```
 
 The `try/catch` matters: `localStorage` itself throws when storage is blocked
@@ -142,9 +142,11 @@ script in `<head>`, after the `hreflang` lines it reads, without `defer`:
 
 A service keeps a copy (`ds.json` lists `ds/v1/lang-init.js`, as it does
 `theme-init.js`) at the layer's own place, `<root>/ds/v1/lang-init.js`:
-`ds-sync.mjs` keeps a pin written as `ds/v1/<file>?v=`, and a copy that `paths`
-moves to a shorter address is loaded without a pin — the same holds for
-`theme-init.js`. `data-cfasync="false"` keeps Cloudflare's Rocket Loader, should
+`ds-sync.mjs` keeps a pin written as `ds/v1/<file>?v=`, and the pin is what
+tells a cache the file changed. Do not move the copy with `paths`: at a shorter
+address it has no pin `ds-sync` follows, so it must then be served
+`Cache-Control: no-cache` — the same holds for `theme-init.js`.
+`data-cfasync="false"` keeps Cloudflare's Rocket Loader, should
 it ever be switched on, from putting the move off. The page at `/` loads it; a
 template that also serves `/en/` may carry the tag — the script returns at once
 on any other address. `lang-preference` is the one key for the language in the
@@ -561,7 +563,7 @@ blocked and the page gets no `data-theme`. Two ways, and the first is the
 family's:
 
 - **the script as a file** — the copy of `theme-init.js` that `ds.json` lists,
-  loaded from the page's own origin (`<script src="/ds/v1/theme-init.js?v=HASH">`,
+  loaded from the page's own origin (`<script data-cfasync="false" src="/ds/v1/theme-init.js?v=HASH">`,
   in `<head>`, before the stylesheets, without `defer`); `'self'` covers it;
 - **the script inline, by its hash** — `script-src 'self' 'sha256-…'
   https://s.morgunov.tech`, where the hash is of the exact text between
