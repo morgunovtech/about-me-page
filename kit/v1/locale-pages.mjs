@@ -52,7 +52,7 @@
  * Node >= 22, ESM, no deps, names no service. The pure functions are exported for
  * about-me-page tests/locale-pages.test.mjs; the CLI runs only when the file is executed.
  */
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -157,7 +157,8 @@ export function headRules(page) {
  * The language switch of the family chrome («Service chrome» in ds/v1/USAGE.md) on the page of
  * `page.lang`: the button shows the code of the language and is named in it («EN — change
  * language», `page.changeLanguage`), and the menu marks the page's own language instead of the
- * first one. The button is `#lang-toggle`, its code the button's text or a <span> in it; an item
+ * first one. The button is `#lang-toggle`, its code the button's text or a <span> in it, on the
+ * button's line or on its own; an item
  * is `a[hreflang]` with `aria-checked`.
  */
 export function chromeRules(page) {
@@ -168,7 +169,7 @@ export function chromeRules(page) {
   const item = (of, was) => tagValue('a', 'hreflang', of, 'aria-checked', was);
   return [
     ['language button: label', new RegExp(`(${button}\\saria-label=")[^"]*(")`), put(`${code} — ${changeLanguage}`)],
-    ['language button: code', new RegExp(`(${button}>(?:<span\\b${INSIDE}*?>)?)[^<]*`), (_, open) => `${open}${code}`],
+    ['language button: code', new RegExp(`(${button}>\\s*(?:<span\\b${INSIDE}*?>)?)[^<]*`), (_, open) => `${open}${code}`],
     [`language menu: ${from.lang}`, item(from.lang, 'true'), put('false')],
     [`language menu: ${lang}`, item(lang, 'false'), put('true')]
   ];
@@ -256,6 +257,21 @@ function inside(root, file) {
   return real === base || real.startsWith(base + path.sep) ? real : null;
 }
 
+// A built page is read and written at `file`: the nearest thing on that path that exists — a
+// folder, or a symlink that leads nowhere — is inside `root` once its symlinks are resolved. A
+// language folder that is a link out of the repository would have the tool write there.
+function staysInside(root, file) {
+  const base = realpathSync(root);
+  let at = path.resolve(root, file);
+  while (!lstatSync(at, { throwIfNoEntry: false })) at = path.dirname(at);
+  try {
+    const real = realpathSync(at);
+    return real === base || real.startsWith(base + path.sep);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Every built page of the service whose manifest is `manifestFile`.
  * → { findings, pages: [{ lang, file, html, missing }] }; `findings` not empty — nothing was built.
@@ -287,11 +303,14 @@ export async function build(manifestFile) {
     const pages = module.pages ?? module.default;
     findings = configFindings(locales, pages);
     if (findings.length) return { findings, pages: [] };
+    const files = Object.keys(pages).map((lang) => builtPath(locales.page, lang));
+    findings = files.filter((file) => !staysInside(root, file)).map((file) => `${file}: the path leads out of this repository (a symlink) — nothing is read or written there`);
+    if (findings.length) return { findings, pages: [] };
     return {
       findings: [],
-      pages: Object.entries(pages).map(([lang, page]) => ({
+      pages: Object.entries(pages).map(([lang, page], i) => ({
         lang,
-        file: builtPath(locales.page, lang),
+        file: files[i],
         ...buildPage(html, { ...page, lang }, { source: locales.page, tool })
       }))
     };

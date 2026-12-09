@@ -527,7 +527,12 @@ lacks a word the page marks. A built page opens, after its doctype, with a
 comment naming the page it was built from — it is never edited by hand. List
 the built pages in `pages` (and in `lint.text`, `chrome.pages`) next to the
 first one: `ds-sync.mjs --write` then moves the `?v=` pins of all of them, and
-the weekly sync PR stays green. Pages serves `/en` as a redirect to `/en/` by
+the weekly sync PR stays green. A service whose first page carries the critical
+token lines lists the built pages in `critical` as well, for the same reason:
+the sync rewrites those lines in every page it names, so a built page never
+lags behind the one it was built from. A built page is written inside the
+repository only: a language folder that is a symlink leading out of it stops
+both modes. Pages serves `/en` as a redirect to `/en/` by
 itself; a Function is needed on a language page only for what every page of
 the service gets — the `X-Build` header and the technical host's redirect of
 `edge.js`.

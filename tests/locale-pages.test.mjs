@@ -175,6 +175,16 @@ test('chromeRules: the button shows and names the language of the page, the menu
   assert.match(en.html, /aria-label="EN — change language" id="lang-toggle"><span id="langCode">EN<\/span><svg/);
   assert.match(en.html, /hreflang="en" href="\/en\/" role="menuitemradio" aria-checked="true"/);
   assert.match(en.html, /aria-checked="false" href="\/" hreflang="ru"/);
+  // The <span>, or the code itself, on a line of its own: the code is replaced where it stands.
+  for (const [was, is] of [
+    ['>\n  <span id="langCode">RU</span>\n  <svg', />\n {2}<span id="langCode">EN<\/span>\n {2}<svg/],
+    ['>\n  RU\n  <svg', />\n {2}EN<svg/]
+  ]) {
+    const broken = rewrite(PAGE.replace('aria-label="RU — сменить язык">RU<svg', `aria-label="RU — сменить язык"${was}`), chromeRules(EN));
+    assert.deepEqual(broken.missing, []);
+    assert.match(broken.html, is);
+    assert.doesNotMatch(broken.html.slice(broken.html.indexOf('id="lang-toggle"'), broken.html.indexOf('</button>', broken.html.indexOf('id="lang-toggle"'))), /RU/);
+  }
   // A page whose menu already marks another language is not the first page: reported.
   assert.deepEqual(rewrite(en.html, chromeRules(EN)).missing, ['language menu: ru', 'language menu: en']);
 });
@@ -302,6 +312,34 @@ test('a manifest that leads out of the repository stops the tool before the modu
   assert.match(run('--write').stderr, /a language is two or three small letters/);
   writeFileSync(path.join(root, 'ds.json'), '{');
   assert.equal(run('--check').status, 1);
+});
+
+test('a language folder that is a symlink out of the repository: nothing is read or written there', (t) => {
+  const outside = mkdtempSync(path.join(tmpdir(), 'locale-pages-out-'));
+  t.after(() => rmSync(outside, { recursive: true, force: true }));
+  writeFileSync(path.join(outside, 'index.html'), 'theirs');
+  for (const target of [outside, path.join(outside, 'gone')]) {
+    const { root, run } = service();
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    symlinkSync(target, path.join(root, 'public/en'));
+    for (const mode of ['--write', '--check']) {
+      const res = run(mode);
+      assert.equal(res.status, 1, target);
+      assert.match(res.stderr, /^public\/en\/index\.html: the path leads out of this repository \(a symlink\)/);
+      assert.doesNotMatch(res.stdout, /wrote/);
+    }
+    assert.ok(!existsSync(path.join(root, 'public/uz')), 'no page is written when one cannot be');
+  }
+  assert.equal(readFileSync(path.join(outside, 'index.html'), 'utf8'), 'theirs');
+  assert.ok(!existsSync(path.join(outside, 'gone')));
+  // A link that stays inside the repository is a folder like any other.
+  const { root, run } = service();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, 'public/english'));
+  symlinkSync(path.join(root, 'public/english'), path.join(root, 'public/en'));
+  assert.equal(run('--write').status, 0);
+  assert.match(readFileSync(path.join(root, 'public/english/index.html'), 'utf8'), /<html lang="en"/);
+  assert.equal(run('--check').status, 0);
 });
 
 test('a words module that cannot be loaded, or a rule that throws, is one line and nothing written', (t) => {
