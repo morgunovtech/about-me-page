@@ -55,6 +55,8 @@ export const WEIGHTS = ['400', '500', '600', 'var(--v4-label-weight)', 'inherit'
 export const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/u;
 
 const GROUPING = /^@(media|supports|container|layer)\b/;
+/** The statement at-rules a prelude starts with: `@…;`, a `;` inside a quoted string left alone. */
+const STATEMENTS = /^(?:\s*@(?:[^{};"']|"[^"]*"|'[^']*')*;)+/;
 
 /**
  * A stylesheet as a flat list of rules: comments dropped, a rule inside @media (@supports,
@@ -87,7 +89,9 @@ export function parseCss(css) {
       let depth = 1;
       let j = open + 1;
       for (; depth > 0 && j < text.length; j++) depth += text[j] === '{' ? 1 : text[j] === '}' ? -1 : 0;
-      const prelude = text.slice(i, open).trim().replace(/\s+/g, ' ');
+      // A statement at-rule before the block (`@layer reset, page;`, `@import url("a.css");`) is
+      // not a part of its prelude: left in, `@layer a; .x` would be walked as a grouping block.
+      const prelude = text.slice(i, open).replace(STATEMENTS, '').trim().replace(/\s+/g, ' ');
       const body = text.slice(open + 1, j - 1);
       if (GROUPING.test(prelude)) walk(body, media ? `${media} ${prelude}` : prelude);
       else if (!prelude.startsWith('@')) {
@@ -105,12 +109,15 @@ export function parseCss(css) {
   return out;
 }
 
+/** A value without its priority: `600 !important` is the weight 600. */
+const bare = (value) => (value === undefined ? undefined : value.replace(/\s*!\s*important$/i, ''));
 const isMono = (decls) => /var\(--v4-mono\)|\bmonospace\b/.test(decls['font-family'] || '');
-const isCaps = (decls) => decls['text-transform'] === 'uppercase';
-const isRound = (value) => value !== undefined && !/^0(px|%)?( !important)?$/.test(value);
+const isCaps = (decls) => bare(decls['text-transform']) === 'uppercase';
+const isRound = (value) => value !== undefined && !/^0(px|%)?$/.test(bare(value));
 
 /**
- * The findings of one stylesheet, one line each; none when it keeps the rules.
+ * The findings of one stylesheet, one line each; none when it keeps the rules. A value is
+ * compared without its `!important` and reported as written.
  * @param {string} css
  * @param {string} file the name the lines start with
  * @param {{ sizes?: string[], only?: Record<string, string>, round?: string[] }} [options]
@@ -127,7 +134,7 @@ export function lintCss(css, file, options = {}) {
     const d = r.decls;
     const where = `${file}: ${r.selectors.join(', ')}${r.media ? ` (${r.media})` : ''}`;
     for (const [prop, value] of Object.entries(d)) {
-      if (prop === 'box-shadow' && value !== 'none') out.push(`${where} { box-shadow: ${value} } — a surface is flat`);
+      if (prop === 'box-shadow' && bare(value) !== 'none') out.push(`${where} { box-shadow: ${value} } — a surface is flat`);
       if (/gradient\(/.test(value)) out.push(`${where} { ${prop}: ${value} } — no gradients`);
     }
     for (const prop of Object.keys(d).filter((p) => /^border(-[a-z]+)*-radius$/.test(p))) {
@@ -136,20 +143,22 @@ export function lintCss(css, file, options = {}) {
         if (!round.has(selector)) out.push(`${file}: ${selector} { ${prop}: ${d[prop]} } — the only round shapes are the ones «round» names`);
       }
     }
-    if ('font-weight' in d && !WEIGHTS.includes(d['font-weight'])) {
+    if ('font-weight' in d && !WEIGHTS.includes(bare(d['font-weight']))) {
       out.push(`${where} { font-weight: ${d['font-weight']} } — 600 a title, 500 something to press, 400 text`);
     }
     if (/italic|oblique/.test(d['font-style'] || '')) out.push(`${where} { font-style: ${d['font-style']} } — no italics in a page's own style`);
-    if ('font' in d && d.font !== 'inherit') out.push(`${where} { font: ${d.font} } — a shorthand would carry a size past the scale`);
-    const size = d['font-size'];
+    if ('font' in d && bare(d.font) !== 'inherit') out.push(`${where} { font: ${d.font} } — a shorthand would carry a size past the scale`);
+    const size = bare(d['font-size']);
     if (size !== undefined) {
       if (size in only) {
-        if (r.selectors.length !== 1 || r.selectors[0] !== only[size]) out.push(`${where} { font-size: ${size} } — that size is ${only[size]}'s alone`);
-      } else if (!scale.has(size)) out.push(`${where} { font-size: ${size} } is not a step of the scale`);
+        if (r.selectors.length !== 1 || r.selectors[0] !== only[size]) out.push(`${where} { font-size: ${d['font-size']} } — that size is ${only[size]}'s alone`);
+      } else if (!scale.has(size)) out.push(`${where} { font-size: ${d['font-size']} } is not a step of the scale`);
     }
     if (isCaps(d)) {
       if (isMono(d)) out.push(`${where} — caps are never mono`);
-      else for (const s of r.selectors) if (monoSelectors.has(s)) out.push(`${file}: ${s} is mono in one rule and caps in another`);
+      // A family the caps rule sets itself is the one its caps are drawn in: it wins over a mono
+      // set for the same selector in another rule.
+      else if (!('font-family' in d)) for (const s of r.selectors) if (monoSelectors.has(s)) out.push(`${file}: ${s} is mono in one rule and caps in another`);
     }
   }
   return out;

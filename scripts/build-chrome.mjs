@@ -17,7 +17,9 @@ const OUT = join(root, 'ds/v1/chrome.js');
 const HEADER = `/* morgunov.tech design system — v1 — chrome.js
    The behaviour of the family chrome: the theme (four themes, the
    «theme-preference» key), one dropdown controller for the mobile nav, the
-   language menu and the theme menu, and the anchor navigation of .v4-bar-mid.
+   language menu and the theme menu, the language picked in the menu (the
+   «lang-preference» key, read by lang-init.js) and the anchor navigation of
+   .v4-bar-mid.
    Markup and rules: ds/v1/USAGE.md, «Service chrome».
    GENERATED from /script.js by scripts/build-chrome.mjs — edit script.js,
    then run the script with --write. */
