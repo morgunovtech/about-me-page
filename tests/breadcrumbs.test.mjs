@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 
 import { renderArticleJsonLd, renderPageJsonLd, renderNotesIndexJsonLd } from '../functions/_lib/jsonld.js';
 import { technicalHostRedirect } from '../functions/_lib/http.js';
-import { withName, TITLE_MAX } from '../functions/_lib/site.js';
+import { withName, TECHNICAL_HOST, TITLE_MAX } from '../functions/_lib/site.js';
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const seed = JSON.parse(read('content.seed.json'));
@@ -81,18 +81,21 @@ test('/notes and a topic page: Home → Publications (→ the topic), the feed a
   assert.match(read('functions/_lib/render-notes.js'), /renderNotesIndexJsonLd\(\{/);
 });
 
-test('<project>.pages.dev moves to s.morgunov.tech; previews, other methods and the site stay', () => {
+test('the technical host moves to s.morgunov.tech; previews, a copy on its own pages.dev, other methods and the site stay', () => {
   const req = (url, method = 'GET') => new Request(url, { method });
-  const moved = technicalHostRedirect(req('https://about-me-page-cr2.pages.dev/en/notes/yubikey?x=1'), ORIGIN);
+  const to = { site: ORIGIN, host: TECHNICAL_HOST };
+  assert.equal(TECHNICAL_HOST, 'about-me-page-cr2.pages.dev');
+  const moved = technicalHostRedirect(req('https://about-me-page-cr2.pages.dev/en/notes/yubikey?x=1'), to);
   assert.equal(moved.status, 301);
   assert.equal(moved.headers.get('location'), ORIGIN + '/en/notes/yubikey?x=1');
   assert.equal(moved.headers.get('x-robots-tag'), 'noindex');
-  assert.equal(technicalHostRedirect(req('https://about-me-page-cr2.pages.dev/', 'HEAD'), ORIGIN).status, 301);
-  assert.equal(technicalHostRedirect(req('https://about-me-page-cr2.pages.dev/admin/api/save', 'POST'), ORIGIN), null);
-  for (const host of ['abc123.about-me-page-cr2.pages.dev', 'cc-branch.about-me-page-cr2.pages.dev', 's.morgunov.tech', 'localhost:8788']) {
-    assert.equal(technicalHostRedirect(req(`https://${host}/notes`), ORIGIN), null, host);
+  assert.equal(technicalHostRedirect(req('https://about-me-page-cr2.pages.dev/', 'HEAD'), to).status, 301);
+  assert.equal(technicalHostRedirect(req('https://about-me-page-cr2.pages.dev/admin/api/save', 'POST'), to), null);
+  // A copy deployed from the public repository has another name and keeps its address.
+  for (const host of ['abc123.about-me-page-cr2.pages.dev', 'cc-branch.about-me-page-cr2.pages.dev', 'about-me-page.pages.dev', 'someone-else.pages.dev', 's.morgunov.tech', 'localhost:8788']) {
+    assert.equal(technicalHostRedirect(req(`https://${host}/notes`), to), null, host);
   }
-  assert.match(read('functions/_middleware.js'), /technicalHostRedirect\(context\.request, ORIGIN\)/);
+  assert.match(read('functions/_middleware.js'), /technicalHostRedirect\(context\.request, \{ site: ORIGIN, host: TECHNICAL_HOST \}\)/);
 });
 
 test('a note keeps the author’s name in <title> while the whole fits in 70 characters', () => {

@@ -35,62 +35,15 @@ export function noindexOnTechnicalHost(response, url) {
   return marked;
 }
 
-// The project's own technical host, <project>.pages.dev (not a preview, which has one more label:
-// <hash|branch>.<project>.pages.dev), answers a page request with a permanent redirect to the same
-// path on s.morgunov.tech (v4.9.1). noindex alone drops such a URL from an index only when its
-// crawler comes back, and points nowhere: on 2026-11-27 a web index that AI assistants answer from
-// still ranked about-me-page-cr2.pages.dev/en/ first for the owner's name and knew no page of
-// s.morgunov.tech. A 301 makes the next visit move the entry to the canonical address. Only GET and
-// HEAD move; previews stay reachable (and noindex) for checking a branch. Static files never reach
-// a Function (_routes.json), so they keep _headers' noindex on the technical host.
-const TECHNICAL_HOST = /^[a-z0-9-]+\.pages\.dev$/i;
-
-export function technicalHostRedirect(request, origin) {
-  const url = new URL(request.url);
-  if (!TECHNICAL_HOST.test(url.hostname)) return null;
-  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
-  return new Response(null, {
-    status: 301,
-    headers: {
-      Location: origin + url.pathname + url.search,
-      'X-Robots-Tag': 'noindex',
-      'Cache-Control': 'public, max-age=3600',
-    },
-  });
-}
-
-export function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
-  });
-}
-
-// CSRF guard for mutations: reject cross-origin requests. Combined with the
-// SameSite=Strict session cookie, this keeps admin mutations same-origin only.
-export function sameOrigin(request) {
-  // Modern browsers send Sec-Fetch-Site on every request. Only same-origin
-  // passes — reject cross-site/same-site AND 'none' (direct navigation / non-
-  // browser clients have no business POSTing to an admin mutation API).
-  const site = request.headers.get('Sec-Fetch-Site');
-  if (site) return site === 'same-origin';
-  // No Sec-Fetch-Site (older browsers / some tools): fall back to Origin.
-  const origin = request.headers.get('Origin');
-  if (!origin) return true; // genuine same-origin requests may omit Origin
-  return origin === new URL(request.url).origin;
-}
-
-// Route handlers that only ever produce GET content: answer HEAD with the same
-// headers and no body (link checkers, uptime monitors and sitemap validators
-// probe with HEAD; a Pages Function exporting only onRequestGet 404s them),
-// and reject every other method.
-export function getOrHead(handler) {
-  return async (ctx) => {
-    const method = ctx.request.method;
-    if (method !== 'GET' && method !== 'HEAD') {
-      return new Response('Method Not Allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
-    }
-    const res = await handler(ctx);
-    return method === 'HEAD' ? new Response(null, res) : res;
-  };
-}
+// What every service of the family does the same way lives in the layer's kit/v1/edge.js and is
+// handed on from here, so the routes import one file as before: the redirect of the technical
+// host (the exact name is TECHNICAL_HOST in site.js), `json`, the same-origin guard of a mutation
+// (with the SameSite=Strict session cookie it keeps the admin API to this origin's own pages; a
+// request that names no origin at all is refused since v4.19.0), and `getOrHead`.
+//
+// The redirect, v4.9.1: noindex alone drops a URL from an index only when its crawler comes back,
+// and points nowhere — on 2026-11-27 a web index that AI assistants answer from still ranked
+// about-me-page-cr2.pages.dev/en/ first for the owner's name and knew no page of s.morgunov.tech.
+// A 301 makes the next visit move the entry to the canonical address. Static files never reach a
+// Function (_routes.json), so they keep _headers' noindex on the technical host.
+export { getOrHead, json, sameOrigin, technicalHostRedirect } from '../../kit/v1/edge.js';

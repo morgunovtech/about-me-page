@@ -1,0 +1,81 @@
+// kit/v1/ds-lint.mjs — the rules of the design system a stylesheet can be checked for. The
+// services take the file from here, so its tests live here. That the layer itself and this
+// site's stylesheet keep the rules is the first test of «8. one voice» in composition.test.mjs.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { EMOJI, SIZES, WEIGHTS, findings, lintCss, lintText, parseCss } from '../kit/v1/ds-lint.mjs';
+
+test('parseCss: a flat list of rules, a query kept as `media`, @keyframes and @font-face skipped', () => {
+  const css = `/* a { color: red } */
+.a, .b:is(:hover, :focus) { color: var(--v4-fg); font-size: 16px }
+@font-face { font-family: X; src: url(x.woff2) }
+@keyframes pulse { from { opacity: 1 } to { opacity: 0 } }
+@media (max-width: 640px) { .a { font-size: 14px } @supports (text-wrap: balance) { .c { text-wrap: balance } } }
+@supports (display: grid) { .d { display: grid } }`;
+  assert.deepEqual(parseCss(css), [
+    { media: '', selectors: ['.a', '.b:is(:hover, :focus)'], decls: { color: 'var(--v4-fg)', 'font-size': '16px' } },
+    { media: '@media (max-width: 640px)', selectors: ['.a'], decls: { 'font-size': '14px' } },
+    { media: '@media (max-width: 640px) @supports (text-wrap: balance)', selectors: ['.c'], decls: { 'text-wrap': 'balance' } },
+    { media: '@supports (display: grid)', selectors: ['.d'], decls: { display: 'grid' } },
+  ]);
+});
+
+test('a stylesheet that keeps the rules has no findings', () => {
+  const css = `.x-title { font-size: 18px; font-weight: 600 }
+.x-label { font-size: var(--v4-label-size); letter-spacing: var(--v4-label-tracking); text-transform: uppercase; font-weight: var(--v4-label-weight) }
+.x-date { font-family: var(--v4-mono); font-size: 13px }
+.x-card { border: 1px solid var(--v4-line); border-radius: 0; box-shadow: none; font: inherit }
+@media (max-width: 640px) { .x-title { font-size: 16px } }`;
+  assert.deepEqual(lintCss(css, 'x.css'), []);
+  assert.ok(SIZES.includes('16px') && !SIZES.includes('12px') && !SIZES.includes('15px'));
+  assert.deepEqual(WEIGHTS.filter((w) => /^\d+$/.test(w)), ['400', '500', '600']);
+});
+
+test('each rule names the file, the selector, the query and what is wrong', () => {
+  const one = (css, pattern, options) => {
+    const out = lintCss(css, 'x.css', options);
+    assert.equal(out.length, 1, out.join('\n'));
+    assert.match(out[0], pattern);
+  };
+  one('.a { box-shadow: 0 1px 2px #000 }', /^x\.css: \.a \{ box-shadow: 0 1px 2px #000 \} — a surface is flat$/);
+  one('.a { background: linear-gradient(#fff, #000) }', /no gradients/);
+  one('.a { background-image: repeating-linear-gradient(45deg, red, blue) }', /no gradients/);
+  one('.a { border-radius: 4px }', /^x\.css: \.a \{ border-radius: 4px \} — the only round shapes/);
+  one('.a { border-top-left-radius: 50% }', /border-top-left-radius: 50%/);
+  one('.a { font-weight: 700 }', /font-weight: 700/);
+  one('.a { font-weight: bold }', /font-weight: bold/);
+  one('.a { font-style: italic }', /no italics/);
+  one('.a { font: 600 15px/1.2 sans-serif }', /a shorthand would carry a size past the scale/);
+  one('@media (max-width: 640px) { .a { font-size: 15px } }', /^x\.css: \.a \(@media \(max-width: 640px\)\) \{ font-size: 15px \} is not a step of the scale$/);
+  one('.a { font-size: 12px }', /is not a step of the scale/);
+  one('.a { font-family: var(--v4-mono); text-transform: uppercase }', /caps are never mono/);
+  one('.a { font-family: var(--v4-mono) } .a { text-transform: uppercase }', /\.a is mono in one rule and caps in another/);
+});
+
+test('a service adds its own steps, a size of one selector, its round shapes', () => {
+  assert.deepEqual(lintCss('.a { font-size: 28px } .dot { border-radius: 50% }', 'x.css', { sizes: ['28px'], round: ['.dot'] }), []);
+  // Round for one selector of a list only: the other is named.
+  assert.deepEqual(lintCss('.dot, .pill { border-radius: 50% }', 'x.css', { round: ['.dot'] }), ['x.css: .pill { border-radius: 50% } — the only round shapes are the ones «round» names']);
+  const only = { '9px': '.map-attrib' };
+  assert.deepEqual(lintCss('.map-attrib { font-size: 9px }', 'x.css', { only }), []);
+  assert.deepEqual(lintCss('.note { font-size: 9px }', 'x.css', { only }), ["x.css: .note { font-size: 9px } — that size is .map-attrib's alone"]);
+  // A size of the scale given to one selector is that selector's alone too.
+  assert.match(lintCss('.lead { font-size: 18px }', 'x.css', { only: { '18px': '.title' } })[0], /that size is \.title's alone/);
+});
+
+test('emoji are found by line; arrows, typographic marks and the letters of every alphabet are not', () => {
+  assert.deepEqual(lintText('ok\nработа ✅ готова\n', 'a.html'), ['a.html:2: «✅» — no emoji']);
+  assert.deepEqual(lintText('→ ← ↗ · — « » № ⌄ × ✓ Oʻzbekcha ўзбекча', 'a.html').filter((l) => !/✓/.test(l)), []);
+  assert.ok(EMOJI.test('🔒') && EMOJI.test('⭐') && !EMOJI.test('→'));
+});
+
+test('findings reads the manifest: the stylesheets, the files and folders of «text»', () => {
+  const tree = { 'src/styles.css': '.a { font-size: 15px }', 'index.html': '<p>ok</p>', 'src/i18n/ru.js': "export default { a: '🔥' }", 'src/i18n/en.js': 'export default {}' };
+  const read = (p) => tree[p] ?? null;
+  const list = (p) => (p === 'src/i18n' ? ['src/i18n/en.js', 'src/i18n/ru.js'] : null);
+  assert.deepEqual(findings({ lint: { css: ['src/styles.css', 'gone.css'], text: ['index.html', 'src/i18n'], sizes: ['15px'] } }, read, list), [
+    'gone.css: missing',
+    'src/i18n/ru.js:1: «🔥» — no emoji',
+  ]);
+  assert.match(findings({}, read)[0], /no «lint\.css»/);
+});

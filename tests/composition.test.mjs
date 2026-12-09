@@ -22,6 +22,7 @@ import { NE_ARROW, outMark } from '../functions/_lib/i18n.js';
 import { buildFeed, feedListHtml, channelHtml, liveTopics, topicNavHtml } from '../functions/_lib/notes-feed.js';
 import { articleShell, notesIndexHtml } from '../functions/_lib/article-template.js';
 import { VERSION, CHANGELOG_URL } from '../functions/_lib/site.js';
+import { parseCss, lintCss } from '../kit/v1/ds-lint.mjs';
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const seed = JSON.parse(read('content.seed.json'));
@@ -34,6 +35,8 @@ const LANGS = ['ru', 'en'];
 const COMPONENTS = read('ds/v1/components.css');
 const STYLES = read('styles.css');
 const NEW_TAB_NOTE = { ru: ' (откроется в новой вкладке)', en: ' (opens in a new tab)' };
+// Rule 7: the selectors of the layer that may be round, and no other.
+const ROUND = ['.v4-bar-mid a[aria-current="page"]::before', '.v4-btn.is-busy::before', '.v4-live-dot', '.v4-menu-item[aria-checked="true"]::before', '.v4-nav-sub .v4-menu-item[aria-current="page"]::before'];
 const noComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 const rules = (css) => [...noComments(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim().replace(/\s+/g, ' '), m[2]]);
 const section = (page, id) => {
@@ -263,7 +266,7 @@ test('7. the only round shapes: the live dot, the busy mark, the selected-item m
   const round = rules(COMPONENTS + STYLES).filter(([, body]) => /border-radius:\s*(?!0[;\s])\S/.test(body)).map(([sel]) => sel);
   // v3.0.0: the site menu marks the current page as a menu marks its choice — in the
   // «Work with me» group and in the phone's menu panel.
-  assert.deepEqual(round.sort(), ['.v4-bar-mid a[aria-current="page"]::before', '.v4-btn.is-busy::before', '.v4-live-dot', '.v4-menu-item[aria-checked="true"]::before', '.v4-nav-sub .v4-menu-item[aria-current="page"]::before'].sort());
+  assert.deepEqual(round.sort(), [...ROUND].sort());
   // The live dot stays in the layer for the services of the family. Here it is on no page and
   // in no card: a dot beside every item of a list titled «Работает» told nothing — a product
   // says it by standing there — so the head of a card has no dot, no row for one and no
@@ -298,50 +301,10 @@ test('7. the only round shapes: the live dot, the busy mark, the selected-item m
 });
 
 // --- 8. One voice ---
-// A stylesheet as a flat list of rules: comments dropped, a rule inside @media keeps the query
-// as its `media`, @keyframes and @font-face are skipped. A selector list is split at its
-// top-level commas only (`:is(:focus-within, :hover)` stays whole).
-function parseCss(css) {
-  const out = [];
-  const split = (list) => {
-    const parts = [];
-    let depth = 0;
-    let cur = '';
-    for (const ch of list) {
-      if (ch === '(') depth++;
-      if (ch === ')') depth--;
-      if (ch === ',' && depth === 0) {
-        parts.push(cur.trim());
-        cur = '';
-      } else cur += ch;
-    }
-    parts.push(cur.trim());
-    return parts;
-  };
-  const walk = (text, media) => {
-    let i = 0;
-    for (let open = text.indexOf('{', i); open >= 0; open = text.indexOf('{', i)) {
-      let depth = 1;
-      let j = open + 1;
-      for (; depth > 0 && j < text.length; j++) depth += text[j] === '{' ? 1 : text[j] === '}' ? -1 : 0;
-      const prelude = text.slice(i, open).trim().replace(/\s+/g, ' ');
-      const body = text.slice(open + 1, j - 1);
-      if (/^@media\b/.test(prelude)) walk(body, prelude);
-      else if (!prelude.startsWith('@')) {
-        const decls = {};
-        for (const d of body.split(';')) {
-          const k = d.indexOf(':');
-          if (k > 0) decls[d.slice(0, k).trim()] = d.slice(k + 1).trim().replace(/\s+/g, ' ');
-        }
-        out.push({ media, selectors: split(prelude), decls });
-      }
-      i = j;
-    }
-  };
-  walk(noComments(css), '');
-  return out;
-}
-const LAYER = ['ds/v1/base.css', 'ds/v1/components.css', 'styles.css'].flatMap((file) => parseCss(read(file)).map((r) => ({ ...r, file })));
+// A stylesheet as a flat list of rules is `parseCss` of kit/v1/ds-lint.mjs — the same reading the
+// services of the family lint their own CSS with.
+const LAYER_FILES = ['ds/v1/base.css', 'ds/v1/components.css', 'styles.css'];
+const LAYER = LAYER_FILES.flatMap((file) => parseCss(read(file)).map((r) => ({ ...r, file })));
 const where = (r) => `${r.file}: ${r.selectors.join(', ')}${r.media ? ` (${r.media})` : ''}`;
 // The value a selector gets for a property, outside @media or inside the given query.
 const at = (selector, prop, media = '') => {
@@ -357,27 +320,18 @@ test('8. one voice: every size is a step of one scale — 16px text on every dev
   const body = LAYER.filter((r) => r.selectors.some((s) => /(^|\s)body\.v4-page$/.test(s)) && 'font-size' in r.decls);
   assert.deepEqual(body.map((r) => [r.file, r.media, r.decls['font-size']]), [['ds/v1/base.css', '', '16px']]);
 
-  // 12 caption (the tokens) · 13 data · 14 secondary line · 16 text · 18 item title · 20 / 24
-  // section title · 28 / 34 / 40 a note's title · 32 / 40 the figures of the stats strip;
-  const SCALE = ['var(--v4-label-size)', 'var(--v4-label-xs-size)', 'inherit', '13px', '14px', '16px', '18px', '20px', '24px', '28px', '32px', '34px', '40px'];
-  // A size that belongs to one rule alone: the page title follows the window, and the nameplate
-  // is the one text under 12px.
-  const ONLY = {
-    'clamp(40px, 6.2vw, 56px)': '.v4-h1',
-    'clamp(32px, 10.6vw, 40px)': '.v4-h1',
-    '11px': '.v4-foot-privacy',
+  // The scale itself — and no box-shadow, no gradient, no weight but 400 / 500 / 600, no italics,
+  // no `font` shorthand, no mono caps — is kit/v1/ds-lint.mjs, the check every service of the
+  // family runs over its own CSS. This site adds its own steps: 28 / 34 / 40 a note's title,
+  // 32 / 28 the figures of the stats strip. A size that belongs to one rule alone: the page title
+  // follows the window, and the nameplate is the one text under 12px.
+  const OWN = {
+    sizes: ['28px', '32px', '34px', '40px'],
+    only: { 'clamp(40px, 6.2vw, 56px)': '.v4-h1', 'clamp(32px, 10.6vw, 40px)': '.v4-h1', '11px': '.v4-foot-privacy' },
+    round: ROUND,
   };
-  let sized = 0;
-  for (const r of LAYER) {
-    if ('font' in r.decls) assert.equal(r.decls.font, 'inherit', `${where(r)} { font: ${r.decls.font} } — a shorthand would carry a size past the scale`);
-    const size = r.decls['font-size'];
-    if (size === undefined) continue;
-    sized++;
-    if (SCALE.includes(size)) continue;
-    assert.ok(size in ONLY, `${where(r)} { font-size: ${size} } is not a step of the scale`);
-    assert.deepEqual(r.selectors, [ONLY[size]], `${where(r)} { font-size: ${size} } — that size is ${ONLY[size]}'s alone`);
-  }
-  assert.ok(sized > 40, 'the stylesheets were read');
+  for (const file of LAYER_FILES) assert.deepEqual(lintCss(read(file), file, OWN), [], file);
+  assert.ok(LAYER.filter((r) => 'font-size' in r.decls).length > 40, 'the stylesheets were read');
 
   // The steps by role (ds/v1/USAGE.md, «Type, space and button states»).
   assert.equal(at('.v4-h1', 'font-size'), 'clamp(40px, 6.2vw, 56px)');
@@ -406,7 +360,7 @@ test('8. one voice: ONE caption style — sans caps 12px / 0.08em / 500; mono is
   assert.ok(caps.length >= 8, 'the caption rules were found');
   for (const r of caps) {
     const d = r.decls;
-    assert.ok(!('font-family' in d) || d['font-family'] === 'inherit', `${where(r)}: caps are never mono`);
+    assert.ok(!('font-family' in d) || d['font-family'] === 'inherit', `${where(r)}: caps set no face of their own`);
     const plate = r.selectors.join() === '.v4-foot-privacy';
     assert.ok(['var(--v4-label-size)', 'var(--v4-label-xs-size)', plate ? '11px' : '12px'].includes(d['font-size']), `${where(r)} { font-size: ${d['font-size']} }`);
     assert.ok(['var(--v4-label-tracking)', 'var(--v4-label-xs-tracking)', '0.08em'].includes(d['letter-spacing']), `${where(r)} { letter-spacing: ${d['letter-spacing']} }`);
@@ -418,13 +372,9 @@ test('8. one voice: ONE caption style — sans caps 12px / 0.08em / 500; mono is
   const mono = LAYER.filter((r) => /var\(--v4-mono\)/.test(r.decls['font-family'] || ''));
   assert.ok(mono.length >= 4, 'the mono rules were found');
   for (const r of mono) {
-    assert.notEqual(r.decls['text-transform'], 'uppercase', `${where(r)}: mono is never caps`);
     if (r.selectors.every((s) => /(^|\s)(code|pre)$/.test(s))) assert.ok(['13px', '14px', '16px'].includes(r.decls['font-size']), where(r));
     else assert.equal(r.decls['font-size'], '13px', `${where(r)}: a table's label in mono is 13px`);
   }
-  // …and nothing is mono in one rule and caps in another.
-  const monoSelectors = new Set(mono.flatMap((r) => r.selectors));
-  for (const r of caps) for (const s of r.selectors) assert.ok(!monoSelectors.has(s), `${s} is mono in one rule and caps in another`);
   for (const sel of ['.v4-career-row .period', '.v4-venture .year', '.v4-feed-meta', '.v4-note-date']) {
     assert.equal(at(sel, 'font-family'), 'var(--v4-mono)', `${sel}: the label column of a table`);
   }
@@ -450,14 +400,11 @@ test('8. one voice: ONE caption style — sans caps 12px / 0.08em / 500; mono is
 });
 
 test('8. one voice: weight says the role — 600, 500, 400 — and the chrome sets nothing in italics', () => {
-  // 600 a title or a name, 500 something to press, 400 text. IBM Plex ships these three: a 700
-  // would be synthesized (smeared) by the browser.
-  for (const r of LAYER) {
-    if ('font-weight' in r.decls) assert.ok(['400', '500', '600', 'var(--v4-label-weight)'].includes(r.decls['font-weight']), `${where(r)} { font-weight: ${r.decls['font-weight']} }`);
-  }
-  // No rule of the layer asks for italics: a page's own text is upright. Italics are the
-  // author's emphasis inside a note (<em>), and the two closing lines of a note stay upright.
-  for (const r of LAYER) assert.ok(!/italic|oblique/.test(r.decls['font-style'] || ''), where(r));
+  // 600 a title or a name, 500 something to press, 400 text; no rule asks for italics: both are
+  // rules of kit/v1/ds-lint.mjs, run over the layer in the first test of this group. Here: the
+  // lint does refuse a 700 and an italic, and the two closing lines of a note stay upright.
+  assert.match(lintCss('.x { font-weight: 700 }', 'x.css')[0], /font-weight: 700/);
+  assert.match(lintCss('.x { font-style: italic }', 'x.css')[0], /no italics/);
   assert.equal(at('.v4-article-body > hr + p:last-child em', 'font-style'), 'normal');
 });
 

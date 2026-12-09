@@ -2,6 +2,8 @@
 // Password: PBKDF2-HMAC-SHA256, stored as "pbkdf2$sha256$<iter>$<saltHex>$<hashHex>".
 // Session: HMAC-SHA256 signed token "<b64url(payload)>.<b64url(sig)>", payload { exp }.
 
+import { rateLimit } from '../../kit/v1/edge.js';
+
 const enc = new TextEncoder();
 
 export const SESSION_COOKIE = 'msess';
@@ -130,21 +132,12 @@ export function getCookie(request, name) {
   return null;
 }
 
-export function clientIp(request) {
-  // CF-Connecting-IP is set by Cloudflare's edge on every request and cannot be
-  // spoofed by the client. Do NOT fall back to X-Forwarded-For (client-supplied
-  // → would let an attacker rotate the rate-limit key). 'local' covers dev only.
-  return request.headers.get('CF-Connecting-IP') || 'local';
-}
+// The address the edge saw (never X-Forwarded-For) and the KV counter: the layer's kit/v1/edge.js.
+export { clientIp } from '../../kit/v1/edge.js';
 
 // Login rate limit: max attempts per rolling window, counter in KV (rl:login:<ip>).
-export async function loginRateLimit(env, ip, max = 8, windowSec = 600) {
-  if (!env.CONTENT) return true;
-  const key = `rl:login:${ip}`;
-  const current = Number.parseInt((await env.CONTENT.get(key)) || '0', 10);
-  if (current >= max) return false;
-  await env.CONTENT.put(key, String(current + 1), { expirationTtl: windowSec });
-  return true;
+export function loginRateLimit(env, ip, max = 8, windowSec = 600) {
+  return rateLimit(env.CONTENT, `rl:login:${ip}`, max, windowSec);
 }
 
 export async function clearRateLimit(env, ip) {

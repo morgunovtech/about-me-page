@@ -57,6 +57,16 @@ https://:version.:project.pages.dev/*
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
 
+# The family kit (kit/v1/): the tools and server helpers a service of the family copies with
+# kit/v1/ds-sync.mjs, which asks for each file under a query the cache has not seen. Static
+# like /ds/* (_routes.json), and typed as text so a browser shows the file instead of saving it.
+/kit/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+  Content-Type: text/plain; charset=utf-8
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex
+
 # Both are referenced with a content-hash ?v= (scripts/version-stamp.py),
 # so like /ds/* they can be cached forever — a content change mints a new URL.
 /styles.css
