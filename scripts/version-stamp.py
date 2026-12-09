@@ -75,6 +75,7 @@ ASSETS = [
     ("ds/v1/base.css",   re.compile(r'(/ds/v1/base\.css\?v=)[0-9a-fA-F]+')),
     ("ds/v1/components.css", re.compile(r'(/ds/v1/components\.css\?v=)[0-9a-fA-F]+')),
     ("ds/v1/chrome.js", re.compile(r'(/ds/v1/chrome\.js\?v=)[0-9a-fA-F]+')),
+    ("ds/v1/lang-init.js", re.compile(r'(/ds/v1/lang-init\.js\?v=)[0-9a-fA-F]+')),
 ]
 IMAGE_GLOBS = ["images/uses/*.webp"]
 CARD_GLOB = "images/og-card-*.png"

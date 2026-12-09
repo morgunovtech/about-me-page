@@ -49,6 +49,12 @@ test('the bar: what a service has got wrong is named', () => {
   one(bar.replace('data-theme-value="auto"', 'data-theme-value="system"'), /the themes are light, dark, system, high-contrast/);
   one(bar.replace('href="https://s.morgunov.tech/"', 'href="/"'), /the service mark leads to «\/»/);
   one(bar.replace('aria-controls="theme-menu"', 'aria-controls="themes"'), /aria-controls="themes" names no element of the bar/);
+  // morgunovtech/about-me-page#159: a toggle that names no panel. chrome.js finds a dropdown's
+  // panel by `:scope > [aria-controls]` and skips a dropdown without one — it never opens.
+  one(bar.replace(' aria-controls="theme-menu"', ''), /the toggle of <div class="v4-dropdown v4-theme"> has no aria-controls/);
+  one(bar.replace(' aria-controls="lang-menu"', ''), /the toggle of <div class="v4-dropdown v4-lang"> has no aria-controls/);
+  one(bar.replace(' aria-controls="site-nav"', ''), /the toggle of <nav class="v4-nav v4-dropdown"> has no aria-controls/);
+  assert.ok(barFindings(bar.replace('aria-controls="lang-menu"', 'aria-controls=""'), snippet).some((l) => /the toggle of <div class="v4-dropdown v4-lang"> has no aria-controls/.test(l)));
   one(bar.replace('<header class="v4-bar" id="top">', '<header class="v4-bar" id="top" style="position:sticky">'), /no style of the page's own/);
   one(bar.replace('aria-checked="false" href="/en/"', 'aria-checked="true" href="/en/"'), /exactly one language is checked/);
   // A class of the page's own, a missing switch, an own icon: the shape differs.

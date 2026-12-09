@@ -52,6 +52,53 @@ test('each rule names the file, the selector, the query and what is wrong', () =
   one('.a { font-family: var(--v4-mono) } .a { text-transform: uppercase }', /\.a is mono in one rule and caps in another/);
 });
 
+// morgunovtech/about-me-page#159: three things a review of a service's copy found.
+test('a statement at-rule before a rule does not hide the rule', () => {
+  const css = `@charset "utf-8";
+@import url("a;b.css") layer(base);
+@layer reset, page;
+.x { font-weight: 700 }
+@media (max-width: 640px) { @layer page; .y { font-size: 15px } }`;
+  assert.deepEqual(parseCss(css), [
+    { media: '', selectors: ['.x'], decls: { 'font-weight': '700' } },
+    { media: '@media (max-width: 640px)', selectors: ['.y'], decls: { 'font-size': '15px' } },
+  ]);
+  assert.deepEqual(lintCss('@layer reset, page; .x { font-weight: 700 }', 'x.css'), ['x.css: .x { font-weight: 700 } — 600 a title, 500 something to press, 400 text']);
+  // A @layer with a block is still a grouping rule, and a statement after a rule is dropped too.
+  assert.deepEqual(parseCss('@layer page { .a { color: red } } @layer late; .b { color: blue }').map((r) => [r.media, r.selectors[0]]), [['@layer page', '.a'], ['', '.b']]);
+});
+
+test('a value is compared without its !important and reported with it', () => {
+  const allowed = `.a { font-weight: 600 !important; font-size: 16px !important; font: inherit !important }
+.b { box-shadow: none !important; border-radius: 0 !important; border-top-left-radius: 0px!important }
+.c { font-size: 9px !important }
+.d { font-size: var(--v4-label-size); text-transform: uppercase !important }`;
+  assert.deepEqual(lintCss(allowed, 'x.css', { only: { '9px': '.c' } }), []);
+  assert.deepEqual(lintCss('.a { font-weight: 700 !important }', 'x.css'), ['x.css: .a { font-weight: 700 !important } — 600 a title, 500 something to press, 400 text']);
+  assert.deepEqual(lintCss('.a { font-size: 15px !important }', 'x.css'), ['x.css: .a { font-size: 15px !important } is not a step of the scale']);
+  assert.match(lintCss('.a { border-radius: 4px !important }', 'x.css')[0], /border-radius: 4px !important \} — the only round shapes/);
+  assert.match(lintCss('.a { box-shadow: 0 0 1px #000 !important }', 'x.css')[0], /a surface is flat/);
+  assert.match(lintCss('.a { font-family: var(--v4-mono); text-transform: uppercase !important }', 'x.css')[0], /caps are never mono/);
+});
+
+test('caps in a rule that sets a sans family itself are not «mono in one rule and caps in another»', () => {
+  const mono = '.a { font-family: var(--v4-mono); font-size: 13px }';
+  assert.deepEqual(lintCss(`${mono} .a { font-family: var(--v4-sans); text-transform: uppercase }`, 'x.css'), []);
+  assert.deepEqual(lintCss(`${mono} @media (max-width: 640px) { .a { font-family: inherit; text-transform: uppercase } }`, 'x.css'), []);
+  // No family of its own: the mono of the other rule is what the caps are drawn in.
+  assert.deepEqual(lintCss(`${mono} .a { text-transform: uppercase }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
+  assert.match(lintCss(`${mono} .a { font-family: ui-monospace, monospace; text-transform: uppercase }`, 'x.css')[0], /caps are never mono/);
+  // The family that wins the cascade is the one the caps are drawn in: a mono later in the file
+  // wins over the sans of the caps rule, and an !important one wins from anywhere.
+  const caps = '.a { font-family: var(--v4-sans); text-transform: uppercase }';
+  const found = ['x.css: .a is mono in one rule and caps in another'];
+  assert.deepEqual(lintCss(`${caps} ${mono}`, 'x.css'), found);
+  assert.deepEqual(lintCss(`.a { font-family: var(--v4-mono) !important } ${caps}`, 'x.css'), found);
+  assert.deepEqual(lintCss(`.a { font-family: var(--v4-sans) !important; text-transform: uppercase } ${mono}`, 'x.css'), []);
+  assert.deepEqual(lintCss(`.a { font-family: var(--v4-sans) !important; text-transform: uppercase } .a { font-family: var(--v4-mono) !important }`, 'x.css'), found);
+  assert.deepEqual(lintCss(`${caps} .b { font-family: var(--v4-mono) }`, 'x.css'), [], 'another selector');
+});
+
 test('a service adds its own steps, a size of one selector, its round shapes', () => {
   assert.deepEqual(lintCss('.a { font-size: 28px } .dot { border-radius: 50% }', 'x.css', { sizes: ['28px'], round: ['.dot'] }), []);
   // Round for one selector of a list only: the other is named.

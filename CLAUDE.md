@@ -13,7 +13,7 @@ This file holds what binds every task: the rules, the release checklist, the com
 | `functions/`, `content.seed.json`, `/admin`, KV scripts, product cards, counted figures, followers, the kit's link check, secrets, local dev | `docs/cms.md` — «functions/ layout», «KV and the seed», «Live records», «Hooks and the content model», «Bindings, secrets and local dev» |
 | Meta tags, JSON-LD, share cards, `robots.txt`, `llms.txt`, sitemap, IndexNow, `_headers`, `_routes.json`, zone Cache Rules | `docs/seo.md` |
 | A release step in detail, what a check compares, Argos screenshots, syncing the design-system Artifact | `docs/release.md` |
-| The layer shared with the family services: service chrome, footer, build mark, composition rules, the theme and language mechanisms; the family kit `kit/v1/` (`ds-sync`, `ds-lint`, `chrome-check`, `edge.js`) | `ds/v1/USAGE.md` |
+| The layer shared with the family services: service chrome, footer, build mark, composition rules, the theme and language mechanisms; the family kit `kit/v1/` (`ds-sync`, `ds-lint`, `chrome-check`, `edge.js`, `locale-page.js`) | `ds/v1/USAGE.md` |
 | Why something is the way it is | `CHANGELOG.md` — grep the version named next to the fact |
 
 `docs/` is internal: `BLOCKED` in `functions/_middleware.js` answers 404 for it, like `CLAUDE.md` itself.
@@ -92,7 +92,7 @@ SemVer on the `CHANGELOG.md` versions:
 | Hand-written text of `/thanks`, `/social-tracker`, `/tofsdevops`, `/404`, the footer | `node scripts/typo-static.mjs --write` |
 | `script.js` | `node scripts/build-chrome.mjs --write` — `ds/v1/chrome.js` is its twin, never edited by hand; site-only code goes between `/* site-only:start … */` and `/* site-only:end */` |
 | The theme script in a page's `<head>` | `ds/v1/theme-init.js` first, then the same text in every page (`tests/theme-init.test.mjs` compares) |
-| `kit/v1/*` — the services run their copy of it | its test in `tests/` (`ds-sync`, `ds-lint`, `chrome-check`, `edge`); nothing of one service goes in; `functions/_lib/{http,site,auth,ai}.js` hand `edge.js` on |
+| `kit/v1/*` — the services run their copy of it | its test in `tests/` (`ds-sync`, `ds-lint`, `chrome-check`, `edge`, `locale-page`); nothing of one service goes in; `functions/_lib/{http,site,auth,ai}.js` hand `edge.js` on |
 | Layout of a page (tags, classes, ids) | the `en/` twin too, then `python3 scripts/check-sync.py --verbose` |
 | Any CSS | `python3 scripts/check-critical.py` (inline critical block ≡ external layer) and `check-sync.py` |
 | A product card's version or description in the seed | `node scripts/sync-products.mjs --write` → `render-static.mjs --write` → `translate-uz.mjs --write` |

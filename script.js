@@ -344,6 +344,17 @@
     if (event.persisted) applyTheme(currentPreference());
   });
 
+  /* The language a reader picks in the menu is remembered: «lang-preference»
+     is the key this script writes and lang-init.js reads on «/», where it
+     outranks the browser's language. A link of the menu names its language in
+     hreflang; the address stays the language of the page it leads to. */
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    const link = target && typeof target.closest === 'function' ? target.closest('a.v4-lang-link[hreflang]') : null;
+    if (!link) return;
+    try { localStorage.setItem('lang-preference', link.getAttribute('hreflang')); } catch (e) { /* not persisted */ }
+  });
+
   /* --- Anchor navigation (handles repeated clicks on same anchor) --- */
 
   /* The on-page line under the hero (v3.0.0) holds a page's section links;

@@ -261,6 +261,31 @@ test('findings checks the pins of «pages» against «files» and «links»', ()
   assert.ok(findings(linking, treeOver({ 'site/ds/v1/chrome.js': 'chrome' })).includes('site/index.html: missing'));
 });
 
+// morgunovtech/about-me-page#159: the example had tokens.css in «links» only and named the
+// critical page from «root» — a service that copied it got «needs a copy» and «missing».
+test('the manifest example of USAGE.md is a manifest the tool accepts', () => {
+  const example = JSON.parse(/The manifest, with every key the kit reads[\s\S]*?```json\n([\s\S]*?)\n```/.exec(read('ds/v1/USAGE.md'))[1]);
+  const tokens = read('ds/v1/tokens.css');
+  const tree = {};
+  const filled = { ...example, files: {}, links: {} };
+  for (const file of Object.keys(example.files)) {
+    tree[localPath(example, file)] = file === 'ds/v1/tokens.css' ? tokens : `copy of ${file}`;
+    filled.files[file] = shortHash(tree[localPath(example, file)]);
+  }
+  for (const file of Object.keys(example.links)) filled.links[file] = shortHash(`origin's ${file}`);
+  const pins = Object.entries(filled.links).map(([file, hash]) => `<link href="https://s.morgunov.tech/${file}?v=${hash}" />`);
+  for (const page of example.pages) tree[page] = [...pins, ...Object.values(criticalLines(tokens))].join('\n');
+  const over = (t) => (p) => (t[p] === undefined ? null : Buffer.from(t[p]));
+  assert.ok(example.critical.length, 'the example shows «critical»');
+  assert.deepEqual(findings(filled, over(tree)), []);
+  // What the example said before: a pin is not a copy, and a page is named from the repo root.
+  const { 'ds/v1/tokens.css': hash, ...rest } = filled.files;
+  const linked = { ...tree, [localPath(example, 'ds/v1/tokens.css')]: undefined };
+  for (const page of example.pages) linked[page] += `\n<link href="https://s.morgunov.tech/ds/v1/tokens.css?v=${hash}" />`;
+  assert.ok(findings({ ...filled, files: rest, links: { ...filled.links, 'ds/v1/tokens.css': hash } }, over(linked)).includes('«critical» needs a copy of ds/v1/tokens.css in «files»'));
+  assert.ok(findings({ ...filled, critical: ['index.html'] }, over(tree)).includes('index.html: missing'));
+});
+
 test('freshUrl asks for every file under a query the CDN has not cached', () => {
   assert.equal(freshUrl('https://s.morgunov.tech', 'ds/v1/tokens.css', 1764062400000), 'https://s.morgunov.tech/ds/v1/tokens.css?sync=1764062400000');
   assert.notEqual(freshUrl('https://s.morgunov.tech', 'ds/v1/tokens.css'), freshUrl('https://s.morgunov.tech', 'ds/v1/tokens.css', 1));

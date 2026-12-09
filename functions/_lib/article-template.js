@@ -77,7 +77,7 @@ const T = {
 };
 
 const STYLES_VER = 'v=615d306f';
-const SCRIPT_VER = 'v=313fe665';
+const SCRIPT_VER = 'v=434133f5';
 const FONTS_VER = 'v=499be680';
 const TOKENS_VER = 'v=50fa198d';
 const BASE_VER = 'v=03b78c6e';
