@@ -1,12 +1,184 @@
-// scripts/shots.mjs — the list of screenshots the Visual workflow sends to
-// Argos. The rendering itself needs wrangler and Chrome and runs in that
-// workflow; here only the list is checked.
+// kit/v1/shots.mjs — the screenshots of a service's pages — and scripts/shots.mjs, the site's
+// own list for it. The services take the kit file from here, so its tests live here. The
+// rendering itself needs wrangler and Chrome and runs in the Visual workflow (of the site and of
+// every service); here the list, the command lines and what the tool promises are checked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { matrix } from '../scripts/shots.mjs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { HOST, THEMES, WIDTHS, chromeFlags, expand, hostOf, listOf, parseArgs, prepareSource, serveArgs, waitOf } from '../kit/v1/shots.mjs';
+import { SHOTS, matrix } from '../scripts/shots.mjs';
 
+const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const TOOL = fileURLToPath(new URL('../kit/v1/shots.mjs', import.meta.url));
+const kit = read('kit/v1/shots.mjs');
 const shots = matrix();
+
+// ── the kit file ────────────────────────────────────────────────────────────
+
+test('the file is served as part of the layer: no dependency, nothing of one service in it', () => {
+  assert.deepEqual([...kit.matchAll(/from '([^']+)'/g)].map((m) => m[1]).filter((m) => !m.startsWith('node:')), []);
+  assert.doesNotMatch(kit, /\brequire\(|\bimport\(/);
+  assert.doesNotMatch(kit, /foundyou|fingerprint|fprint|good-pass|meta-data/i);
+  // The one name of the origin is in the header: where the file is served and where its tests are.
+  const code = kit.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  assert.doesNotMatch(code, /morgunov|pages\.dev/i);
+});
+
+test('expand: a page in each of its themes at each of its widths, the defaults from the config', () => {
+  assert.deepEqual(THEMES, ['light', 'dark', 'high-contrast']);
+  assert.deepEqual(WIDTHS, [375, 700, 1280]);
+  assert.deepEqual(expand({ pages: [{ name: 'home', path: '/' }] }).map((s) => s.name), ['home.light.375', 'home.light.700', 'home.light.1280']);
+  const list = expand({
+    lang: 'en-US',
+    widths: [375, 1280],
+    themes: ['light', 'dark'],
+    pages: [
+      { name: 'home', path: '/' },
+      { name: 'home', path: '/', themes: ['high-contrast'], widths: [1280] },
+      { name: 'uz-home', path: '/uz/', lang: 'uz-UZ', themes: ['light'], widths: [700] },
+    ],
+  });
+  assert.deepEqual(list.map((s) => s.name), ['home.light.375', 'home.light.1280', 'home.dark.375', 'home.dark.1280', 'home.high-contrast.1280', 'uz-home.light.700']);
+  assert.deepEqual(list[0], { name: 'home.light.375', page: 'home', path: '/', theme: 'light', width: 375, lang: 'en-US' });
+  assert.equal(list.at(-1).lang, 'uz-UZ');
+  // No language anywhere: the family's `/` is Russian.
+  assert.equal(expand({ pages: [{ name: 'home', path: '/' }] })[0].lang, 'ru-RU');
+});
+
+test('expand: a row it cannot read is named, and so is a picture listed twice', () => {
+  const one = (row, pattern) => assert.throws(() => expand({ pages: [{ name: 'home', path: '/', ...row }] }), pattern);
+  assert.throws(() => expand({}), /lists no page/);
+  assert.throws(() => expand({ pages: [] }), /lists no page/);
+  one({ name: 'Home page' }, /name is lowercase letters, digits and hyphens, not "Home page"/);
+  one({ name: '../x' }, /name is lowercase/);
+  one({ name: undefined }, /name is lowercase/);
+  one({ path: 'en/' }, /the path of home starts with "\/"/);
+  one({ path: 'https://example.com/' }, /starts with "\/"/);
+  one({ themes: ['sepia'] }, /names the theme "sepia"; the themes are light, dark, high-contrast/);
+  one({ widths: ['375'] }, /names the width "375"/);
+  one({ widths: [0] }, /a width is 240 to 3840/);
+  one({ widths: [] }, /no theme or no width/);
+  assert.throws(() => expand({ pages: [{ name: 'home', path: '/' }, { name: 'home', path: '/en/', widths: [700] }] }), /home\.light\.700 is listed twice/);
+});
+
+test('parseArgs: the flags, one manifest, and a flag without its value is an error', () => {
+  assert.deepEqual(parseArgs([]), { out: null, base: null, only: null, list: false, manifest: null });
+  const opt = parseArgs(['--only', 'home.dark', 'conf/ds.json', '--base', 'https://tool.example/en/?x=1', '--out', 'pics', '--list']);
+  assert.deepEqual(opt, { out: path.resolve('pics'), base: 'https://tool.example', only: 'home.dark', list: true, manifest: 'conf/ds.json' });
+  assert.throws(() => parseArgs(['--out']), /--out needs a value/);
+  assert.throws(() => parseArgs(['--only', '--list']), /--only needs a value/);
+  assert.throws(() => parseArgs(['--base', 'not a url']), /Invalid URL/);
+  assert.throws(() => parseArgs(['--watch']), /unknown argument: --watch/);
+  assert.throws(() => parseArgs(['a.json', 'b.json']), /one manifest, not two/);
+});
+
+test('the server is the folder as Pages serves it, on this machine only, with a state of its own', () => {
+  assert.deepEqual(serveArgs('site', 8123, '/tmp/x/state'), ['--yes', 'wrangler@4', 'pages', 'dev', 'site', '--port', '8123', '--ip', '127.0.0.1', '--persist-to', '/tmp/x/state']);
+  assert.equal(serveArgs('.', 1, 's', 'wrangler@5')[1], 'wrangler@5');
+  // The run's own folder: a developer's .wrangler state (a filled KV) never reaches a shot.
+  assert.match(kit, /startServer\(root, dir, path\.join\(tmp, 'state'\)/);
+  // The probe is a static file by default: a page asked by the loopback address may render differently.
+  assert.match(kit, /const READY = '\/robots\.txt';/);
+});
+
+test('Chrome: headless, text that renders the same run to run, the name mapped to this machine', () => {
+  const flags = chromeFlags({ profile: '/tmp/p', host: HOST });
+  for (const f of ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=/tmp/p', '--hide-scrollbars', '--force-color-profile=srgb', '--disable-lcd-text', '--font-render-hinting=none']) assert.ok(flags.includes(f), f);
+  assert.ok(flags.includes('--host-resolver-rules=MAP shots.test 127.0.0.1'));
+  assert.ok(!flags.includes('--no-sandbox'), 'the sandbox stays on a developer\'s machine');
+  // --base: a server of its own, nothing is mapped. A runner has no user namespaces.
+  const ci = chromeFlags({ profile: '/tmp/p', ci: true });
+  assert.ok(ci.includes('--no-sandbox'));
+  assert.ok(!ci.some((f) => f.startsWith('--host-resolver-rules')));
+});
+
+test('host and wait: a bare host name, a pause of ten seconds at most', () => {
+  assert.equal(HOST, 'shots.test');
+  assert.equal(hostOf({}), 'shots.test');
+  assert.equal(hostOf({ host: 'localhost' }), 'localhost');
+  for (const bad of ['http://x.test', 'x.test:8788', 'x test', '', 'X.test,MAP * 1.2.3.4']) assert.throws(() => hostOf({ host: bad }), /"host" is a host name/, bad);
+  assert.equal(waitOf({}), 0);
+  assert.equal(waitOf({ wait: 2500 }), 2500);
+  for (const bad of [-1, 1.5, '300', 60000]) assert.throws(() => waitOf({ wait: bad }), /"wait" is 0 to 10000 ms/);
+  assert.deepEqual(listOf({}, 'hide'), []);
+  assert.deepEqual(listOf({ block: ['https://api.example.org/*'] }, 'block'), ['https://api.example.org/*']);
+  for (const bad of ['.clock', [''], [1], { a: 1 }]) assert.throws(() => listOf({ hide: bad }, 'hide'), /"hide" is a list of strings/);
+});
+
+test('before a shot: still, the build mark fixed, pictures and fonts awaited, the listed selectors hidden', () => {
+  const src = prepareSource(['.ip', '#clock td']);
+  assert.doesNotThrow(() => new vm.Script(src));
+  assert.match(src, /animation:none!important;transition:none!important;caret-color:transparent!important/);
+  assert.match(src, /\.ip,#clock td\{visibility:hidden!important\}/);
+  assert.match(src, /querySelectorAll\('\.v4-build'\)\) a\.textContent = 'v0\.0\.0'/);
+  assert.match(src, /img\.loading = 'eager'/);
+  assert.match(src, /await document\.fonts\.ready/);
+  // Nothing to hide: no empty rule. A selector is data, never code.
+  assert.doesNotMatch(prepareSource(), /visibility/);
+  const odd = prepareSource(['a[title="x\'y"]', '.b\\:c']);
+  assert.doesNotThrow(() => new vm.Script(odd));
+  // The page's answer decides the shot: the theme and the language it ended up with, broken pictures.
+  assert.match(kit, /if \(page\.theme !== shot\.theme\) throw/);
+  assert.match(kit, /if \(page\.lang !== shot\.lang\) throw/);
+  assert.match(kit, /if \(page\.broken\.length\) throw/);
+  // The theme is the family's own switch.
+  assert.match(kit, /localStorage\.setItem\('theme-preference'/);
+});
+
+test('the output folder is never deleted, only the tool\'s own pictures in it', () => {
+  assert.doesNotMatch(kit, /rmSync\(out\b/);
+  // …and only the pictures of this run: --only leaves the rest of an earlier run in place.
+  assert.match(kit, /for \(const s of shots\) rmSync\(path\.join\(out,/);
+});
+
+test('a child is known to the cleanup from the moment it starts', () => {
+  // wrangler and Chrome run detached: one that a signal misses outlives the script.
+  assert.equal(kit.match(/spawned\.add\(child\)/g).length, kit.match(/= spawn\(/g).length);
+  assert.equal(kit.match(/= spawn\(/g).length, 2);
+});
+
+test('the CLI reads the `shots` key of ds.json: --list names the pictures, a bad manifest is an error', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'shots-test-'));
+  try {
+    const manifest = path.join(dir, 'ds.json');
+    const run = (...args) => spawnSync(process.execPath, [TOOL, ...args], { encoding: 'utf8', cwd: dir });
+    writeFileSync(manifest, JSON.stringify({ origin: 'https://layer.example', root: 'public', files: {}, shots: { widths: [375, 1280], pages: [{ name: 'home', path: '/' }, { name: 'en-home', path: '/en/', lang: 'en-US', themes: ['dark'], widths: [1280] }] } }));
+    const listed = run('--list');
+    assert.equal(listed.status, 0, listed.stderr);
+    assert.equal(listed.stdout, 'home.light.375\t/\nhome.light.1280\t/\nen-home.dark.1280\t/en/\n3 shots\n');
+    assert.equal(run('--list', '--only', 'dark', manifest).stdout, 'en-home.dark.1280\t/en/\n1 shots\n');
+    // Nothing is started for a list, and nothing is written.
+    assert.ok(!existsSync(path.join(dir, '.shots')));
+    const none = run('--only', 'nothing');
+    assert.equal(none.status, 1);
+    assert.match(none.stderr, /no shot matches --only/);
+    writeFileSync(manifest, JSON.stringify({ origin: 'https://layer.example', root: 'public', files: {}, shots: { host: 'a b', pages: [{ name: 'home', path: '/' }] } }));
+    assert.match(run().stderr, /"host" is a host name/);
+    writeFileSync(manifest, JSON.stringify({ origin: 'https://layer.example', root: 'public', files: {} }));
+    const bare = run('--list');
+    assert.equal(bare.status, 1);
+    assert.match(bare.stderr, /has no "shots" key/);
+    // A manifest that names no folder is served from its `root`.
+    assert.match(kit, /config = \{ serve: manifest\.root, \.\.\.manifest\.shots \}/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ── the site's own list ─────────────────────────────────────────────────────
+
+test('the site keeps only its list: the server, the browser and the shot are the kit\'s', () => {
+  const src = read('scripts/shots.mjs');
+  assert.match(src, /import \{ expand, main \} from '\.\.\/kit\/v1\/shots\.mjs';/);
+  assert.doesNotMatch(src, /spawn|WebSocket|captureScreenshot|wrangler/);
+  assert.deepEqual(matrix(), expand(SHOTS));
+  assert.equal(SHOTS.serve, '.');
+});
 
 test('every shot has its own file name', () => {
   const names = shots.map((s) => s.name);
@@ -17,19 +189,6 @@ test('every shot has its own file name', () => {
 test('the Russian pages are shot by a Russian browser, the English ones by an English one', () => {
   // /404 picks its copy by navigator.language: a runner's en-US Chrome would shoot it in English.
   for (const s of shots) assert.equal(s.lang, s.path.startsWith('/en/') ? 'en-US' : 'ru-RU', s.name);
-});
-
-test('the output folder is never deleted, only the script\'s own pictures in it', () => {
-  const src = readFileSync(new URL('../scripts/shots.mjs', import.meta.url), 'utf8');
-  assert.doesNotMatch(src, /rmSync\(opt\.out\b/);
-  // …and only the pictures of this run: --only leaves the rest of an earlier run in place.
-  assert.match(src, /for \(const s of shots\) rmSync\(join\(opt\.out,/);
-});
-
-test('a child is known to the cleanup from the moment it starts', () => {
-  // wrangler and Chrome run detached: one that a signal misses outlives the script.
-  const src = readFileSync(new URL('../scripts/shots.mjs', import.meta.url), 'utf8');
-  assert.equal(src.match(/spawned\.add\(child\)/g).length, src.match(/= spawn\(/g).length);
 });
 
 test('a build stays far inside the Argos quota', () => {
@@ -49,8 +208,15 @@ test('every static page of the site is in the list', () => {
 
 test('the name the server is asked by is one the edge does not refresh for', async () => {
   const { mayRefresh } = await import('../functions/_lib/products.js');
-  const src = readFileSync(new URL('../scripts/shots.mjs', import.meta.url), 'utf8');
-  const host = /const HOST = '([^']+)'/.exec(src)[1];
-  assert.equal(mayRefresh(`http://${host}:8788/`), false);
+  assert.equal(SHOTS.host, undefined, 'the site is asked by the kit\'s default name');
+  assert.equal(mayRefresh(`http://${hostOf(SHOTS)}:8788/`), false);
   assert.equal(mayRefresh('http://localhost:8788/'), true);
+});
+
+test('the Visual workflow runs the site\'s list and uploads what it wrote', () => {
+  const wf = read('.github/workflows/visual.yml');
+  assert.match(wf, /run: node scripts\/shots\.mjs --out "\$RUNNER_TEMP\/shots"/);
+  assert.match(wf, /@argos-ci\/cli@7 upload "\$RUNNER_TEMP\/shots"/);
+  // The upload is tokenless: with `id-token: write` the CLI would switch to OIDC (the comment says why).
+  assert.doesNotMatch(wf.replace(/^\s*#.*$/gm, ''), /id-token/);
 });

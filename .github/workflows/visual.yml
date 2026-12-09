@@ -1,5 +1,6 @@
-# Visual review. scripts/shots.mjs renders the site from the seed and takes a
-# full-page screenshot of every page (40 pictures); Argos (argos-ci.com)
+# Visual review. scripts/shots.mjs (the site's list of pages, run by the kit's
+# kit/v1/shots.mjs) renders the site from the seed and takes a full-page
+# screenshot of every page (40 pictures); Argos (argos-ci.com)
 # compares them with the build of main and reports on the PR as the commit
 # status «argos». It is not a required check: a difference waits for the
 # owner's «approve» in Argos, it does not block a merge. The run on main is

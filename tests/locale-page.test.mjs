@@ -189,3 +189,12 @@ test('pageIn: the service hands over the rules of its body; when they fail the h
     assert.equal(await res.text(), localePage(PAGE, UZ).html);
   }
 });
+
+test('the guide shows both forms of pageIn and what the rules function is given (about-me-page#163)', () => {
+  const guide = readFileSync(new URL('../ds/v1/USAGE.md', import.meta.url), 'utf8');
+  const row = guide.split('\n').find((line) => line.startsWith('| `locale-page.js` |'));
+  assert.ok(row, 'the kit table has a row for locale-page.js');
+  for (const text of ['pageIn(EN)', 'pageIn(page, { rules })', '({ env, url, lang }) => rules', 'promise', 'the body it had']) {
+    assert.ok(row.includes(text), `the row says ${text}`);
+  }
+});

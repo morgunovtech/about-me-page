@@ -223,7 +223,7 @@ look-alikes.
     </main>
 
     <footer class="v4-foot">
-      <span>morgunov.tech / service&nbsp;· 2026&nbsp;· <a class="v4-build" href="https://github.com/morgunovtech/SERVICE/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.20.0</a></span>
+      <span>morgunov.tech / service&nbsp;· 2026&nbsp;· <a class="v4-build" href="https://github.com/morgunovtech/SERVICE/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.21.0</a></span>
       <span class="v4-foot-privacy">Без cookies, трекеров и аналитики</span>
     </footer>
   </div>
@@ -457,7 +457,8 @@ weekly sync PR like a stylesheet.
 | `ds-lint.mjs` | the rules a stylesheet can be checked for: no shadow, gradient or radius, weights 400/500/600, no italics, sizes from the scale, caps never mono, no emoji | `scripts/ds-lint.mjs` |
 | `chrome-check.mjs` | a page's bar and footer against the snippet of «Service chrome» above, the build mark against the changelog | `scripts/chrome-check.mjs` |
 | `edge.js` | for Pages Functions and Workers: `technicalHostRedirect`, `buildOf` / `withBuild` (the `X-Build` header), `sameOrigin`, `json`, `getOrHead`, `fetchWithTimeout`, `rateLimit`, `clientIp` | `functions/_lib/edge.js` |
-| `locale-page.js` | for the Pages Function of a language page (`/en/`, `/uz/`): the page at `/` with the `<head>` of that language — `<html lang>`, title, description, canonical, the `og:` and `twitter:` tags, the JSON-LD `description` — for readers that run no script (link previews, search engines, AI assistants). `pageIn(page)` is the Function; `localePage(html, page, rules)` is what a service's test runs over its page (`missing` names a tag the page lost); the words of the body stay in the service, handed over as `rules` | `functions/_lib/locale-page.js` |
+| `locale-page.js` | for the Pages Function of a language page (`/en/`, `/uz/`): the page at `/` with the `<head>` of that language — `<html lang>`, title, description, canonical, the `og:` and `twitter:` tags, the JSON-LD `description` — for readers that run no script (link previews, search engines, AI assistants). `pageIn(page)` is the Function — `export const onRequest = pageIn(EN)`; a service that serves the words of the body too writes `pageIn(page, { rules })`, where `rules` is its function `({ env, url, lang }) => rules` (the list, or a promise of it) called on every request: its rules are applied after the head's, and when it throws, rejects or gives nothing the reader still gets the page with the head of the language and the body it had. `localePage(html, page, rules)` is what a service's test runs over its page (`missing` names a tag the page lost); the words of the body stay in the service | `functions/_lib/locale-page.js` |
+| `shots.mjs` | a picture of every page, taken the same way each time: it serves the built folder with `wrangler pages dev`, drives a headless Chrome over the DevTools socket and writes one full-page PNG per page, width and theme — the pictures a pull request is compared by. Which pages, widths and themes is the service's list, the `shots` key of its `ds.json` | `scripts/shots.mjs` |
 
 The manifest, with every key the kit reads (all but `origin`, `root` and
 `files` are optional):
@@ -474,18 +475,31 @@ The manifest, with every key the kit reads (all but `origin`, `root` and
     "ds/v1/tokens.css": "00000000",
     "kit/v1/ds-sync.mjs": "00000000",
     "kit/v1/edge.js": "00000000",
-    "kit/v1/locale-page.js": "00000000"
+    "kit/v1/locale-page.js": "00000000",
+    "kit/v1/shots.mjs": "00000000"
   },
   "paths": {
     "kit/v1/ds-sync.mjs": "scripts/ds-sync.mjs",
     "kit/v1/edge.js": "functions/_lib/edge.js",
-    "kit/v1/locale-page.js": "functions/_lib/locale-page.js"
+    "kit/v1/locale-page.js": "functions/_lib/locale-page.js",
+    "kit/v1/shots.mjs": "scripts/shots.mjs"
   },
   "links": { "ds/v1/components.css": "00000000", "ds/v1/chrome.js": "00000000" },
   "pages": ["public/index.html", "public/404.html"],
   "critical": ["public/index.html"],
   "lint": { "css": ["public/styles.css"], "text": ["public/index.html"], "round": [".dot"] },
-  "chrome": { "pages": ["public/index.html"], "changelog": "CHANGELOG.md", "languages": ["ru", "en"] }
+  "chrome": { "pages": ["public/index.html"], "changelog": "CHANGELOG.md", "languages": ["ru", "en"] },
+  "shots": {
+    "pages": [
+      { "name": "home", "path": "/" },
+      { "name": "home", "path": "/", "themes": ["dark"], "widths": [1280] },
+      { "name": "en-home", "path": "/en/", "lang": "en-US", "widths": [1280, 375] },
+      { "name": "404", "path": "/no-such-page" }
+    ],
+    "hide": [".visit-count"],
+    "block": ["https://api.example.org/*"],
+    "wait": 1000
+  }
 }
 ```
 
@@ -506,17 +520,49 @@ The manifest, with every key the kit reads (all but `origin`, `root` and
 - `chrome` — the pages `chrome-check.mjs` reads. A service that draws its
   chrome in code imports the functions (`contract`, `barFindings`,
   `footFindings`) and hands them what it renders.
+- `shots` — the pictures `shots.mjs` takes. `pages` is the list: `name` and
+  `path`, and for a row that differs — `widths`, `themes`, `lang`; a picture
+  is `<name>.<theme>.<width>.png`, a page may stand in several rows (the
+  light theme at every width, the dark one at 1280) and the same picture
+  twice is an error. Defaults, each overridden at the top of the key or in a
+  row: `widths` 375, 700 and 1280, `themes` `light` (also `dark`,
+  `high-contrast`), `lang` `ru-RU` (the `Accept-Language` the page is asked
+  with). `serve` — the folder `wrangler pages dev` serves, `root` by
+  default; `ready` — the path the tool waits for before the first picture,
+  `/robots.txt` by default. What would make two runs differ is named here,
+  not patched in the tool: `hide` — selectors hidden before the picture (a
+  counter, a clock, a value read from the reader's own machine), `block` —
+  URL patterns the page may not reach (a production API), `wait` —
+  milliseconds after load for a page that draws from a script (0–10000).
+  The tool itself stops animations, writes «v0.0.0» into `.v4-build`,
+  decodes every image and waits for the fonts. `host` — the name the page is
+  opened under, `shots.test` by default: not production, not `localhost`,
+  not a secure context, so no service worker registers; a page that needs
+  `crypto.subtle` says `"host": "localhost"`.
 
 ```
 node scripts/ds-sync.mjs --check        # CI, offline
 node scripts/ds-sync.mjs --write        # the weekly workflow, or by hand after a release here
 node scripts/ds-lint.mjs                # CI
 node scripts/chrome-check.mjs           # CI
+node scripts/shots.mjs --out .shots     # every picture; --only home, --list, --base http://localhost:8788
 ```
 
 `ds-sync.mjs` renews itself: it is one of the files it syncs. The first copy
 is taken by hand — `curl -o scripts/ds-sync.mjs https://s.morgunov.tech/kit/v1/ds-sync.mjs`
 — and `--write` fills in the hashes.
+
+`shots.mjs` needs Node 22 or later, a Chrome (`CHROME` names the binary when it is not
+where the system keeps it) and `npx` for wrangler — nothing is installed
+into the service. The pictures land in `.shots/` (git-ignored) or where
+`--out` says; a folder that exists is never emptied. In CI a workflow of the
+service runs it on every pull request and hands the folder to
+[Argos](https://argos-ci.com), which shows what moved; the Argos project and
+its GitHub App are created by the service's owner, and without them the
+pictures are still kept as the run's artifact. Fonts are drawn differently
+on a Mac and on a runner: pictures are compared with pictures from the same
+machine, never across the two. Every kit copy stands in the service's
+`sonar.exclusions` — SonarCloud reads the whole repository.
 
 `edge.js` decides three things for every service, so that none decides them
 alone again. **The technical host** (`<project>.pages.dev`) is matched by its
