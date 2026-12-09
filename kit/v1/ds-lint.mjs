@@ -55,34 +55,58 @@ export const WEIGHTS = ['400', '500', '600', 'var(--v4-label-weight)', 'inherit'
 export const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/u;
 
 const GROUPING = /^@(media|supports|container|layer)\b/;
-/** The statement at-rules a prelude starts with: `@…;`, a `;` inside a quoted string left alone. */
-const STATEMENTS = /^(?:\s*@(?:[^{};"']|"[^"]*"|'[^']*')*;)+/;
+
+/**
+ * A text cut at every `sep` that stands outside parentheses and quoted strings: the commas of a
+ * selector list (`:is(:focus-within, :hover)` stays whole), the semicolons of a block or of the
+ * statements before one (`url(data:image/png;base64,…)` stays whole).
+ * @param {string} text
+ * @param {string} sep one character
+ * @returns {string[]}
+ */
+export function splitTop(text, sep) {
+  const parts = [];
+  let depth = 0;
+  let quote = '';
+  let cur = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === '\\' && i + 1 < text.length) cur += text[i++];
+      else if (ch === quote) quote = '';
+    } else if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    else if (ch === sep && depth === 0) {
+      parts.push(cur);
+      cur = '';
+      continue;
+    }
+    cur += text[i];
+  }
+  parts.push(cur);
+  return parts;
+}
+
+/** A prelude without the statement at-rules it starts with (`@layer reset, page;`, `@import url("a.css");`). */
+const withoutStatements = (prelude) => {
+  const parts = splitTop(prelude, ';');
+  let n = 0;
+  while (n < parts.length - 1 && /^\s*@/.test(parts[n])) n++;
+  return parts.slice(n).join(';');
+};
 
 /**
  * A stylesheet as a flat list of rules: comments dropped, a rule inside @media (@supports,
  * @container, @layer) keeps the query as its `media`, @keyframes and @font-face are skipped.
- * A selector list is split at its top-level commas only (`:is(:focus-within, :hover)` stays
- * whole). Enough for the layer and the pages built on it; not a CSS parser.
+ * A selector list is split at its top-level commas and a block at its top-level semicolons
+ * (splitTop). Enough for the layer and the pages built on it; not a CSS parser.
  * @param {string} css
  * @returns {Array<{ media: string, selectors: string[], decls: Record<string, string> }>}
  */
 export function parseCss(css) {
   const out = [];
-  const split = (list) => {
-    const parts = [];
-    let depth = 0;
-    let cur = '';
-    for (const ch of list) {
-      if (ch === '(') depth++;
-      if (ch === ')') depth--;
-      if (ch === ',' && depth === 0) {
-        parts.push(cur.trim());
-        cur = '';
-      } else cur += ch;
-    }
-    parts.push(cur.trim());
-    return parts;
-  };
+  const split = (list) => splitTop(list, ',').map((part) => part.trim());
   const walk = (text, media) => {
     let i = 0;
     for (let open = text.indexOf('{', i); open >= 0; open = text.indexOf('{', i)) {
@@ -91,12 +115,12 @@ export function parseCss(css) {
       for (; depth > 0 && j < text.length; j++) depth += text[j] === '{' ? 1 : text[j] === '}' ? -1 : 0;
       // A statement at-rule before the block (`@layer reset, page;`, `@import url("a.css");`) is
       // not a part of its prelude: left in, `@layer a; .x` would be walked as a grouping block.
-      const prelude = text.slice(i, open).replace(STATEMENTS, '').trim().replace(/\s+/g, ' ');
+      const prelude = withoutStatements(text.slice(i, open)).trim().replace(/\s+/g, ' ');
       const body = text.slice(open + 1, j - 1);
       if (GROUPING.test(prelude)) walk(body, media ? `${media} ${prelude}` : prelude);
       else if (!prelude.startsWith('@')) {
         const decls = {};
-        for (const d of body.split(';')) {
+        for (const d of splitTop(body, ';')) {
           const k = d.indexOf(':');
           if (k > 0) decls[d.slice(0, k).trim()] = d.slice(k + 1).trim().replace(/\s+/g, ' ');
         }
@@ -134,12 +158,14 @@ export function lintCss(css, file, options = {}) {
   // Every family a selector is given, mono or not: the place of the rule in the file and whether
   // the declaration is !important — what decides which family of several rules is drawn.
   // `inherit`, `unset` and `revert` give none: the family is then the parent's, which a
-  // stylesheet read alone cannot know, so the selector's other declarations still stand.
+  // stylesheet read alone cannot know (`unknown`). Such a declaration still takes its place in
+  // the cascade: where it wins, a sans it overrides no longer answers for the text.
   const important = (value) => /!\s*important$/i.test(value || '');
   const families = new Map();
   rules.forEach((r, at) => {
-    if (!('font-family' in r.decls) || NO_FAMILY.test(bare(r.decls['font-family']).trim())) return;
-    const given = { at, important: important(r.decls['font-family']), mono: isMono(r.decls), media: r.media || '' };
+    if (!('font-family' in r.decls)) return;
+    const unknown = NO_FAMILY.test(bare(r.decls['font-family']).trim());
+    const given = { at, important: important(r.decls['font-family']), mono: !unknown && isMono(r.decls), unknown, media: r.media || '' };
     for (const s of r.selectors) families.set(s, [...(families.get(s) || []), given]);
   });
   // The one the cascade draws among `given`: an !important declaration over a plain one, else
@@ -150,14 +176,27 @@ export function lintCss(css, file, options = {}) {
   // not take the mono away outside it. So the cascade is resolved once with the conditions of
   // the caps rule alone, and once more with each other condition the selector is given a
   // family under.
+  // Two chains that can never hold together: each names one medium, `print` or `screen`, and
+  // they differ. Nothing else about a query is read — a list, a `not` or a feature alone names
+  // no medium, and such conditions are taken as able to hold at once.
+  const medium = (chain) => {
+    for (const [, query] of chain.matchAll(/@media\s+([^@]*)/gi)) {
+      const one = query.includes(',') ? null : /^(?:only\s+)?(print|screen)\b/i.exec(query.trim());
+      if (one) return one[1].toLowerCase();
+    }
+    return null;
+  };
+  const apart = (a, b) => Boolean(medium(a) && medium(b) && medium(a) !== medium(b));
   const monoCaps = (s, media) => {
     const given = families.get(s) || [];
     // A family holds under a chain of conditions when its own chain is that one or encloses it:
     // parseCss joins a nested at-rule to the ones around it with a space, so the chain goes on
     // with ` @` — `@media screen` encloses `@media screen @supports (…)`, not `@media screen , print`.
     const under = (f, chain) => f.media === '' || f.media === chain || chain.startsWith(`${f.media} @`);
-    const others = new Set(given.filter((f) => !under(f, media)).map((f) => f.media));
-    return [media, ...others].some((also) => winner(given.filter((f) => under(f, media) || under(f, also)))?.mono);
+    const others = new Set(given.filter((f) => !under(f, media) && !apart(f.media, media)).map((f) => f.media));
+    // Where the winner is the parent's family, the text may be any mono the selector was given.
+    const drawnMono = (set) => { const win = winner(set); return Boolean(win && (win.unknown ? set.some((f) => f.mono) : win.mono)); };
+    return [media, ...others].some((also) => drawnMono(given.filter((f) => under(f, media) || under(f, also))));
   };
   rules.forEach((r, at) => {
     const d = r.decls;
@@ -189,7 +228,8 @@ export function lintCss(css, file, options = {}) {
         // The caps are drawn in the family that wins the cascade among every rule of the same
         // selector — the caps rule's own, an earlier one, a later one: a mono that a later sans
         // overrides wherever the caps apply is not a finding, a mono left standing by
-        // `font-family: inherit`, or outside the @media of the sans, is.
+        // `font-family: inherit` (also one that undoes that sans), or outside the @media of the
+        // sans, is.
         // Cascade layers are not read (parseCss keeps a rule's @media, not its @layer): a page's
         // own stylesheet in the family has none, and the layer's files are not linted.
         for (const s of r.selectors) {

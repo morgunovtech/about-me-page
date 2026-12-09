@@ -3,7 +3,7 @@
 // site's stylesheet keep the rules is the first test of «8. one voice» in composition.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EMOJI, SIZES, WEIGHTS, findings, lintCss, lintText, parseCss } from '../kit/v1/ds-lint.mjs';
+import { EMOJI, SIZES, WEIGHTS, findings, lintCss, lintText, parseCss, splitTop } from '../kit/v1/ds-lint.mjs';
 
 test('parseCss: a flat list of rules, a query kept as `media`, @keyframes and @font-face skipped', () => {
   const css = `/* a { color: red } */
@@ -125,6 +125,47 @@ test('caps in a rule that sets a sans family itself are not «mono in one rule a
   assert.deepEqual(lintCss(`.a { font-family: var(--v4-sans) !important; text-transform: uppercase } ${mono}`, 'x.css'), []);
   assert.deepEqual(lintCss(`.a { font-family: var(--v4-sans) !important; text-transform: uppercase } .a { font-family: var(--v4-mono) !important }`, 'x.css'), found);
   assert.deepEqual(lintCss(`${caps} .b { font-family: var(--v4-mono) }`, 'x.css'), [], 'another selector');
+});
+
+// The review of about-me-page#165: `inherit` takes its place in the cascade. A sans that a later
+// `inherit` beats answers for nothing — the caps may be the parent's mono.
+test('mono caps: a sans that a later `inherit` beats suppresses nothing', () => {
+  const found = ['x.css: .a is mono in one rule and caps in another'];
+  const chain = (sans, inherit) => `.p { font-family: monospace } .a { font-family: monospace } .a { font-family: sans-serif${sans} } .a { font-family: inherit${inherit} } .a { text-transform: uppercase }`;
+  assert.deepEqual(lintCss(chain('', ''), 'x.css'), found, 'the later inherit undoes the sans');
+  assert.deepEqual(lintCss(chain(' !important', ''), 'x.css'), [], 'a plain inherit does not beat an !important sans');
+  assert.deepEqual(lintCss(chain(' !important', ' !important'), 'x.css'), found);
+  assert.deepEqual(lintCss('.a { font-family: monospace } .a { font-family: inherit } .a { font-family: sans-serif } .a { text-transform: uppercase }', 'x.css'), [], 'an inherit before the sans is beaten by it');
+  assert.deepEqual(lintCss('.a { font-family: sans-serif } .a { font-family: revert-layer } .a { text-transform: uppercase }', 'x.css'), [], 'no mono of the selector: nothing to report');
+  // A family under `screen` says nothing about caps under `print`: the two never hold at once
+  // (the second review of about-me-page#165). A list of media, or a feature, may hold with either.
+  const print = '@media print { .a { font-family: monospace } .a { font-family: sans-serif; text-transform: uppercase } }';
+  assert.deepEqual(lintCss(`${print} @media screen { .a { font-family: inherit } }`, 'x.css'), []);
+  assert.deepEqual(lintCss(`${print} @media only screen and (min-width: 700px) { .a { font-family: monospace } }`, 'x.css'), []);
+  assert.deepEqual(lintCss(`${print} @media print { .a { font-family: inherit } }`, 'x.css'), found, 'the same medium');
+  assert.deepEqual(lintCss(`${print} @media screen, print { .a { font-family: inherit } }`, 'x.css'), found, 'a list holds with print');
+  assert.deepEqual(lintCss(`${print} @media (min-width: 700px) { .a { font-family: monospace } }`, 'x.css'), found, 'a feature holds with print');
+  assert.deepEqual(lintCss(`${print} @media not screen { .a { font-family: monospace } }`, 'x.css'), found, '`not` is not read');
+  // Under a query the inherit undoes the sans only there — and there the caps may be mono.
+  assert.deepEqual(lintCss('.a { font-family: monospace } .a { font-family: sans-serif } .a { text-transform: uppercase } @media print { .a { font-family: unset } }', 'x.css'), found);
+});
+
+test('a «;» inside parentheses or a string ends neither a statement nor a declaration', () => {
+  assert.deepEqual(splitTop('a;b(c;d);"e;f\\";g";\'h;i\'', ';'), ['a', 'b(c;d)', '"e;f\\";g"', "'h;i'"]);
+  assert.deepEqual(splitTop(':is(.a, .b) , .c', ','), [':is(.a, .b) ', ' .c']);
+  // FoundYou#128: the prelude lost everything up to «png;», the block was read as a plain rule
+  // and its 700 went unseen.
+  const supports = '@supports (background-image: url(data:image/png;base64,iVBORw0KGgo=)) { .x { font-weight: 700 } }';
+  assert.deepEqual(parseCss(supports), [{ media: '@supports (background-image: url(data:image/png;base64,iVBORw0KGgo=))', selectors: ['.x'], decls: { 'font-weight': '700' } }]);
+  assert.equal(lintCss(supports, 'x.css').length, 1);
+  assert.deepEqual(parseCss('@layer a, b; @supports (background: url(data:image/png;base64,AA==)) { .y { color: red } }').map((r) => r.selectors[0]), ['.y'], 'a statement before it is still dropped');
+  // The same «;» in a value: the declaration stays whole, so what follows it is still read.
+  assert.deepEqual(parseCss('.z { background: url(data:image/png;base64,AA==), linear-gradient(#fff, #000); font-weight: 700 }')[0].decls, {
+    background: 'url(data:image/png;base64,AA==), linear-gradient(#fff, #000)',
+    'font-weight': '700',
+  });
+  assert.deepEqual(lintCss('.z { background: url(data:image/png;base64,AA==), linear-gradient(#fff, #000) }', 'x.css').map((l) => /no gradients/.test(l)), [true]);
+  assert.deepEqual(parseCss('.q::after { content: "a;b"; color: red }')[0].decls, { content: '"a;b"', color: 'red' });
 });
 
 test('a service adds its own steps, a size of one selector, its round shapes', () => {
