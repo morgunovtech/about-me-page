@@ -344,16 +344,21 @@
     if (event.persisted) applyTheme(currentPreference());
   });
 
-  /* The language a reader picks in the menu is remembered: «lang-preference»
-     is the key this script writes and lang-init.js reads on «/», where it
-     outranks the browser's language. A link of the menu names its language in
-     hreflang; the address stays the language of the page it leads to. */
+  /* site-only:start — the language a reader picks in the menu is remembered
+     on this site alone: «lang-preference» is the key this handler writes and
+     lang-init.js reads on «/», where it outranks the browser's language. A
+     link of the menu names its language in hreflang; the address stays the
+     language of the page it leads to. The family's chrome.js stores no
+     language — a service keeps «the address is the language», and one that
+     wants «/» to follow its reader writes the key itself (ds/v1/USAGE.md,
+     «Language»). */
   document.addEventListener('click', (event) => {
     const target = event.target;
     const link = target && typeof target.closest === 'function' ? target.closest('a.v4-lang-link[hreflang]') : null;
     if (!link) return;
     try { localStorage.setItem('lang-preference', link.getAttribute('hreflang')); } catch (e) { /* not persisted */ }
   });
+  /* site-only:end */
 
   /* --- Anchor navigation (handles repeated clicks on same anchor) --- */
 

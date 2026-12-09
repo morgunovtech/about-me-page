@@ -13,17 +13,18 @@ const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/6
 
 /** Where the page at `path` ends up: the address it was moved to, null when it stayed. */
 function visit({ path = '/', search = '', hash = '', lang = 'ru', languages = ['ru-RU'], stored = null, storage = 'ok',
-  alternates = ALTERNATES, userAgent = UA, webdriver = false, language } = {}) {
+  alternates = ALTERNATES, userAgent = UA, webdriver = false, language, referrer = '' } = {}) {
   let moved = null;
   const links = Object.entries(alternates).map(([code, href]) => ({
     getAttribute: (name) => (name === 'hreflang' ? code : `${SITE}${href}`)
   }));
   const context = {
     URL,
-    location: { pathname: path, search, hash, href: `${SITE}${path}${search}${hash}`, replace: (to) => { moved = to; } },
+    location: { origin: SITE, pathname: path, search, hash, href: `${SITE}${path}${search}${hash}`, replace: (to) => { moved = to; } },
     navigator: { languages, language: language ?? (languages && languages[0]), userAgent, webdriver },
     document: {
       documentElement: { lang },
+      referrer,
       querySelectorAll: (selector) => { assert.equal(selector, 'link[rel="alternate"][hreflang]'); return links; }
     }
   };
@@ -45,6 +46,21 @@ test('on «/» the browser\'s language picks the page; a language the site lacks
   assert.equal(visit({ languages: ['en'], search: '?utm=x', hash: '#work' }), '/en/?utm=x#work', 'the query and the hash come along');
   // A site without an Uzbek page keeps an Uzbek browser on «/».
   assert.equal(visit({ languages: ['uz'], alternates: { ru: '/', en: '/en/', 'x-default': '/' } }), null);
+});
+
+test('a reader who came from a page of the site stays on «/»: the choice needs no storage', () => {
+  // The menu's link to the first language: an English browser, «/en/» → «/».
+  assert.equal(visit({ languages: ['en-US'], referrer: `${SITE}/en/` }), null);
+  assert.equal(visit({ languages: ['uz'], referrer: `${SITE}/uz/privacy?x=1#top` }), null);
+  // Another site, a search engine, no referrer, a broken one: the browser's language decides.
+  assert.equal(visit({ languages: ['en-US'], referrer: 'https://www.google.com/' }), '/en/');
+  assert.equal(visit({ languages: ['en-US'], referrer: 'https://tool.example.evil.test/en/' }), '/en/');
+  assert.equal(visit({ languages: ['en-US'], referrer: 'http://tool.example/en/' }), '/en/', 'another scheme is another origin');
+  assert.equal(visit({ languages: ['en-US'], referrer: '' }), '/en/');
+  assert.equal(visit({ languages: ['en-US'], referrer: 'not a url' }), '/en/');
+  // A remembered choice (a site that stores one) still outranks where the reader came from.
+  assert.equal(visit({ stored: 'en', languages: ['ru-RU'], referrer: `${SITE}/privacy` }), '/en/');
+  assert.equal(visit({ stored: 'ru', languages: ['en-US'], referrer: `${SITE}/en/` }), null);
 });
 
 test('the language picked in the menu outranks the browser\'s', () => {
@@ -101,11 +117,16 @@ test('the file is a plain script: one key, no network, nothing written', () => {
   assert.doesNotMatch(code, /morgunov|foundyou|fprint|good-pass/i);
 });
 
-test('chrome.js writes the key lang-init.js reads, on a click of a language link', () => {
+test('the site\'s script writes the key lang-init.js reads, on a click of a language link; chrome.js does not', () => {
+  const site = read('script.js');
+  const block = /document\.addEventListener\('click', \(event\) => \{\n    const target = event\.target;[\s\S]*?\n  \}\);/.exec(site);
+  assert.ok(block, 'script.js has the click handler of the language menu');
+  // The handler is this site's own (a site-only region): a service's chrome
+  // stores the theme and nothing else — its language is its address.
   const chrome = read('ds/v1/chrome.js');
-  const block = /document\.addEventListener\('click', \(event\) => \{\n    const target = event\.target;[\s\S]*?\n  \}\);/.exec(chrome);
-  assert.ok(block, 'chrome.js has the click handler of the language menu');
-  assert.ok(read('script.js').includes(block[0]), 'the site\'s own script is its source');
+  assert.ok(!chrome.includes(block[0]), 'the handler is cut from the family chrome');
+  assert.doesNotMatch(chrome, /lang-preference|lang-init/);
+  assert.deepEqual(chrome.match(/localStorage\.setItem\([^,]+,/g), ['localStorage.setItem(THEME_PREFERENCE_KEY,']);
   const run = (storage) => {
     let handler = null;
     vm.runInNewContext(block[0], { document: { addEventListener: (type, fn) => { assert.equal(type, 'click'); handler = fn; } }, localStorage: storage });

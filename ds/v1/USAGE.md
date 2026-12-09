@@ -14,9 +14,9 @@ License: the layer is MIT (© Semyon Morgunov, [LICENSE](../../LICENSE) in the r
 | `fonts.css` | `@font-face` for IBM Plex Sans (400/500/600, italic 400/600) + Mono (400/500) | yes |
 | `base.css` | reset, body/type defaults, `.sr-only`, `.skip-link` | yes |
 | `components.css` | top bar, service mark, language switch, theme switcher, buttons (`.v4-btn`), section heads, lists, prose, footer, focus ring, `.v4-root` shell | yes |
-| `chrome.js` | the behaviour of the bar: theme, the dropdown controller, the language picked in the menu (`lang-preference`), anchor navigation | yes — required with the service chrome |
+| `chrome.js` | the behaviour of the bar: theme, the dropdown controller, anchor navigation; it stores one key, `theme-preference` | yes — required with the service chrome |
 | `theme-init.js` | the theme before the first paint (`data-theme` from `theme-preference`) | yes — its text inline in `<head>`, or a copy served from the page's own origin |
-| `lang-init.js` | the language of `/`: the one picked in the menu (`lang-preference`), else the browser's — see «Language» | yes, on the page at `/` of a site with more than one language — a copy served from the page's own origin |
+| `lang-init.js` | the language of `/`: the browser's, unless the reader came from a page of the same site — see «Language» | yes, on the page at `/` of a site with more than one language — a copy served from the page's own origin |
 
 Next to the layer stands the **family kit**, `/kit/v1/`: the tools a service's
 CI runs (`ds-sync.mjs`, `ds-lint.mjs`, `chrome-check.mjs`) and what its
@@ -122,12 +122,20 @@ language. There, and only there, `lang-init.js` moves the reader to the page in
 their language (owner, 2026-12-09: a reader with an English browser must not be
 met in Russian):
 
-1. the language they picked in the menu — the `lang-preference` key of
-   `localStorage`, written by `chrome.js` on a click of a `.v4-lang-link` (its
-   `hreflang`); a reader who picked Russian stays on `/`;
+1. a reader who came from a page of the same site stays — they followed a link
+   to `/`, the menu's link to the first language, so `/` is their choice. The
+   script compares `document.referrer` with the page's origin; nothing is
+   stored;
 2. else the first language of the browser (`navigator.languages`) the page has
    an `hreflang` line for;
 3. else nothing: `/` is the `x-default`.
+
+A service stores no language (owner, 2026-12-09: Found You, Fingerprint and
+Good Pass keep the theme and nothing else): `chrome.js` writes one key,
+`theme-preference`. The price: the choice holds while the reader follows links,
+and `/` opened from a bookmark follows the browser again. Rule 1 needs the
+referrer the site's own pages send, so the `Referrer-Policy` of a service is
+`same-origin` or `strict-origin-when-cross-origin`, never `no-referrer`.
 
 `/en/` and `/uz/` are never moved from — a link to a language page opens that
 language. A crawler and a driven browser (`navigator.webdriver`, a bot's
@@ -149,10 +157,26 @@ address it has no pin `ds-sync` follows, so it must then be served
 `data-cfasync="false"` keeps Cloudflare's Rocket Loader, should
 it ever be switched on, from putting the move off. The page at `/` loads it; a
 template that also serves `/en/` may carry the tag — the script returns at once
-on any other address. `lang-preference` is the one key for the language in the
-whole family, next to `theme-preference`; a page with a menu of its own (not
-`chrome.js`) writes the same key on the same click. A page that lists what it
-stores names both keys.
+on any other address.
+
+### A site that remembers the choice (s.morgunov.tech)
+
+A site may keep the menu's choice, so that it holds for a bookmark too. Its own
+script — not `chrome.js` — writes the `hreflang` of the clicked language link
+under `lang-preference`, on every page that has the menu:
+
+```js
+document.addEventListener('click', (event) => {
+  const link = event.target && event.target.closest ? event.target.closest('a.v4-lang-link[hreflang]') : null;
+  if (!link) return;
+  try { localStorage.setItem('lang-preference', link.getAttribute('hreflang')); } catch (e) { /* not persisted */ }
+});
+```
+
+`lang-init.js` reads that key before rules 1–3: a reader who picked Russian
+stays on `/`, one who picked English is moved to `/en/`. `lang-preference` is
+the one key for the language in the whole family, next to `theme-preference`; a
+page of such a site that lists what it stores names both keys.
 
 ## Service chrome (required for a family service)
 
@@ -223,11 +247,11 @@ look-alikes.
     </main>
 
     <footer class="v4-foot">
-      <span>morgunov.tech / service&nbsp;· 2026&nbsp;· <a class="v4-build" href="https://github.com/morgunovtech/SERVICE/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.20.0</a></span>
+      <span>morgunov.tech / service&nbsp;· 2026&nbsp;· <a class="v4-build" href="https://github.com/morgunovtech/SERVICE/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v4.20.1</a></span>
       <span class="v4-foot-privacy">Без cookies, трекеров и аналитики</span>
     </footer>
   </div>
-  <script defer src="https://s.morgunov.tech/ds/v1/chrome.js?v=ba57f476"></script>
+  <script defer src="https://s.morgunov.tech/ds/v1/chrome.js?v=95d19695"></script>
 </body>
 ```
 <!-- chrome:snippet:end -->
