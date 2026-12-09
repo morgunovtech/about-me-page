@@ -84,7 +84,18 @@ test('a value is compared without its !important and reported with it', () => {
 test('caps in a rule that sets a sans family itself are not «mono in one rule and caps in another»', () => {
   const mono = '.a { font-family: var(--v4-mono); font-size: 13px }';
   assert.deepEqual(lintCss(`${mono} .a { font-family: var(--v4-sans); text-transform: uppercase }`, 'x.css'), []);
-  assert.deepEqual(lintCss(`${mono} @media (max-width: 640px) { .a { font-family: inherit; text-transform: uppercase } }`, 'x.css'), []);
+  // `inherit` names no family: the parent's is unknown to a stylesheet read alone, and the mono
+  // the selector was given elsewhere still stands (about-me-page#163).
+  assert.deepEqual(lintCss(`${mono} @media (max-width: 640px) { .a { font-family: inherit; text-transform: uppercase } }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
+  for (const word of ['inherit', 'unset', 'revert', 'INHERIT !important']) {
+    assert.deepEqual(lintCss(`.p { font-family: monospace } .a { font-family: monospace } .a { font-family: ${word}; text-transform: uppercase }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another'], word);
+  }
+  assert.deepEqual(lintCss('.a { font-family: inherit; text-transform: uppercase }', 'x.css'), [], 'no mono anywhere');
+  // A mono that a later sans of the same selector overrides is not what the caps are drawn in,
+  // wherever the caps rule stands and whatever its priority (about-me-page#163).
+  assert.deepEqual(lintCss('.a { font-family: monospace } .a { font-family: sans-serif } .a { text-transform: uppercase !important }', 'x.css'), []);
+  assert.deepEqual(lintCss('.a { text-transform: uppercase } .a { font-family: monospace } .a { font-family: var(--v4-sans) }', 'x.css'), []);
+  assert.deepEqual(lintCss('.a { font-family: monospace !important } .a { font-family: sans-serif } .a { text-transform: uppercase }', 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
   // No family of its own: the mono of the other rule is what the caps are drawn in.
   assert.deepEqual(lintCss(`${mono} .a { text-transform: uppercase }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
   assert.match(lintCss(`${mono} .a { font-family: ui-monospace, monospace; text-transform: uppercase }`, 'x.css')[0], /caps are never mono/);
