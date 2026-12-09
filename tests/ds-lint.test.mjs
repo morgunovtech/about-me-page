@@ -84,7 +84,35 @@ test('a value is compared without its !important and reported with it', () => {
 test('caps in a rule that sets a sans family itself are not «mono in one rule and caps in another»', () => {
   const mono = '.a { font-family: var(--v4-mono); font-size: 13px }';
   assert.deepEqual(lintCss(`${mono} .a { font-family: var(--v4-sans); text-transform: uppercase }`, 'x.css'), []);
-  assert.deepEqual(lintCss(`${mono} @media (max-width: 640px) { .a { font-family: var(--v4-sans); text-transform: uppercase } }`, 'x.css'), [], 'the sans holds wherever the caps do');
+  // `inherit` names no family: the parent's is unknown to a stylesheet read alone, and the mono
+  // the selector was given elsewhere still stands (about-me-page#163).
+  assert.deepEqual(lintCss(`${mono} @media (max-width: 640px) { .a { font-family: inherit; text-transform: uppercase } }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
+  for (const word of ['inherit', 'unset', 'revert', 'INHERIT !important']) {
+    assert.deepEqual(lintCss(`.p { font-family: monospace } .a { font-family: monospace } .a { font-family: ${word}; text-transform: uppercase }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another'], word);
+  }
+  assert.deepEqual(lintCss('.a { font-family: inherit; text-transform: uppercase }', 'x.css'), [], 'no mono anywhere');
+  // A mono that a later sans of the same selector overrides is not what the caps are drawn in,
+  // wherever the caps rule stands and whatever its priority (about-me-page#163).
+  assert.deepEqual(lintCss('.a { font-family: monospace } .a { font-family: sans-serif } .a { text-transform: uppercase !important }', 'x.css'), []);
+  assert.deepEqual(lintCss('.a { text-transform: uppercase } .a { font-family: monospace } .a { font-family: var(--v4-sans) }', 'x.css'), []);
+  assert.deepEqual(lintCss('.a { font-family: monospace !important } .a { font-family: sans-serif } .a { text-transform: uppercase }', 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
+  // A family given under a condition holds only there: a sans inside @media leaves the mono
+  // caps outside it, a mono inside @media makes mono caps there.
+  const narrow = (rule) => `@media (max-width: 640px) { ${rule} }`;
+  assert.deepEqual(lintCss(`.a { font-family: monospace } .a { text-transform: uppercase } ${narrow('.a { font-family: sans-serif }')}`, 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
+  assert.deepEqual(lintCss(`.a { font-family: sans-serif } .a { text-transform: uppercase } ${narrow('.a { font-family: monospace }')}`, 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
+  // Caps that exist only under the condition are drawn in the family that wins under it.
+  assert.deepEqual(lintCss(`.a { font-family: monospace } ${narrow('.a { font-family: sans-serif; text-transform: uppercase }')}`, 'x.css'), []);
+  assert.deepEqual(lintCss(`.a { font-family: monospace } ${narrow('.a { font-family: sans-serif }')} ${narrow('.a { text-transform: uppercase }')}`, 'x.css'), []);
+  assert.deepEqual(lintCss(`.a { font-family: monospace } ${narrow(`.a { font-family: sans-serif } @supports (gap: 1px) { .a { text-transform: uppercase } }`)}`, 'x.css'), [], 'a condition inside the condition');
+  // Where the inner condition holds the outer one does too: its !important sans still wins.
+  assert.deepEqual(lintCss(`.a { font-family: sans-serif; text-transform: uppercase } ${narrow('.a { font-family: sans-serif !important } @supports (display: grid) { .a { font-family: monospace } }')}`, 'x.css'), [], 'the enclosing condition holds with the nested one');
+  assert.deepEqual(lintCss(`.a { font-family: sans-serif; text-transform: uppercase } ${narrow('.a { font-family: sans-serif } @supports (display: grid) { .a { font-family: monospace } }')}`, 'x.css'), ['x.css: .a is mono in one rule and caps in another'], 'a nested mono that wins there');
+  // A query that only starts with the text of another is its own condition, not one inside it.
+  for (const query of ['screen , print', 'screen, print', 'screen and (max-width: 640px)']) {
+    assert.deepEqual(lintCss(`.a { font-family: sans-serif; text-transform: uppercase } @media screen { .a { font-family: sans-serif !important } } @media ${query} { .a { font-family: monospace } }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another'], query);
+  }
+  assert.deepEqual(lintCss(`.a { font-family: sans-serif } ${narrow('.a { text-transform: uppercase }')} @media print { .a { font-family: monospace } }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another'], 'two conditions can hold at once');
   // No family of its own: the mono of the other rule is what the caps are drawn in.
   assert.deepEqual(lintCss(`${mono} .a { text-transform: uppercase }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
   assert.match(lintCss(`${mono} .a { font-family: ui-monospace, monospace; text-transform: uppercase }`, 'x.css')[0], /caps are never mono/);
@@ -99,28 +127,18 @@ test('caps in a rule that sets a sans family itself are not «mono in one rule a
   assert.deepEqual(lintCss(`${caps} .b { font-family: var(--v4-mono) }`, 'x.css'), [], 'another selector');
 });
 
-// morgunovtech/about-me-page#163 and the reviews of the services' sync PRs (FoundYou#128,
-// Fingerprint#75, good-pass#45): the cascade of a selector's families, read whole.
-test('mono caps: every family of the selector is weighed, and `inherit` settles nothing', () => {
+// The review of about-me-page#165: `inherit` takes its place in the cascade. A sans that a later
+// `inherit` beats answers for nothing — the caps may be the parent's mono.
+test('mono caps: a sans that a later `inherit` beats suppresses nothing', () => {
   const found = ['x.css: .a is mono in one rule and caps in another'];
-  // A sans between the mono and a caps rule without a family: the text is sans.
-  assert.deepEqual(lintCss('.a { font-family: monospace } .a { font-family: sans-serif } .a { text-transform: uppercase !important }', 'x.css'), []);
-  assert.deepEqual(lintCss('.a { font-family: monospace } .a { text-transform: uppercase !important }', 'x.css'), found, 'without the sans it is a finding still');
-  assert.deepEqual(lintCss('.a { font-family: sans-serif } .a { font-family: monospace } .a { text-transform: uppercase }', 'x.css'), found, 'the mono is the later one');
-  // `inherit` takes the parent's family, which this file cannot know: the mono stays a finding.
-  for (const word of ['inherit', 'unset', 'revert', 'revert-layer', 'inherit !important']) {
-    assert.deepEqual(lintCss(`.p { font-family: monospace } .a { font-family: monospace } .a { font-family: ${word}; text-transform: uppercase }`, 'x.css'), found, word);
-  }
-  assert.deepEqual(lintCss('.a { font-family: inherit; text-transform: uppercase }', 'x.css'), [], 'no mono of the selector: nothing to report');
-  // A sans that an `inherit` in turn beats answers for nothing: the caps may be the parent's mono.
   const chain = (sans, inherit) => `.p { font-family: monospace } .a { font-family: monospace } .a { font-family: sans-serif${sans} } .a { font-family: inherit${inherit} } .a { text-transform: uppercase }`;
   assert.deepEqual(lintCss(chain('', ''), 'x.css'), found, 'the later inherit undoes the sans');
   assert.deepEqual(lintCss(chain(' !important', ''), 'x.css'), [], 'a plain inherit does not beat an !important sans');
   assert.deepEqual(lintCss(chain(' !important', ' !important'), 'x.css'), found);
   assert.deepEqual(lintCss('.a { font-family: monospace } .a { font-family: inherit } .a { font-family: sans-serif } .a { text-transform: uppercase }', 'x.css'), [], 'an inherit before the sans is beaten by it');
-  // A sans under a query does not hold where the query does not: the mono outside it is drawn.
-  assert.deepEqual(lintCss('.a { font-family: monospace } .a { text-transform: uppercase } @media (max-width: 640px) { .a { font-family: sans-serif } }', 'x.css'), found);
-  assert.deepEqual(lintCss('@media print { .a { font-family: monospace } .a { font-family: sans-serif } } .a { text-transform: uppercase }', 'x.css'), [], 'the same query');
+  assert.deepEqual(lintCss('.a { font-family: sans-serif } .a { font-family: revert-layer } .a { text-transform: uppercase }', 'x.css'), [], 'no mono of the selector: nothing to report');
+  // Under a query the inherit undoes the sans only there — and there the caps may be mono.
+  assert.deepEqual(lintCss('.a { font-family: monospace } .a { font-family: sans-serif } .a { text-transform: uppercase } @media print { .a { font-family: unset } }', 'x.css'), found);
 });
 
 test('a «;» inside parentheses or a string ends neither a statement nor a declaration', () => {
