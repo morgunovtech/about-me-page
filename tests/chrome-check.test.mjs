@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { THEMES, barFindings, contract, elements, findings, footFindings, pageFindings, skeleton, slice, topVersion } from '../kit/v1/chrome-check.mjs';
+import { THEMES, barFindings, contract, elements, findings, footFindings, pageFindings, skeleton, slice, topVersion, tree } from '../kit/v1/chrome-check.mjs';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const usage = read('ds/v1/USAGE.md');
@@ -24,6 +24,11 @@ test('elements reads start tags and attributes; skeleton is the shape: classes, 
     { tag: 'a', attrs: { class: 'x y', href: '/p', 'data-on': '' } },
     { tag: 'br', attrs: {} },
   ]);
+  // tree: the same list with each element's parent; a void element and a «/>» hold nothing,
+  // an end tag closes the nearest open element of its name.
+  assert.deepEqual(tree('<div><img src=a><p>x<br>y</p><svg><path d="M0"/><circle r="1"></circle></svg></div><a>z</a>').map((n) => `${n.tag}<${n.parent}`),
+    ['div<-1', 'img<0', 'p<0', 'br<2', 'svg<0', 'path<4', 'circle<4', 'a<-1']);
+  assert.deepEqual(tree('<ul><li>1<li>2</ul><b>').map((n) => n.parent), [-1, 0, 1, -1], 'an unclosed <li> ends with its list');
   assert.deepEqual(skeleton('<ul class="l"><li>1</li><li>2</li><li class="on">3</li></ul><span>RU</span><p></p>'), ['ul.l', 'li', 'li.on', 'p']);
 });
 
@@ -55,6 +60,18 @@ test('the bar: what a service has got wrong is named', () => {
   one(bar.replace(' aria-controls="lang-menu"', ''), /the toggle of <div class="v4-dropdown v4-lang"> has no aria-controls/);
   one(bar.replace(' aria-controls="site-nav"', ''), /the toggle of <nav class="v4-nav v4-dropdown"> has no aria-controls/);
   assert.ok(barFindings(bar.replace('aria-controls="lang-menu"', 'aria-controls=""'), snippet).some((l) => /the toggle of <div class="v4-dropdown v4-lang"> has no aria-controls/.test(l)));
+  // The reviews of the services' sync PRs (FoundYou#128, good-pass#44): the toggle is the
+  // dropdown's first child with an aria-controls, as chrome.js takes it — not «the next tag».
+  // A sibling that names the panel before a button that does not: the handler lands on the span.
+  one(bar.replace('<button class="v4-bar-btn v4-nav-toggle" type="button" aria-controls="site-nav">', '<span aria-controls="site-nav"></span><button class="v4-bar-btn v4-nav-toggle" type="button">'),
+    /the toggle of <nav class="v4-nav v4-dropdown"> is a <span aria-controls="site-nav">, not its <button>/);
+  // A bare wrapper before the button changes nothing: chrome.js still finds the button.
+  assert.deepEqual(barFindings(bar.replace('<button class="v4-bar-btn v4-nav-toggle"', '<span></span><button class="v4-bar-btn v4-nav-toggle"'), snippet), []);
+  // An empty dropdown is not saved by what stands after it, and a panel's own child is no toggle.
+  const empty = bar.replace('<div class="v4-dropdown v4-theme">', '<div class="v4-dropdown v4-theme"></div><div>');
+  assert.ok(barFindings(empty, snippet).some((l) => /the toggle of <div class="v4-dropdown v4-theme"> has no aria-controls/.test(l)), barFindings(empty, snippet).join(' | '));
+  one(bar.replace(' aria-controls="lang-menu"', '').replace('<a class="v4-menu-item v4-lang-link" role="menuitemradio" aria-checked="true"', '<a class="v4-menu-item v4-lang-link" aria-controls="lang-menu" role="menuitemradio" aria-checked="true"'),
+    /the toggle of <div class="v4-dropdown v4-lang"> has no aria-controls/);
   one(bar.replace('<header class="v4-bar" id="top">', '<header class="v4-bar" id="top" style="position:sticky">'), /no style of the page's own/);
   one(bar.replace('aria-checked="false" href="/en/"', 'aria-checked="true" href="/en/"'), /exactly one language is checked/);
   // A class of the page's own, a missing switch, an own icon: the shape differs.

@@ -55,34 +55,58 @@ export const WEIGHTS = ['400', '500', '600', 'var(--v4-label-weight)', 'inherit'
 export const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/u;
 
 const GROUPING = /^@(media|supports|container|layer)\b/;
-/** The statement at-rules a prelude starts with: `@…;`, a `;` inside a quoted string left alone. */
-const STATEMENTS = /^(?:\s*@(?:[^{};"']|"[^"]*"|'[^']*')*;)+/;
+
+/**
+ * A text cut at every `sep` that stands outside parentheses and quoted strings: the commas of a
+ * selector list (`:is(:focus-within, :hover)` stays whole), the semicolons of a block or of the
+ * statements before one (`url(data:image/png;base64,…)` stays whole).
+ * @param {string} text
+ * @param {string} sep one character
+ * @returns {string[]}
+ */
+export function splitTop(text, sep) {
+  const parts = [];
+  let depth = 0;
+  let quote = '';
+  let cur = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === '\\' && i + 1 < text.length) cur += text[i++];
+      else if (ch === quote) quote = '';
+    } else if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    else if (ch === sep && depth === 0) {
+      parts.push(cur);
+      cur = '';
+      continue;
+    }
+    cur += text[i];
+  }
+  parts.push(cur);
+  return parts;
+}
+
+/** A prelude without the statement at-rules it starts with (`@layer reset, page;`, `@import url("a.css");`). */
+const withoutStatements = (prelude) => {
+  const parts = splitTop(prelude, ';');
+  let n = 0;
+  while (n < parts.length - 1 && /^\s*@/.test(parts[n])) n++;
+  return parts.slice(n).join(';');
+};
 
 /**
  * A stylesheet as a flat list of rules: comments dropped, a rule inside @media (@supports,
  * @container, @layer) keeps the query as its `media`, @keyframes and @font-face are skipped.
- * A selector list is split at its top-level commas only (`:is(:focus-within, :hover)` stays
- * whole). Enough for the layer and the pages built on it; not a CSS parser.
+ * A selector list is split at its top-level commas and a block at its top-level semicolons
+ * (splitTop). Enough for the layer and the pages built on it; not a CSS parser.
  * @param {string} css
  * @returns {Array<{ media: string, selectors: string[], decls: Record<string, string> }>}
  */
 export function parseCss(css) {
   const out = [];
-  const split = (list) => {
-    const parts = [];
-    let depth = 0;
-    let cur = '';
-    for (const ch of list) {
-      if (ch === '(') depth++;
-      if (ch === ')') depth--;
-      if (ch === ',' && depth === 0) {
-        parts.push(cur.trim());
-        cur = '';
-      } else cur += ch;
-    }
-    parts.push(cur.trim());
-    return parts;
-  };
+  const split = (list) => splitTop(list, ',').map((part) => part.trim());
   const walk = (text, media) => {
     let i = 0;
     for (let open = text.indexOf('{', i); open >= 0; open = text.indexOf('{', i)) {
@@ -91,12 +115,12 @@ export function parseCss(css) {
       for (; depth > 0 && j < text.length; j++) depth += text[j] === '{' ? 1 : text[j] === '}' ? -1 : 0;
       // A statement at-rule before the block (`@layer reset, page;`, `@import url("a.css");`) is
       // not a part of its prelude: left in, `@layer a; .x` would be walked as a grouping block.
-      const prelude = text.slice(i, open).replace(STATEMENTS, '').trim().replace(/\s+/g, ' ');
+      const prelude = withoutStatements(text.slice(i, open)).trim().replace(/\s+/g, ' ');
       const body = text.slice(open + 1, j - 1);
       if (GROUPING.test(prelude)) walk(body, media ? `${media} ${prelude}` : prelude);
       else if (!prelude.startsWith('@')) {
         const decls = {};
-        for (const d of body.split(';')) {
+        for (const d of splitTop(body, ';')) {
           const k = d.indexOf(':');
           if (k > 0) decls[d.slice(0, k).trim()] = d.slice(k + 1).trim().replace(/\s+/g, ' ');
         }
@@ -129,13 +153,18 @@ export function lintCss(css, file, options = {}) {
   const round = new Set(options.round ?? []);
   const rules = parseCss(css);
   const out = [];
-  // Where each selector is given a mono family: the place of the rule in the file and whether
-  // the declaration is !important — what decides which family of two rules is drawn.
+  // Every font-family a selector is given: the place of the rule in the file, whether the
+  // declaration is !important and the query it stands under — what decides which family of two
+  // rules is drawn — and what it names: a mono, a family of its own, or one this file cannot
+  // know (`inherit` takes the parent's, and the parent may be mono).
   const important = (value) => /!\s*important$/i.test(value || '');
-  const monoRules = new Map();
+  const families = new Map();
   rules.forEach((r, at) => {
-    if (!isMono(r.decls)) return;
-    for (const s of r.selectors) monoRules.set(s, [...(monoRules.get(s) || []), { at, important: important(r.decls['font-family']) }]);
+    if (!('font-family' in r.decls)) return;
+    const value = r.decls['font-family'];
+    const kind = isMono(r.decls) ? 'mono' : /^(inherit|unset|revert|revert-layer)$/i.test(bare(value)) ? 'unknown' : 'own';
+    const entry = { at, media: r.media, important: important(value), kind };
+    for (const s of r.selectors) families.set(s, [...(families.get(s) || []), entry]);
   });
   rules.forEach((r, at) => {
     const d = r.decls;
@@ -164,14 +193,20 @@ export function lintCss(css, file, options = {}) {
     if (isCaps(d)) {
       if (isMono(d)) out.push(`${where} — caps are never mono`);
       else {
-        // A family the caps rule sets itself is the one its caps are drawn in — unless a mono of
-        // the same selector wins the cascade: an !important one, or one later in the file.
+        // The caps of a selector are drawn in the family that wins its cascade. A mono of the
+        // same selector is a finding unless a family of the selector's own beats it: an
+        // !important one over a plain one, else the one later in the file — and only a family
+        // that holds wherever the mono does (no query, the mono's query, or the query of the
+        // caps rule itself). `inherit` beats nothing: what it draws is the parent's to say.
         // Cascade layers are not read (parseCss keeps a rule's @media, not its @layer): a page's
         // own stylesheet in the family has none, and the layer's files are not linted.
-        const own = 'font-family' in d ? important(d['font-family']) : null;
-        const wins = (mono) => own === null || (mono.important !== own ? mono.important : mono.at > at);
+        const beats = (f, mono) => (f.important !== mono.important ? f.important : f.at > mono.at);
         for (const s of r.selectors) {
-          if ((monoRules.get(s) || []).some(wins)) out.push(`${file}: ${s} is mono in one rule and caps in another`);
+          const all = families.get(s) || [];
+          const holds = (f, mono) => f.kind === 'own' && (f.media === '' || f.media === mono.media || f.media === r.media);
+          if (all.some((mono) => mono.kind === 'mono' && !all.some((f) => holds(f, mono) && beats(f, mono)))) {
+            out.push(`${file}: ${s} is mono in one rule and caps in another`);
+          }
         }
       }
     }

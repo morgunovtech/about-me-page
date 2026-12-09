@@ -349,9 +349,9 @@
      lang-init.js reads on «/», where it outranks the browser's language. A
      link of the menu names its language in hreflang; the address stays the
      language of the page it leads to. The family's chrome.js stores no
-     language — a service keeps «the address is the language», and one that
-     wants «/» to follow its reader writes the key itself (ds/v1/USAGE.md,
-     «Language»). */
+     language: a service keeps the theme alone, and its «/» follows the
+     browser unless the reader came from a page of the same site
+     (ds/v1/USAGE.md, «Language»). */
   document.addEventListener('click', (event) => {
     const target = event.target;
     const link = target && typeof target.closest === 'function' ? target.closest('a.v4-lang-link[hreflang]') : null;

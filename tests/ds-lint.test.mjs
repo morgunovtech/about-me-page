@@ -3,7 +3,7 @@
 // site's stylesheet keep the rules is the first test of «8. one voice» in composition.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EMOJI, SIZES, WEIGHTS, findings, lintCss, lintText, parseCss } from '../kit/v1/ds-lint.mjs';
+import { EMOJI, SIZES, WEIGHTS, findings, lintCss, lintText, parseCss, splitTop } from '../kit/v1/ds-lint.mjs';
 
 test('parseCss: a flat list of rules, a query kept as `media`, @keyframes and @font-face skipped', () => {
   const css = `/* a { color: red } */
@@ -84,7 +84,7 @@ test('a value is compared without its !important and reported with it', () => {
 test('caps in a rule that sets a sans family itself are not «mono in one rule and caps in another»', () => {
   const mono = '.a { font-family: var(--v4-mono); font-size: 13px }';
   assert.deepEqual(lintCss(`${mono} .a { font-family: var(--v4-sans); text-transform: uppercase }`, 'x.css'), []);
-  assert.deepEqual(lintCss(`${mono} @media (max-width: 640px) { .a { font-family: inherit; text-transform: uppercase } }`, 'x.css'), []);
+  assert.deepEqual(lintCss(`${mono} @media (max-width: 640px) { .a { font-family: var(--v4-sans); text-transform: uppercase } }`, 'x.css'), [], 'the sans holds wherever the caps do');
   // No family of its own: the mono of the other rule is what the caps are drawn in.
   assert.deepEqual(lintCss(`${mono} .a { text-transform: uppercase }`, 'x.css'), ['x.css: .a is mono in one rule and caps in another']);
   assert.match(lintCss(`${mono} .a { font-family: ui-monospace, monospace; text-transform: uppercase }`, 'x.css')[0], /caps are never mono/);
@@ -97,6 +97,42 @@ test('caps in a rule that sets a sans family itself are not «mono in one rule a
   assert.deepEqual(lintCss(`.a { font-family: var(--v4-sans) !important; text-transform: uppercase } ${mono}`, 'x.css'), []);
   assert.deepEqual(lintCss(`.a { font-family: var(--v4-sans) !important; text-transform: uppercase } .a { font-family: var(--v4-mono) !important }`, 'x.css'), found);
   assert.deepEqual(lintCss(`${caps} .b { font-family: var(--v4-mono) }`, 'x.css'), [], 'another selector');
+});
+
+// morgunovtech/about-me-page#163 and the reviews of the services' sync PRs (FoundYou#128,
+// Fingerprint#75, good-pass#45): the cascade of a selector's families, read whole.
+test('mono caps: every family of the selector is weighed, and `inherit` settles nothing', () => {
+  const found = ['x.css: .a is mono in one rule and caps in another'];
+  // A sans between the mono and a caps rule without a family: the text is sans.
+  assert.deepEqual(lintCss('.a { font-family: monospace } .a { font-family: sans-serif } .a { text-transform: uppercase !important }', 'x.css'), []);
+  assert.deepEqual(lintCss('.a { font-family: monospace } .a { text-transform: uppercase !important }', 'x.css'), found, 'without the sans it is a finding still');
+  assert.deepEqual(lintCss('.a { font-family: sans-serif } .a { font-family: monospace } .a { text-transform: uppercase }', 'x.css'), found, 'the mono is the later one');
+  // `inherit` takes the parent's family, which this file cannot know: the mono stays a finding.
+  for (const word of ['inherit', 'unset', 'revert', 'revert-layer', 'inherit !important']) {
+    assert.deepEqual(lintCss(`.p { font-family: monospace } .a { font-family: monospace } .a { font-family: ${word}; text-transform: uppercase }`, 'x.css'), found, word);
+  }
+  assert.deepEqual(lintCss('.a { font-family: inherit; text-transform: uppercase }', 'x.css'), [], 'no mono of the selector: nothing to report');
+  // A sans under a query does not hold where the query does not: the mono outside it is drawn.
+  assert.deepEqual(lintCss('.a { font-family: monospace } .a { text-transform: uppercase } @media (max-width: 640px) { .a { font-family: sans-serif } }', 'x.css'), found);
+  assert.deepEqual(lintCss('@media print { .a { font-family: monospace } .a { font-family: sans-serif } } .a { text-transform: uppercase }', 'x.css'), [], 'the same query');
+});
+
+test('a «;» inside parentheses or a string ends neither a statement nor a declaration', () => {
+  assert.deepEqual(splitTop('a;b(c;d);"e;f\\";g";\'h;i\'', ';'), ['a', 'b(c;d)', '"e;f\\";g"', "'h;i'"]);
+  assert.deepEqual(splitTop(':is(.a, .b) , .c', ','), [':is(.a, .b) ', ' .c']);
+  // FoundYou#128: the prelude lost everything up to «png;», the block was read as a plain rule
+  // and its 700 went unseen.
+  const supports = '@supports (background-image: url(data:image/png;base64,iVBORw0KGgo=)) { .x { font-weight: 700 } }';
+  assert.deepEqual(parseCss(supports), [{ media: '@supports (background-image: url(data:image/png;base64,iVBORw0KGgo=))', selectors: ['.x'], decls: { 'font-weight': '700' } }]);
+  assert.equal(lintCss(supports, 'x.css').length, 1);
+  assert.deepEqual(parseCss('@layer a, b; @supports (background: url(data:image/png;base64,AA==)) { .y { color: red } }').map((r) => r.selectors[0]), ['.y'], 'a statement before it is still dropped');
+  // The same «;» in a value: the declaration stays whole, so what follows it is still read.
+  assert.deepEqual(parseCss('.z { background: url(data:image/png;base64,AA==), linear-gradient(#fff, #000); font-weight: 700 }')[0].decls, {
+    background: 'url(data:image/png;base64,AA==), linear-gradient(#fff, #000)',
+    'font-weight': '700',
+  });
+  assert.deepEqual(lintCss('.z { background: url(data:image/png;base64,AA==), linear-gradient(#fff, #000) }', 'x.css').map((l) => /no gradients/.test(l)), [true]);
+  assert.deepEqual(parseCss('.q::after { content: "a;b"; color: red }')[0].decls, { content: '"a;b"', color: 'red' });
 });
 
 test('a service adds its own steps, a size of one selector, its round shapes', () => {

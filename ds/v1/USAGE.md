@@ -483,6 +483,31 @@ weekly sync PR like a stylesheet.
 | `edge.js` | for Pages Functions and Workers: `technicalHostRedirect`, `buildOf` / `withBuild` (the `X-Build` header), `sameOrigin`, `json`, `getOrHead`, `fetchWithTimeout`, `rateLimit`, `clientIp` | `functions/_lib/edge.js` |
 | `locale-page.js` | for the Pages Function of a language page (`/en/`, `/uz/`): the page at `/` with the `<head>` of that language — `<html lang>`, title, description, canonical, the `og:` and `twitter:` tags, the JSON-LD `description` — for readers that run no script (link previews, search engines, AI assistants). `pageIn(page)` is the Function; `localePage(html, page, rules)` is what a service's test runs over its page (`missing` names a tag the page lost); the words of the body stay in the service, handed over as `rules` | `functions/_lib/locale-page.js` |
 
+`locale-page.js` in a Function, in both forms. A page whose words are all set
+by its script needs the head only; a service that also serves the words of the
+body to a reader without JavaScript hands over rules of its own:
+
+```js
+// functions/en/index.js
+import { pageIn } from '../_lib/locale-page.js';
+const EN = { site: 'https://tool.example', lang: 'en', locale: 'en_US', title: '…', description: '…' };
+
+export const onRequest = pageIn(EN);
+// or, with the body:
+export const onRequest = pageIn(EN, { rules: ({ env, url, lang }) => bodyRules(lang) });
+```
+
+`rules` is called once per request with `{ env, url, lang }` and answers — at
+once or as a promise — a list of rules applied after the head's. A rule is
+`[what, where, the new text, optional]`: `where` is a RegExp and `the new text`
+a string or a replacer function, or `where` is a function `(html) => html` that
+answers `null` when it found nothing; a rule that found nothing is named in
+`missing` unless it is `optional`. When `rules` throws, rejects or answers
+nothing, the page goes out with the head of its language and the body it had:
+a failure of the service's own part never takes the page down. The service's
+test runs the same rules through `localePage(html, page, rules)` and fails on a
+name in `missing`.
+
 The manifest, with every key the kit reads (all but `origin`, `root` and
 `files` are optional):
 
