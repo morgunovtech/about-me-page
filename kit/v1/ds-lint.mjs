@@ -152,9 +152,10 @@ export function lintCss(css, file, options = {}) {
   // family under.
   const monoCaps = (s, media) => {
     const given = families.get(s) || [];
-    const always = (f) => f.media === '' || f.media === media || media.startsWith(`${f.media} `);
-    const others = new Set(given.filter((f) => !always(f)).map((f) => f.media));
-    return [null, ...others].some((also) => winner(given.filter((f) => always(f) || f.media === also))?.mono);
+    // A family holds under a chain of conditions when its own chain is that one or encloses it.
+    const under = (f, chain) => f.media === '' || f.media === chain || chain.startsWith(`${f.media} `);
+    const others = new Set(given.filter((f) => !under(f, media)).map((f) => f.media));
+    return [media, ...others].some((also) => winner(given.filter((f) => under(f, media) || under(f, also)))?.mono);
   };
   rules.forEach((r, at) => {
     const d = r.decls;
