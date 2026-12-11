@@ -2,6 +2,15 @@
 
 Reference for `CLAUDE.md`. Read it before changing a page, its sections, anchors, menu or copy; the rules that bind every task are in `CLAUDE.md`. Not served by the site (`BLOCKED` in `functions/_middleware.js`).
 
+## What the site is for
+
+The site does two jobs:
+
+1. Build trust in the owner as a product leader.
+2. Bring inbound leads of three kinds: into his own services (the products), into his paid services (consulting and partnerships), and job offers or leadership roles.
+
+The yardstick for any change: does it make the owner easier to find and more likely to receive an inbound offer (audience: Uzbekistan and Central Asia), with minimal time spent on tech.
+
 ## File structure
 
 ```
