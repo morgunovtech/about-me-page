@@ -52,9 +52,10 @@
  *   · lazy pictures are loaded and decoded, the fonts ready, before the shot; a picture that did
  *     not load fails the shot.
  *
- * Exit 1 when a shot failed. A page wider than its window is a warning. The pure functions are
- * exported for about-me-page tests/shots.test.mjs and for a caller that keeps its list in code
- * (`main(argv, { root, config })`); the CLI runs only when the file is executed.
+ * Exit 1 when a shot failed. A page wider than its window is a warning. The pure functions and
+ * the DevTools client are exported for about-me-page tests/shots.test.mjs and for a caller that
+ * keeps its list in code (`main(argv, { root, config })`); the CLI runs only when the file is
+ * executed.
  */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -305,8 +306,9 @@ async function startChrome(profile, host) {
 }
 
 // The DevTools protocol over one socket: send() answers with the result, once() waits for an
-// event of a session.
-function devtools(url) {
+// event of a session. Each waits `ms` at most: a browser that keeps the socket open but stops
+// answering fails the run with the command's name instead of hanging it until the job's limit.
+export function devtools(url, ms = 30000) {
   return new Promise((ok, fail) => {
     const ws = new WebSocket(url);
     const pending = new Map();
@@ -317,17 +319,25 @@ function devtools(url) {
         return new Promise((res, rej) => {
           if (ws.readyState !== WebSocket.OPEN) { rej(new Error(`${method}: the DevTools socket is closed`)); return; }
           const n = ++id;
-          pending.set(n, { res, rej, method });
+          const t = setTimeout(() => {
+            pending.delete(n);
+            rej(new Error(`${method}: no answer in ${ms} ms`));
+          }, ms);
+          pending.set(n, {
+            res: (v) => { clearTimeout(t); res(v); },
+            rej: (e) => { clearTimeout(t); rej(e); },
+            method,
+          });
           ws.send(JSON.stringify({ id: n, method, params, sessionId }));
         });
       },
-      once(method, sessionId, ms = 30000) {
+      once(method, sessionId, wait = ms) {
         return new Promise((res, rej) => {
           const w = { method, sessionId, res };
           const t = setTimeout(() => {
             waiting.splice(waiting.indexOf(w), 1);
-            rej(new Error(`no ${method} in ${ms} ms`));
-          }, ms);
+            rej(new Error(`no ${method} in ${wait} ms`));
+          }, wait);
           w.res = (v) => { clearTimeout(t); res(v); };
           waiting.push(w);
         });

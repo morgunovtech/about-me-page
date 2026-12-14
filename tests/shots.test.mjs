@@ -5,12 +5,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { HOST, THEMES, WIDTHS, chromeFlags, expand, hostOf, listOf, parseArgs, prepareSource, serveArgs, waitOf } from '../kit/v1/shots.mjs';
+import { HOST, THEMES, WIDTHS, chromeFlags, devtools, expand, hostOf, listOf, parseArgs, prepareSource, serveArgs, waitOf } from '../kit/v1/shots.mjs';
 import { SHOTS, matrix } from '../scripts/shots.mjs';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
@@ -140,6 +142,52 @@ test('a child is known to the cleanup from the moment it starts', () => {
   // wrangler and Chrome run detached: one that a signal misses outlives the script.
   assert.equal(kit.match(/spawned\.add\(child\)/g).length, kit.match(/= spawn\(/g).length);
   assert.equal(kit.match(/= spawn\(/g).length, 2);
+});
+
+// A browser stand-in on a local socket: it answers `Echo.answer` and keeps silent on anything else,
+// as a Chrome that stays connected but has stopped answering. Frames are short and unfragmented.
+function fakeChrome() {
+  const sockets = new Set();
+  const server = createServer();
+  server.on('upgrade', (req, socket) => {
+    sockets.add(socket);
+    const accept = createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+    socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+    socket.on('data', (buf) => {
+      if ((buf[0] & 0x0f) !== 1) return;
+      let len = buf[1] & 0x7f;
+      let at = 2;
+      if (len === 126) { len = buf.readUInt16BE(2); at = 4; }
+      const mask = buf.subarray(at, at + 4);
+      const body = Buffer.from(buf.subarray(at + 4, at + 4 + len).map((b, i) => b ^ mask[i % 4]));
+      const m = JSON.parse(body.toString());
+      if (m.method !== 'Echo.answer') return;
+      const out = Buffer.from(JSON.stringify({ id: m.id, result: { ok: true } }));
+      socket.write(Buffer.concat([Buffer.from([0x81, out.length]), out]));
+    });
+    socket.on('error', () => {});
+  });
+  return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok({
+    url: `ws://127.0.0.1:${server.address().port}/`,
+    close() { for (const s of sockets) s.destroy(); server.close(); },
+  })));
+}
+
+test('a DevTools command gets a deadline: silence fails it by name, an answer clears its timer', async () => {
+  const chrome = await fakeChrome();
+  const cdp = await devtools(chrome.url, 200);
+  try {
+    const timers = () => process.getActiveResourcesInfo().filter((r) => r === 'Timeout').length;
+    await assert.rejects(cdp.send('Page.captureScreenshot'), /^Error: Page\.captureScreenshot: no answer in 200 ms$/);
+    const before = timers();
+    assert.deepEqual(await cdp.send('Echo.answer'), { ok: true });
+    assert.equal(timers(), before);
+    // once() keeps its own limit, the same one by default.
+    await assert.rejects(cdp.once('Page.loadEventFired', 'S1'), /no Page\.loadEventFired in 200 ms/);
+  } finally {
+    cdp.close();
+    chrome.close();
+  }
 });
 
 test('the CLI reads the `shots` key of ds.json: --list names the pictures, a bad manifest is an error', () => {
