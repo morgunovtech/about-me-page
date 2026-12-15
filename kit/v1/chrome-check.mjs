@@ -269,8 +269,7 @@ export function pageFindings(html, contractHtml, options = {}) {
   const bar = /<header\b[^>]*\bclass="v4-bar"[\s\S]*?<\/header>/.exec(body)?.[0];
   if (bar) out.push(...barFindings(bar, contractHtml, options));
   const foot = /<footer\b[^>]*\bclass="v4-foot"[\s\S]*?<\/footer>/.exec(body)?.[0];
-  const head = html.search(/<body[\s>]/);
-  const lang = tree(head < 0 ? html : html.slice(0, head)).find((n) => n.tag === 'html')?.attrs.lang;
+  const lang = tree(html).find((n) => n.tag === 'html')?.attrs.lang;
   if (foot) out.push(...footFindings(foot, { ...options, lang: options.lang ?? lang }));
   if (!/<script\b(?=[^>]*\bdefer\b)[^>]*\bsrc="[^"]*chrome\.js(?:\?v=[0-9a-z]+)?"/.test(html)) out.push('chrome.js is not loaded (a <script defer src="…chrome.js">)');
   return out;

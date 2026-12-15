@@ -125,6 +125,8 @@ test('a page: the language of the thanks link is the <html lang>, however it is 
     assert.ok(pageFindings(page(open), snippet).some((l) => /s\.morgunov\.tech\/en\/thanks/.test(l)), open);
   }
   assert.ok(!pageFindings(page('<html lang="ru">'), snippet).some((l) => /thanks/.test(l)));
+  // A comment that names <body> before <html> does not hide the language.
+  assert.ok(pageFindings(`<!-- v4-page goes on <body> below -->\n${page('<html lang="en">')}`, snippet).some((l) => /s\.morgunov\.tech\/en\/thanks/.test(l)));
 });
 
 test('a page: the order of the shell, the class of <body>, chrome.js', () => {
