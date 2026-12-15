@@ -50,7 +50,8 @@ const PAUSE = 1300; // ms between requests: under 50 a minute
 
 const CYR = /[\u0400-\u04ff]/;
 // A tag has a name right after «<» or «</»: «Число < 10 и > 2» is text, not a tag.
-const TAG = /(<\/?[a-zA-Z][\w-]*(?:[^<>"']|"[^"]*"|'[^']*')*>)/;
+// The name ends at a space, «/» or «>», so the name and the attributes never compete (linear).
+const TAG = /(<\/?[a-zA-Z][\w-]*(?:[\s/](?:[^<>"']|"[^"]*"|'[^']*')*)?>)/;
 const nameOf = (tag) => (/^<\/?([a-zA-Z][\w-]*)/.exec(tag) || [])[1]?.toLowerCase() || '';
 const VOID = new Set(['br', 'wbr', 'img', 'input', 'meta', 'link', 'hr', 'source']);
 
@@ -163,7 +164,7 @@ export function standIns(ru) {
   // Text is escaped only when it goes as HTML (a stand-in in it) and was not HTML already.
   const escape = originals.length && !html;
   const text = pieces.map(([bit, isText]) => (isText && escape ? escapeText(bit) : bit)).join('');
-  return { text, format: originals.length ? 'html' : null, originals, kinds, closes: closes.sort(), html };
+  return { text, format: originals.length ? 'html' : null, originals, kinds, closes: closes.sort((a, b) => a.localeCompare(b)), html };
 }
 
 /** Tilmoch's answer with the real tags and placeholders back. Every stand-in must come back once. */
@@ -186,7 +187,7 @@ export function restore(uz, { format, originals, kinds = [], closes = [], html }
   });
   if (seen.size !== originals.length) throw new Error(`tilmoch: the translation of «${plain(ru, 80)}» lost a tag or a placeholder`);
   // An HTML string gets back exactly its closing tags (a plain one may have none: the check below).
-  const closed = [...out.matchAll(/<\/([a-zA-Z][\w-]*)\s*>/g)].map((m) => m[1].toLowerCase()).sort();
+  const closed = [...out.matchAll(/<\/([a-zA-Z][\w-]*)\s*>/g)].map((m) => m[1].toLowerCase()).sort((a, b) => a.localeCompare(b));
   if (!plainText && closed.join() !== closes.join()) throw new Error(`tilmoch: the translation of «${plain(ru, 80)}» lost or added a closing tag`);
   // A string that was plain text keeps no tag of the translator's and none of its entities.
   if (plainText) {
