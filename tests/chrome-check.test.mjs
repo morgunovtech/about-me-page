@@ -86,14 +86,25 @@ test('the bar: what a service has got wrong is named', () => {
   assert.ok(barFindings(bar.replace('class="v4-nav v4-dropdown"', 'class="site-nav"'), snippet).some((l) => /<nav class="v4-nav v4-dropdown">/.test(l)));
 });
 
-test('the footer: the line with the build mark, up to two own links, the plate — and nothing else', () => {
+test('the footer: the line with the build mark, the thanks link, up to two own links, the plate — and nothing else', () => {
   assert.deepEqual(footFindings(foot, { version: /v(\d+\.\d+\.\d+)<\/a>/.exec(foot)[1] }), []);
-  const own = foot.replace('</a></span>', '</a>&nbsp;· <a href="/thanks">Спасибо</a>&nbsp;· <a href="/privacy">Приватность</a></span>');
+  const own = foot.replace('</a></span>', '</a>&nbsp;· <a href="/uses">Как устроено</a>&nbsp;· <a href="/privacy">Приватность</a></span>');
   assert.deepEqual(footFindings(own), []);
   // The year a script fills in, and the plate as a link to where the promise is explained.
   assert.deepEqual(footFindings(foot.replace('2026', '<span data-year>2026</span>').replace('<span class="v4-foot-privacy">Без cookies, трекеров и аналитики</span>', '<a class="v4-foot-privacy" href="/privacy">Без cookies</a>')), []);
   const has = (html, pattern, options) => assert.ok(footFindings(html, options).some((l) => pattern.test(l)), `${pattern}: ${footFindings(html, options).join(' | ')}`);
   has(own.replace('</a></span>', '</a>&nbsp;· <a href="/x">x</a></span>'), /3 links of the page's own in the footer; the slot holds two/);
+  // The family's thanks link (#174): right after the build mark, to the page of the reader's language.
+  const ruThanks = 'https://s.morgunov.tech/thanks';
+  const enThanks = 'https://s.morgunov.tech/en/thanks';
+  assert.ok(foot.includes(`<a href="${ruThanks}">`));
+  has(foot.replace(/&nbsp;· <a href="https:\/\/s\.morgunov\.tech\/thanks">[^<]*<\/a>/, ''), /the link after the build mark is the family's «say thanks or report a bug»/);
+  has(foot.replace(ruThanks, '/thanks'), /the link after the build mark is the family's/);
+  has(foot, /<a href="https:\/\/s\.morgunov\.tech\/en\/thanks">/, { lang: 'en' });
+  assert.deepEqual(footFindings(foot.replace(ruThanks, enThanks), { lang: 'en-GB' }), []);
+  assert.deepEqual(footFindings(foot.replace(ruThanks, enThanks), { lang: 'uz' }), []);
+  assert.deepEqual(footFindings(foot, { lang: 'uz' }), []);
+  has(foot.replace(`<a href="${ruThanks}">`, `<a class="x" href="${ruThanks}">`), /the link after the build mark/);
   has(foot, /the build mark reads v\d+\.\d+\.\d+; the top entry of the changelog is v0\.0\.1/, { version: '0.0.1' });
   has(foot.replace(/>v\d+\.\d+\.\d+</, '>abc1234<'), /the build mark reads «abc1234», not vX\.Y\.Z/);
   has(foot.replace('/blob/main/CHANGELOG.md', '/releases'), /leads to the repository's CHANGELOG\.md on GitHub/);

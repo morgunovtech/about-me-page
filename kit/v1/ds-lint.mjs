@@ -32,9 +32,9 @@
  * Node >= 22, ESM, no deps. The pure functions are exported for about-me-page
  * tests/ds-lint.test.mjs and for the origin's own composition tests.
  */
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 /** The type scale of USAGE.md: caption (the tokens), data, secondary line, text, item title, section title, page title. */
 export const SIZES = [
@@ -316,7 +316,22 @@ function main() {
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+/**
+ * True when Node was started on this file. Both sides go through realpath:
+ * Node resolves symlinks in import.meta.url and keeps argv[1] as typed, so a
+ * run by a linked path (a linked checkout, /tmp on macOS) would otherwise
+ * skip main and exit 0 without checking anything (about-me-page#168).
+ */
+function isMain() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
   try {
     process.exit(main());
   } catch (err) {

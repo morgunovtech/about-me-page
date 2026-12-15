@@ -58,11 +58,11 @@
  * executed.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 /** The name the pages are asked by unless the config names another; Chrome is told it is this machine. */
 export const HOST = 'shots.test';
@@ -511,7 +511,22 @@ export async function main(argv, given = {}) {
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+/**
+ * True when Node was started on this file. Both sides go through realpath:
+ * Node resolves symlinks in import.meta.url and keeps argv[1] as typed, so a
+ * run by a linked path (a linked checkout, /tmp on macOS) would otherwise
+ * skip main and exit 0 without checking anything (about-me-page#168).
+ */
+function isMain() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
   main(process.argv.slice(2)).then(
     (code) => process.exit(code),
     (e) => { console.error(`✗ ${e instanceof Error ? e.message : e}`); process.exit(1); },
