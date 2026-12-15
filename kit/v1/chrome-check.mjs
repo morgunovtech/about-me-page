@@ -333,11 +333,14 @@ function main() {
 // not in argv[1] (about-me-page#168). No argv[1] throws, and that is «no».
 const isMain = () => { try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } };
 
-if (isMain()) {
+// A crash is a finding too: exit 1 with its message, never a green 0.
+const run = () => {
   try {
-    process.exit(main());
+    return main();
   } catch (err) {
     console.error(err instanceof Error ? err.message : err);
-    process.exit(1);
+    return 1;
   }
-}
+};
+
+if (isMain()) process.exit(run());
