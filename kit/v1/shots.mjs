@@ -58,11 +58,11 @@
  * executed.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 /** The name the pages are asked by unless the config names another; Chrome is told it is this machine. */
 export const HOST = 'shots.test';
@@ -511,7 +511,11 @@ export async function main(argv, given = {}) {
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Run from the command line? Real paths on both sides: Node resolves symlinks in import.meta.url,
+// not in argv[1] (about-me-page#168). No argv[1] throws, and that is «no».
+const isMain = () => { try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } };
+
+if (isMain()) {
   main(process.argv.slice(2)).then(
     (code) => process.exit(code),
     (e) => { console.error(`✗ ${e instanceof Error ? e.message : e}`); process.exit(1); },

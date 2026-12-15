@@ -365,6 +365,10 @@ async function main(argv) {
   return 0;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Run from the command line? Real paths on both sides: Node resolves symlinks in import.meta.url,
+// not in argv[1] (about-me-page#168). No argv[1] throws, and that is «no».
+const isMain = () => { try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } };
+
+if (isMain()) {
   process.exitCode = await main(process.argv.slice(2));
 }
