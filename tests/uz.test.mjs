@@ -7,7 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { build, prepare, apostrophes, plain, loadMemory, SRC, OUT } from '../scripts/translate-uz.mjs';
+import { build, prepare, loadMemory, SRC, OUT } from '../scripts/translate-uz.mjs';
+import { apostrophes, plain } from '../kit/v1/tilmoch.mjs';
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const page = read(OUT);
@@ -131,8 +132,9 @@ test('what Tilmoch answers reaches the log as one plain line: no line break, no 
   assert.equal(plain(undefined), 'undefined');
   assert.equal(plain(402), '402');
   // The sinks: the answer's body and the message of whatever main() caught.
+  // The client is the kit's since v4.23.0 (kit/v1/tilmoch.mjs, tests/tilmoch.test.mjs).
+  assert.match(read('kit/v1/tilmoch.mjs'), /Tilmoch answered \$\{r\.status\}: \$\{plain\(await r\.text\(\)\)\}/);
   const src = read('scripts/translate-uz.mjs');
-  assert.match(src, /Tilmoch answered \$\{r\.status\}: \$\{plain\(await r\.text\(\)\)\}/);
   const logged = [...src.matchAll(/console\.(?:error|log)\(([^\n]*\be\.message[^\n]*)/g)];
   assert.equal(logged.length, 2);
   for (const m of logged) assert.match(m[1], /plain\(e\.message/, m[0]);
