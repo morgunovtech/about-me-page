@@ -558,13 +558,15 @@ The manifest, with every key the kit reads (all but `origin`, `root` and
     "kit/v1/ds-sync.mjs": "00000000",
     "kit/v1/edge.js": "00000000",
     "kit/v1/locale-pages.mjs": "00000000",
-    "kit/v1/shots.mjs": "00000000"
+    "kit/v1/shots.mjs": "00000000",
+    "kit/v1/tilmoch.mjs": "00000000"
   },
   "paths": {
     "kit/v1/ds-sync.mjs": "scripts/ds-sync.mjs",
     "kit/v1/edge.js": "functions/_lib/edge.js",
     "kit/v1/locale-pages.mjs": "scripts/locale-pages.mjs",
-    "kit/v1/shots.mjs": "scripts/shots.mjs"
+    "kit/v1/shots.mjs": "scripts/shots.mjs",
+    "kit/v1/tilmoch.mjs": "scripts/tilmoch.mjs"
   },
   "links": { "ds/v1/components.css": "00000000", "ds/v1/chrome.js": "00000000" },
   "pages": ["public/index.html", "public/en/index.html", "public/404.html"],

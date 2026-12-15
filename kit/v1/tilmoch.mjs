@@ -49,7 +49,8 @@ const BATCH = 4500; // characters a request; Tilmoch takes 5 000
 const PAUSE = 1300; // ms between requests: under 50 a minute
 
 const CYR = /[\u0400-\u04ff]/;
-const TAG = /(<(?:[^<>"']|"[^"]*"|'[^']*')*>)/;
+// A tag has a name right after «<» or «</»: «Число < 10 и > 2» is text, not a tag.
+const TAG = /(<\/?[a-zA-Z][\w-]*(?:[^<>"']|"[^"]*"|'[^']*')*>)/;
 const nameOf = (tag) => (/^<\/?([a-zA-Z][\w-]*)/.exec(tag) || [])[1]?.toLowerCase() || '';
 const VOID = new Set(['br', 'wbr', 'img', 'input', 'meta', 'link', 'hr', 'source']);
 
@@ -92,13 +93,22 @@ export function apiKey(root = process.cwd(), env = process.env) {
  * Russian → Uzbek (Latin), in batches. `format: 'html'` keeps tags. → the translations, in order.
  * `onBatch(sent, got)` sees every batch as it arrives; `fetchImpl` and `pause` are for tests.
  */
+// When the last request of this process left: the pause holds across calls, so a run over many
+// dictionaries stays under Tilmoch's 50 requests a minute too.
+let lastRequest = 0;
+
 export async function translate(strings, { format, key, model = MODEL, onBatch, fetchImpl = fetch, pause = PAUSE } = {}) {
+  // One string over the batch limit would go alone in a request Tilmoch refuses: stop before paying.
+  const long = strings.find((s) => s.length > BATCH);
+  if (long !== undefined) throw new Error(`tilmoch: a string of ${long.length} characters is over the ${BATCH} a request — split it in the dictionary: «${plain(long, 80)}»`);
   const out = [];
   let batch = [];
   let size = 0;
   const send = async () => {
     if (!batch.length) return;
-    if (out.length) await new Promise((ok) => setTimeout(ok, pause));
+    const wait = lastRequest + pause - Date.now();
+    if (wait > 0) await new Promise((ok) => setTimeout(ok, wait));
+    lastRequest = Date.now();
     const body = { texts: batch, source_lang: 'rus_Cyrl', target_lang: 'uzn_Latn', model };
     if (format) body.format = format;
     const r = await fetchImpl(API, { method: 'POST', headers: { Authorization: key ?? apiKey(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -135,20 +145,25 @@ export function standIns(ru) {
   const flat = ru.split(NBSP).join(' ').split(NBHY).join('-').split(WJ).join('');
   const html = TAG.test(flat);
   const originals = [];
-  let text = '';
+  const kinds = []; // 'atom' — <span data-i></span> stands for it whole; 'open' — an opening tag
+  const closes = []; // the closing tags the text carries, by name: each must come back
+  const pieces = [];
   flat.split(TAG).forEach((part, i) => {
     if (i % 2) {
-      if (part[1] === '/') text += `</${nameOf(part)}>`;
-      else if (VOID.has(nameOf(part)) || part.endsWith('/>')) { text += `<span data-i="${originals.length}"></span>`; originals.push(part); }
-      else { text += `<${nameOf(part)} data-i="${originals.length}">`; originals.push(part); }
+      if (part[1] === '/') { closes.push(nameOf(part)); pieces.push([`</${nameOf(part)}>`]); }
+      else if (VOID.has(nameOf(part)) || part.endsWith('/>')) { pieces.push([`<span data-i="${originals.length}"></span>`]); originals.push(part); kinds.push('atom'); }
+      else { pieces.push([`<${nameOf(part)} data-i="${originals.length}">`]); originals.push(part); kinds.push('open'); }
       return;
     }
-    text += part.split(/(\{[A-Za-z_][\w.]*\})/).map((bit, j) => {
-      if (j % 2) { originals.push(bit); return `<span data-i="${originals.length - 1}"></span>`; }
-      return html ? bit : escapeText(bit);
-    }).join('');
+    part.split(/(\{[A-Za-z_][\w.]*\})/).forEach((bit, j) => {
+      if (j % 2) { originals.push(bit); kinds.push('atom'); pieces.push([`<span data-i="${originals.length - 1}"></span>`]); }
+      else pieces.push([bit, true]);
+    });
   });
-  return { text, format: originals.length ? 'html' : null, originals, html };
+  // Text is escaped only when it goes as HTML (a stand-in in it) and was not HTML already.
+  const escape = originals.length && !html;
+  const text = pieces.map(([bit, isText]) => (isText && escape ? escapeText(bit) : bit)).join('');
+  return { text, format: originals.length ? 'html' : null, originals, kinds, closes: closes.sort(), html };
 }
 
 /** Tilmoch's answer with the real tags and placeholders back. Every stand-in must come back once. */
@@ -157,18 +172,22 @@ export function standIns(ru) {
 const SLOT = '\ue000';
 const SLOTS = /\ue000(\d+)\ue000/g;
 
-export function restore(uz, { format, originals, html }, ru = '') {
+export function restore(uz, { format, originals, kinds = [], closes = [], html }, ru = '') {
   let out = String(uz).split(NBSP).join(' ').trim();
   if (!format) return apostrophes(out);
   const seen = new Set();
   const plainText = !html;
   out = out.replace(/<span data-i="(\d+)"><\/span>|<([a-z][\w-]*) data-i="(\d+)">/g, (m, atom, name, k) => {
     const i = Number(atom ?? k);
-    if (seen.has(i) || !(i in originals)) throw new Error(`tilmoch: a stand-in of «${plain(ru, 80)}» came back twice or unknown`);
+    if (seen.has(i) || !(i in originals) || (atom === undefined && kinds[i] === 'atom')) throw new Error(`tilmoch: a stand-in of «${plain(ru, 80)}» came back twice or unknown`);
     seen.add(i);
-    return `${SLOT}${i}${SLOT}`;
+    // An empty element of the source (<span></span>) reads like an atom: its closing tag stays.
+    return atom !== undefined && kinds[i] === 'open' ? `${SLOT}${i}${SLOT}</span>` : `${SLOT}${i}${SLOT}`;
   });
   if (seen.size !== originals.length) throw new Error(`tilmoch: the translation of «${plain(ru, 80)}» lost a tag or a placeholder`);
+  // An HTML string gets back exactly its closing tags (a plain one may have none: the check below).
+  const closed = [...out.matchAll(/<\/([a-zA-Z][\w-]*)\s*>/g)].map((m) => m[1].toLowerCase()).sort();
+  if (!plainText && closed.join() !== closes.join()) throw new Error(`tilmoch: the translation of «${plain(ru, 80)}» lost or added a closing tag`);
   // A string that was plain text keeps no tag of the translator's and none of its entities.
   if (plainText) {
     if (TAG.test(out)) throw new Error(`tilmoch: the translation of «${plain(ru, 80)}» brought a tag of its own`);
@@ -212,13 +231,16 @@ export async function fill(memory, missing, { key, save = () => {}, fetchImpl, p
     await translate(group.map((x) => x.text), {
       format, key, fetchImpl, pause,
       onBatch: (sent, got) => {
+        // What came back whole is kept and saved before a broken one stops the run: it was paid for.
+        let broken;
         got.forEach((uz, i) => {
           const item = group[at + i];
-          memory.strings[item.ru] = restore(uz, item, item.ru);
+          try { memory.strings[item.ru] = restore(uz, item, item.ru); } catch (error) { broken ??= error; }
         });
         at += sent.length;
         chars += sent.reduce((n, s) => n + s.length, 0);
         save();
+        if (broken) throw broken;
       }
     });
   }
@@ -256,6 +278,29 @@ export function configFindings(list) {
   return out;
 }
 
+// `file` with its symlinks — or those of its nearest existing folder — resolved: one file, one name.
+function canonical(root, file) {
+  let at = path.resolve(root, file);
+  const rest = [];
+  while (!lstatSync(at, { throwIfNoEntry: false })) { rest.unshift(path.basename(at)); at = path.dirname(at); }
+  try { return path.join(realpathSync(at), ...rest); } catch { return path.join(at, ...rest); }
+}
+
+/** Two roles on one file: a source written over, or a memory two dictionaries prune. → findings. */
+export function collisionFindings(list, name = (f) => f) {
+  const out = [];
+  const owners = new Map();
+  list.forEach((entry, i) => {
+    for (const key of ['from', 'to', 'memory']) {
+      const id = name(entry[key]);
+      const other = owners.get(id);
+      if (other && !(other.key === 'from' && key === 'from')) out.push(`«translate[${i}].${key}» is the same file as «translate[${other.i}].${other.key}»: ${entry[key]}`);
+      else if (!other) owners.set(id, { i, key });
+    }
+  });
+  return out;
+}
+
 // `file` inside `root` once its symlinks — or those of its nearest existing folder — are resolved.
 function staysInside(root, file) {
   const base = realpathSync(root);
@@ -285,7 +330,9 @@ async function main(argv) {
     console.error(`${manifestArg}: ${plain(error.message)}`);
     return 1;
   }
-  const bad = [...configFindings(list), ...(Array.isArray(list) ? list : []).flatMap((e) => ['from', 'to', 'memory'].filter((k) => typeof e?.[k] === 'string' && !staysInside(root, e[k])).map((k) => `${e[k]}: the path leads out of this repository (a symlink)`))];
+  const config = configFindings(list);
+  const bad = [...config, ...(Array.isArray(list) ? list : []).flatMap((e) => ['from', 'to', 'memory'].filter((k) => typeof e?.[k] === 'string' && !staysInside(root, e[k])).map((k) => `${e[k]}: the path leads out of this repository (a symlink)`))];
+  if (!config.length) bad.push(...collisionFindings(list, (f) => canonical(root, f)));
   if (bad.length) {
     for (const line of bad) console.error(line);
     return 1;

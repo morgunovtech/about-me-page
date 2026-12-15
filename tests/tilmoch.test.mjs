@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  API, MODEL, apiKey, apostrophes, buildDictionary, configFindings, fill, memoryFile, plain, restore, standIns, translate, writeJson
+  API, MODEL, apiKey, apostrophes, buildDictionary, collisionFindings, configFindings, fill, memoryFile, plain, restore, standIns, translate, writeJson
 } from '../kit/v1/tilmoch.mjs';
 
 const TOOL = fileURLToPath(new URL('../kit/v1/tilmoch.mjs', import.meta.url));
@@ -81,8 +81,41 @@ test('standIns / restore: placeholders and tags travel as numbered stand-ins and
   assert.equal(restore("<a data-i=\"0\">Havolani</a> oching.<span data-i=\"1\"></span> o'z", h, 'x'), `<a href="/x" class="k">Havolani</a> oching.<br> o${OKINA}z`);
   // Plain text goes plain, invisible characters as ordinary ones.
   const t = standIns(`по${NBHY}настоящему\u00a0стойкий`);
-  assert.deepEqual(t, { text: 'по-настоящему стойкий', format: null, originals: [], html: false });
+  assert.deepEqual(t, { text: 'по-настоящему стойкий', format: null, originals: [], kinds: [], closes: [], html: false });
   assert.equal(restore(" Haqiqatan ham\u00a0kuchli o'z ", t), `Haqiqatan ham kuchli o${OKINA}z`);
+  // Plain text is sent as it is: «&» stays «&», no entity comes back into the dictionary.
+  assert.equal(standIns('Да & нет').text, 'Да & нет');
+  // A comparison is text, not a tag.
+  const cmp = standIns('Число < 10 и > 2');
+  assert.deepEqual([cmp.format, cmp.html, cmp.text], [null, false, 'Число < 10 и > 2']);
+  // A closing tag lost by the translator stops the run.
+  const b = standIns('<b>Привет</b>');
+  assert.throws(() => restore('<b data-i="0">Salom', b, 'x'), /closing tag/);
+  assert.equal(restore('<b data-i="0">Salom</b>', b, 'x'), '<b>Salom</b>');
+  // An empty element keeps its closing tag.
+  const e = standIns('Текст <span class="x"></span>');
+  assert.equal(e.text, 'Текст <span data-i="0"></span>');
+  assert.equal(restore('Matn <span data-i="0"></span>', e, 'x'), 'Matn <span class="x"></span>');
+});
+
+test('translate: one string over the batch limit stops before a request; the pause holds across calls', async () => {
+  const calls = [];
+  await assert.rejects(translate(['ж'.repeat(4501)], { key: 'k', fetchImpl: fakeTilmoch({}, calls), pause: 0 }), /over the 4500/);
+  assert.equal(calls.length, 0);
+  const at = [];
+  const timed = async (u, i) => { at.push(Date.now()); return fakeTilmoch({})(u, i); };
+  await translate(['а'], { key: 'k', fetchImpl: timed, pause: 120 });
+  await translate(['б'], { key: 'k', fetchImpl: timed, pause: 120 });
+  assert.ok(at[1] - at[0] >= 110, `the second call waited ${at[1] - at[0]} ms`);
+});
+
+test('fill: what came back whole is kept and saved before a broken one stops the run', async () => {
+  const memory = { strings: {} };
+  let saved = 0;
+  const broken = fakeTilmoch({ '<span data-i="0"></span> раз': 'bir', '<span data-i="0"></span> два': '<span data-i="0"></span> ikki' });
+  await assert.rejects(fill(memory, ['{n} раз', '{n} два'], { key: 'k', fetchImpl: broken, pause: 0, save: () => saved++ }), /lost/);
+  assert.equal(saved, 1);
+  assert.deepEqual(memory.strings, { '{n} два': '{n} ikki' });
 });
 
 test('buildDictionary: nested JSON, Cyrillic only, the memory\'s Uzbek with a number tied to its suffix', () => {
@@ -117,6 +150,10 @@ test('configFindings: every path a .json inside the repository', () => {
   assert.deepEqual(configFindings([{ from: 'a/ru.json', to: 'a/uz.json', memory: 'scripts/uz/a.json' }]), []);
   const bad = configFindings([{ from: '/etc/ru.json', to: '../uz.json', memory: 'm.txt' }, { from: 'x.json', to: 'x.json', memory: 'y.json' }]);
   assert.equal(bad.length, 4);
+  // One file in two roles: a source overwritten, or one memory two dictionaries prune.
+  assert.equal(collisionFindings([{ from: 'ru.json', to: 'uz.json', memory: 'ru.json' }]).length, 1);
+  assert.equal(collisionFindings([{ from: 'a.json', to: 'b.json', memory: 'm.json' }, { from: 'c.json', to: 'd.json', memory: 'm.json' }]).length, 1);
+  assert.deepEqual(collisionFindings([{ from: 'ru.json', to: 'uz.json', memory: 'm.json' }, { from: 'ru.json', to: 'uz2.json', memory: 'm2.json' }]), []);
 });
 
 test('the CLI: --write builds offline, --check fails on drift or a missing string, a symlink out is refused', () => {
@@ -152,5 +189,8 @@ test('the CLI: --write builds offline, --check fails on drift or a missing strin
   symlinkSync(out, path.join(dir, 'outside'));
   write('ds.json', { translate: [{ from: 'locales/ru.json', to: 'outside/uz.json', memory: 'scripts/uz/locales.json' }] });
   assert.match(run('--write').out, /leads out of this repository/);
+  // «./ru.json» is «ru.json»: the source is never written over.
+  write('ds.json', { translate: [{ from: 'locales/ru.json', to: './locales/ru.json', memory: 'scripts/uz/locales.json' }] });
+  assert.match(run('--write').out, /same file/);
   assert.equal(run('nothing').code, 2);
 });
