@@ -105,6 +105,10 @@ test('the footer: the line with the build mark, the thanks link, up to two own l
   assert.deepEqual(footFindings(foot.replace(ruThanks, enThanks), { lang: 'uz' }), []);
   assert.deepEqual(footFindings(foot, { lang: 'uz' }), []);
   has(foot.replace(`<a href="${ruThanks}">`, `<a class="x" href="${ruThanks}">`), /the link after the build mark/);
+  // In the line of the build mark, right after it: not in a span of its own, not after another link.
+  has(foot.replace(`&nbsp;· <a href="${ruThanks}">`, `</span><span><a href="${ruThanks}">`), /the link after the build mark/);
+  has(foot.replace(`&nbsp;· <a href="${ruThanks}">`, `&nbsp;· <a href="/x">x</a>&nbsp;· <a href="${ruThanks}">`), /the link after the build mark/);
+  assert.deepEqual(footFindings(foot.replace('2026', '<span data-year>2026</span>')), []);
   has(foot, /the build mark reads v\d+\.\d+\.\d+; the top entry of the changelog is v0\.0\.1/, { version: '0.0.1' });
   has(foot.replace(/>v\d+\.\d+\.\d+</, '>abc1234<'), /the build mark reads «abc1234», not vX\.Y\.Z/);
   has(foot.replace('/blob/main/CHANGELOG.md', '/releases'), /leads to the repository's CHANGELOG\.md on GitHub/);
@@ -113,6 +117,14 @@ test('the footer: the line with the build mark, the thanks link, up to two own l
   has(foot.replace('</footer>', '<button type="button">↑</button></footer>'), /<button> in the footer/);
   has(foot.replace('<span>morgunov', '<span class="fy-line">morgunov'), /class="fy-line" in the footer/);
   has(foot.replace(/<span class="v4-foot-privacy">[^<]*<\/span>/, ''), /ends with the privacy plate/);
+});
+
+test('a page: the language of the thanks link is the <html lang>, however it is quoted', () => {
+  const page = (open) => `<!doctype html>\n${open}<head></head>\n${snippet}\n</html>`;
+  for (const open of [`<html lang="en">`, `<html lang='en'>`, `<html lang=en class="x">`]) {
+    assert.ok(pageFindings(page(open), snippet).some((l) => /s\.morgunov\.tech\/en\/thanks/.test(l)), open);
+  }
+  assert.ok(!pageFindings(page('<html lang="ru">'), snippet).some((l) => /thanks/.test(l)));
 });
 
 test('a page: the order of the shell, the class of <body>, chrome.js', () => {

@@ -222,7 +222,12 @@ export function footFindings(foot, options = {}) {
     if (!/^v\d+\.\d+\.\d+$/.test(text)) out.push(`the build mark reads «${text}», not vX.Y.Z`);
     else if (options.version && text !== `v${options.version}`) out.push(`the build mark reads ${text}; the top entry of the changelog is v${options.version}`);
   }
-  const thanks = line[1];
+  // The thanks link stands right after the build mark, in the same line: the next element of the
+  // fragment, a child of the span that holds the mark (the year may sit in a span before it).
+  const parts = tree(foot);
+  const at = parts.findIndex((n) => n.tag === 'a' && classes(n).includes('v4-build'));
+  const next = at >= 0 ? parts[at + 1] : undefined;
+  const thanks = next?.tag === 'a' && next.parent === parts[at].parent && parts[next.parent]?.parent === 0 ? next : undefined;
   const lang = (options.lang ?? '').toLowerCase().split('-')[0];
   const wanted = THANKS[lang] ? [THANKS[lang]] : Object.values(THANKS);
   if (!thanks || !wanted.includes(thanks.attrs.href ?? '') || classes(thanks).length) {
@@ -264,7 +269,8 @@ export function pageFindings(html, contractHtml, options = {}) {
   const bar = /<header\b[^>]*\bclass="v4-bar"[\s\S]*?<\/header>/.exec(body)?.[0];
   if (bar) out.push(...barFindings(bar, contractHtml, options));
   const foot = /<footer\b[^>]*\bclass="v4-foot"[\s\S]*?<\/footer>/.exec(body)?.[0];
-  const lang = /<html\b[^>]*\blang="([^"]*)"/.exec(html)?.[1];
+  const head = html.search(/<body[\s>]/);
+  const lang = tree(head < 0 ? html : html.slice(0, head)).find((n) => n.tag === 'html')?.attrs.lang;
   if (foot) out.push(...footFindings(foot, { ...options, lang: options.lang ?? lang }));
   if (!/<script\b(?=[^>]*\bdefer\b)[^>]*\bsrc="[^"]*chrome\.js(?:\?v=[0-9a-z]+)?"/.test(html)) out.push('chrome.js is not loaded (a <script defer src="…chrome.js">)');
   return out;
