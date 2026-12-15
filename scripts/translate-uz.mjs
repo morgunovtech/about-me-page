@@ -26,27 +26,21 @@ import { dirname, resolve } from 'node:path';
 import { typo, renderInline } from '../functions/_lib/markdown.js';
 import { serializeLd } from '../functions/_lib/jsonld.js';
 import { stampCards } from '../functions/_lib/share-cards.js';
+// The Tilmoch client, the apostrophes and the log line are the family kit's (v4.24.0): the
+// services translate their dictionaries with the same file (kit/v1/tilmoch.mjs).
+import { MODEL, apiKey, apostrophes, apostrophesHtml, plain, translate } from '../kit/v1/tilmoch.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SRC = 'privacy.html';
 export const OUT = 'uz/privacy.html';
 export const MEMORY = 'scripts/uz/privacy.json';
 const ORIGIN = 'https://s.morgunov.tech';
-const API = 'https://websocket.tahrirchi.uz/translate-v2';
-const MODEL = 'sayqalchi'; // Tilmoch's better model (0.35 UZS a character)
 const CYR = /[\u0400-\u04ff]/;
 const VERSION = /\bv\d+(?:\.\d+)+\b/g;
 const TAG = /(<(?:[^<>"']|"[^"]*"|'[^']*')*>)/;
 const INLINE = new Set(['a', 'abbr', 'b', 'br', 'code', 'em', 'i', 'mark', 's', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'wbr']);
 const VOID = new Set(['br', 'wbr', 'img', 'input', 'meta', 'link', 'hr', 'source']);
 const SKIP = new Set(['script', 'style', 'svg']);
-// Uzbek Latin writes o‘ / g‘ with an opening quote and the glottal stop (tutuq
-// belgisi) with a closing one — ‘ U+2018 and ’ U+2019, as Uzbek sites and Tilmoch
-// itself do. The «proper» modifier letters U+02BB / U+02BC are in the IBM Plex
-// subsets, but as spacing letters 0.6 em wide: «ko ʻ rinib» fell apart (measured,
-// 10.7 px against 4.8 px at 18 px). A translator returns any of ' ‘ ’ ` ʻ ʼ.
-const OKINA = String.fromCharCode(0x2018);
-const TUTUQ = String.fromCharCode(0x2019);
 // A name is written the way the English pages write it, not transliterated anew.
 const NAMES = [['Семён Моргунов', 'Semyon Morgunov']];
 // The line under the lead, in Russian like everything else, so it goes through
@@ -58,12 +52,6 @@ const ARTICLES = { href: '/notes/topics/privacy', label: 'Все статьи о
 const read = (f) => readFileSync(resolve(ROOT, f), 'utf8');
 const nameOf = (tag) => (/^<\/?([a-zA-Z][\w-]*)/.exec(tag) || [])[1]?.toLowerCase() || '';
 const escapeText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-// Text that came from outside — Tilmoch's answer, the message of an error that
-// quotes it — as one line of a log: every control character (a line break, ESC,
-// the C1 set, the Unicode line separators) becomes a space, and the line is cut.
-// A server's answer printed as it came could add lines to the log or drive the
-// terminal with escape sequences.
-export const plain = (s, max = 300) => String(s).replace(/[\r\n\x00-\x1f\x7f-\x9f\u2028\u2029]+/g, ' ').trim().slice(0, max);
 const escapeAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const unescapeAttr = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const names = (s) => NAMES.reduce((t, [ru, uz]) => t.split(ru).join(uz), s);
@@ -75,11 +63,6 @@ const CHARS = [[0xa0, '&nbsp;'], [0x2011, '&#8209;'], [0x2060, '&#8288;']].map((
 const decode = (s) => CHARS.reduce((t, [ch, e]) => t.split(e).join(ch), s);
 const encode = (s) => CHARS.reduce((t, [ch, e]) => t.split(ch).join(e), s);
 
-export function apostrophes(text) {
-  return text.replace(/(\p{L})['`\u2018\u2019\u02bb\u02bc](?=\p{L})/gu, (m, ch) => ch + (/[oOgG]/.test(ch) ? OKINA : TUTUQ));
-}
-// Only the text of a fragment: a tag keeps its attributes as they were.
-const apostrophesHtml = (html) => html.split(TAG).map((p, i) => (i % 2 ? p : apostrophes(p))).join('');
 
 // --- the Russian page, made ready to translate ------------------------------
 
@@ -279,44 +262,6 @@ export function build(ru, memory, missing = { html: new Set(), text: new Set() }
   return { html: encode(h + body), used, missing };
 }
 
-// --- Tilmoch ------------------------------------------------------------------
-
-function apiKey() {
-  if (process.env.TILMOCH_API_KEY) return process.env.TILMOCH_API_KEY.trim();
-  const vars = resolve(ROOT, '.dev.vars');
-  const m = existsSync(vars) && /^TILMOCH_API_KEY=(.+)$/m.exec(readFileSync(vars, 'utf8'));
-  if (!m) throw new Error('translate-uz: no TILMOCH_API_KEY (environment or .dev.vars)');
-  return m[1].trim();
-}
-
-// Russian → Uzbek (Latin), a batch at a time: 5000 characters a request at most,
-// 50 requests a minute. Each batch is handed to `done` as it comes, so what was
-// paid for is kept even when a later request fails (402: the balance ran out).
-async function tilmoch(strings, format, done) {
-  const key = apiKey();
-  let batch = [];
-  let size = 0;
-  const send = async () => {
-    if (!batch.length) return;
-    const body = { texts: batch, source_lang: 'rus_Cyrl', target_lang: 'uzn_Latn', model: MODEL };
-    if (format) body.format = format;
-    const r = await fetch(API, { method: 'POST', headers: { Authorization: key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r.ok) throw new Error(`translate-uz: Tilmoch answered ${r.status}: ${plain(await r.text())}`);
-    const data = await r.json();
-    if (!Array.isArray(data.translated_texts) || data.translated_texts.length !== batch.length) throw new Error('translate-uz: Tilmoch returned another number of texts');
-    done(batch, data.translated_texts);
-    batch = [];
-    size = 0;
-    await new Promise((ok) => setTimeout(ok, 1300));
-  };
-  for (const s of strings) {
-    if (size + s.length > 4500) await send();
-    batch.push(s);
-    size += s.length;
-  }
-  await send();
-}
-
 // --- main ---------------------------------------------------------------------
 
 export function loadMemory() {
@@ -360,8 +305,9 @@ async function main() {
       saveMemory(memory, result.used);
     };
     try {
-      if (html.length) await tilmoch(html, 'html', store(memory.html, apostrophesHtml));
-      if (text.length) await tilmoch(text, null, store(memory.text, apostrophes));
+      const key = apiKey(ROOT);
+      if (html.length) await translate(html, { format: 'html', key, onBatch: store(memory.html, apostrophesHtml) });
+      if (text.length) await translate(text, { key, onBatch: store(memory.text, apostrophes) });
     } catch (e) {
       const got = html.concat(text).filter((k) => k in memory.html || k in memory.text).length;
       console.error(`${plain(e.message, 500)}\n  kept ${got} of ${html.length + text.length} translations in ${MEMORY}; run --translate again to ask for the rest`);
