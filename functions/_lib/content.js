@@ -1,7 +1,7 @@
 // Loads a page's content document: KV first (site-scoped key `site:page`),
 // falling back to the committed seed when KV is empty or unavailable.
 
-import seed from '../../content.seed.json';
+import seed from '../../content.seed.json' with { type: 'json' };
 
 const SITE = 's.morgunov.tech';
 
@@ -31,6 +31,19 @@ export async function loadDoc(env, page) {
 }
 
 
+// An editor needs a successful read, even for a seed-only page. A missing
+// key has its own base revision so a concurrent first save is detectable.
+export async function readForEdit(env, page) {
+  const current = await env.CONTENT.get(`${SITE}:${page}`, 'json');
+  if (current === null) return { doc: seed[page] ?? null, baseRev: -1 };
+  if (!current || typeof current !== 'object' || Array.isArray(current) ||
+      !Number.isSafeInteger(current.rev ?? 0) || (current.rev ?? 0) < 0) {
+    throw new Error('Invalid stored document');
+  }
+  const doc = fixStaleContent(fillFromSeed(current, page, seed), page);
+  return { doc, baseRev: current.rev ?? 0 };
+}
+
 async function loadDocRaw(env, page) {
   const key = `${SITE}:${page}`;
   if (env && env.CONTENT) {
@@ -41,7 +54,7 @@ async function loadDocRaw(env, page) {
       // KV unavailable — fall through to seed
     }
   }
-  return (seed && seed[page]) || null;
+  return seed[page] ? structuredClone(seed[page]) : null;
 }
 
 // Live subscriber counts pushed by the SocialBot (or null if never pushed).

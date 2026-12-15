@@ -10,10 +10,23 @@ import { ORIGIN } from './site.js';
 export const EDGE_TTL = 300;
 export const VERSION_KEY = 'content:version';
 
+// A page still has its committed HTML when an optional KV read stalls.
+export async function boundedRead(promise, ms = 1500) {
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((resolve) => { timer = setTimeout(() => resolve(null), ms); }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // One cheap KV read per request (KV caches it at the edge); '' when KV is absent.
 async function contentVersion(env) {
   try {
-    return (env && env.CONTENT && (await env.CONTENT.get(VERSION_KEY))) || '';
+    return (env && env.CONTENT && (await boundedRead(env.CONTENT.get(VERSION_KEY)))) || '';
   } catch {
     return '';
   }
@@ -70,7 +83,7 @@ export async function cached(ctx, render) {
     }
   }
   const res = await render();
-  if (!cache || !res || res.status !== 200 || res.headers.has('set-cookie')) return res;
+  if (!cache || !res || res.status !== 200 || res.headers.has('set-cookie') || /\bno-store\b/i.test(res.headers.get('cache-control') || '')) return res;
   const headers = new Headers(res.headers);
   const cc = headers.get('cache-control') || 'public, max-age=60, stale-while-revalidate=600';
   headers.set('Cache-Control', /s-maxage=/i.test(cc) ? cc : cc.replace(/^public,?\s*/i, `public, s-maxage=${EDGE_TTL}, `));
