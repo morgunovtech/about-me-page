@@ -329,20 +329,9 @@ function main() {
   return 0;
 }
 
-/**
- * True when Node was started on this file. Both sides go through realpath:
- * Node resolves symlinks in import.meta.url and keeps argv[1] as typed, so a
- * run by a linked path (a linked checkout, /tmp on macOS) would otherwise
- * skip main and exit 0 without checking anything (about-me-page#168).
- */
-function isMain() {
-  if (!process.argv[1]) return false;
-  try {
-    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
-  } catch {
-    return false;
-  }
-}
+// Run from the command line? Real paths on both sides: Node resolves symlinks in import.meta.url,
+// not in argv[1] (about-me-page#168). No argv[1] throws, and that is «no».
+const isMain = () => { try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } };
 
 if (isMain()) {
   try {
