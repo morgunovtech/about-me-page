@@ -11,6 +11,7 @@ import { onRequestPost as archive } from '../functions/admin/api/tg-archive-impo
 import { onRequest } from '../functions/_middleware.js';
 import { INDEX_KEY, articleKey } from '../functions/_lib/articles.js';
 import { loadDoc } from '../functions/_lib/content.js';
+import { cached } from '../functions/_lib/cache.js';
 import { updateIndex } from '../functions/_lib/edit-index.js';
 
 const origin = 'https://editor.example.test';
@@ -149,27 +150,27 @@ function editor() {
   const buttons = {};
   const context = {
     document: { querySelector(q) { return buttons[q] ??= {}; } },
-    setTimeout, clearTimeout,
+    setTimeout, clearTimeout, confirm: () => true,
     fetch: async (_, opts) => {
       sent = JSON.parse(opts.body);
       return new Promise(resolve => {
-        ack = () => resolve(Response.json({ ok: true, rev: 2, updatedAt: 'test' }));
+        ack = (body = { ok: true, rev: 2, updatedAt: 'test' }) => resolve(Response.json(body, { status: body.ok ? 200 : 503 }));
       });
     },
   };
   runInNewContext(script.slice(0, start) + `
-    renderSettings = () => {};
+    renderSettings = renderPreview = () => {};
     doc = { rev: 1, heading: 'first' };
     baseRev = 1;
     dirty = true;
     globalThis.trace = {
-      save,
+      save, revertToSaved, undo,
       edit() { setLeaf('heading', 'second'); markDirty(); },
       navigate() { loadId++; doc = { rev: 8 }; baseRev = 8; },
       read() { clearTimeout(histTimer); return { doc, dirty, savedSnapshot, baseRev }; }
     };
   })();`, context);
-  return { trace: context.trace, ack: () => ack(), sent: () => sent };
+  return { trace: context.trace, ack: (body) => ack(body), sent: () => sent };
 }
 
 test('edits while saving remain dirty, only the posted version becomes the saved snapshot', async () => {
@@ -195,4 +196,54 @@ test('late save response cannot change the revision of another page', async () =
   await saving;
   assert.equal(trace.read().doc.rev, 8);
   assert.equal(trace.read().baseRev, 8);
+});
+
+test('a partial write keeps the saved text and index retry through revert and undo', async () => {
+  const { trace, ack, sent } = editor();
+  const saving = trace.save();
+  await new Promise(resolve => setImmediate(resolve));
+  trace.edit();
+  ack({ savedRev: 2, updatedAt: 'test', error: 'retry' });
+  await saving;
+  assert.equal(trace.read().doc.heading, 'second');
+  trace.revertToSaved();
+  assert.equal(trace.read().doc.heading, 'first');
+  assert.equal(trace.read().doc.rev, 2);
+  assert.equal(trace.read().dirty, true);
+  trace.edit();
+  trace.undo();
+  assert.equal(trace.read().dirty, true);
+  const retry = trace.save();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(sent().baseRev, 2);
+  ack({ ok: true, rev: 3, updatedAt: 'retry' });
+  await retry;
+  assert.equal(trace.read().dirty, false);
+  assert.equal(trace.read().baseRev, 3);
+});
+
+test('a malformed article locale is rejected before the document is written', async () => {
+  const { post, records } = fixture();
+  const before = structuredClone(records);
+  const bad = { ...article, body: { ru: { text: 'invalid shape' } } };
+  assert.equal((await post(save, { ...data, doc: bad })).status, 400);
+  assert.deepEqual(records, before);
+});
+
+test('a version timeout bypasses edge lookup and storage', async (t) => {
+  const previous = globalThis.caches;
+  t.after(() => {
+    if (previous === undefined) delete globalThis.caches;
+    else globalThis.caches = previous;
+  });
+  const calls = [];
+  globalThis.caches = { default: {
+    async match() { calls.push('match'); return new Response('stale'); },
+    async put() { calls.push('put'); },
+  } };
+  const env = { CONTENT: { get: () => new Promise(() => {}) } };
+  const response = await cached({ request: new Request(origin), env }, async () => new Response('fresh'));
+  assert.equal(await response.text(), 'fresh');
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(calls, []);
 });

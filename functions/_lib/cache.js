@@ -23,12 +23,14 @@ export async function boundedRead(promise, ms = 1500) {
   }
 }
 
-// One cheap KV read per request (KV caches it at the edge); '' when KV is absent.
+// A successful read of an absent version uses the bare URL. If we could
+// not check the version, that URL might refer to a different publication.
 async function contentVersion(env) {
+  if (!env?.CONTENT) return '';
   try {
-    return (env && env.CONTENT && (await boundedRead(env.CONTENT.get(VERSION_KEY)))) || '';
+    return await boundedRead(Promise.resolve(env.CONTENT.get(VERSION_KEY)).then(value => value ?? ''));
   } catch {
-    return '';
+    return null;
   }
 }
 
@@ -73,7 +75,15 @@ export function cacheKey(request, path, version = '') {
 export async function cached(ctx, render) {
   const { request, env } = ctx;
   const cache = request.method === 'GET' ? edge() : null;
-  const key = cache && cacheKey(request, null, await contentVersion(env));
+  const version = cache ? await contentVersion(env) : '';
+  if (version === null) {
+    const fresh = await render();
+    if (!fresh) return fresh;
+    const copy = new Response(fresh.body, fresh);
+    copy.headers.set('cache-control', 'no-store');
+    return copy;
+  }
+  const key = cache && cacheKey(request, null, version);
   if (cache) {
     const hit = await cache.match(key);
     if (hit) {

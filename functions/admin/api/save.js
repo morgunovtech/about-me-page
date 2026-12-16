@@ -46,8 +46,11 @@ function validateHome(doc) {
 function validateArticle(doc, slug) {
   const e = [];
   if (!doc || typeof doc !== 'object') return ['doc is not an object'];
-  if (!doc.title || typeof doc.title !== 'object') e.push('missing title');
-  if (!doc.body || typeof doc.body !== 'object') e.push('missing body');
+  for (const field of ['title', 'body']) {
+    const values = doc[field];
+    if (!values || typeof values !== 'object' || Array.isArray(values)) e.push('missing ' + field);
+    else if (['ru', 'en'].some(l => l in values && typeof values[l] !== 'string')) e.push('invalid ' + field);
+  }
   if (!['draft', 'needs-review', 'published'].includes(doc.status)) e.push('status must be draft|needs-review|published');
   if (doc.slug && doc.slug !== slug) e.push('slug mismatch');
   return e;
@@ -120,8 +123,9 @@ export async function onRequestPost(context) {
   doc.updatedAt = new Date().toISOString();
   doc.dateModified = doc.updatedAt.slice(0, 10);
 
+  const entry = article ? indexEntry(doc) : null;
   await env.CONTENT.put(`${SITE}:${page}`, JSON.stringify(doc));
-  const indexed = !article || await updateIndex(env, index, [indexEntry(doc)]);
+  const indexed = !article || await updateIndex(env, index, [entry]);
   // The edge cache holds rendered copies of every URL this doc feeds.
   const paths = article ? [...articlePaths(page.slice('article:'.length)), ...topicPaths(doc.tags)] : PAGE_PATHS[page] || [];
   await purge(request, paths, env);
@@ -144,7 +148,7 @@ export async function onRequestPost(context) {
   }
 
   if (!indexed) {
-    return json({ savedRev: doc.rev, error: 'Текст записан, список статей не обновлён. Повторите сохранение.' }, 503);
+    return json({ savedRev: doc.rev, updatedAt: doc.updatedAt, error: 'Текст записан, список статей не обновлён. Повторите сохранение.' }, 503);
   }
   return json({ ok: true, rev: doc.rev, updatedAt: doc.updatedAt });
 }

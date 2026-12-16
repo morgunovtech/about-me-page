@@ -13,6 +13,7 @@
   let lang = 'ru';
   let theme = 'light';
   let dirty = false;
+  let indexPending = false; // the text was saved but the list still needs a retry
   let loadId = 0;
   let baseRev = null; // last server read, independent of undo and restored history
   let frame = null;
@@ -87,7 +88,7 @@
     enManual.clear();
     renderSettings();
     renderPreview();
-    dirty = JSON.stringify(doc) !== JSON.stringify(savedSnapshot);
+    dirty = indexPending || JSON.stringify(doc) !== JSON.stringify(savedSnapshot);
     setStatus(dirty ? 'Есть несохранённые изменения' : 'Без изменений', dirty ? 'dirty' : 'ok');
     updateUndoUi();
   }
@@ -100,9 +101,10 @@
     enStale.clear(); enManual.clear();
     renderSettings();
     renderPreview();
-    dirty = false;
+    dirty = indexPending;
     resetHistory();
-    setStatus('Откачено к сохранённому', 'ok');
+    if (indexPending) setStatus('Текст восстановлен. Повторите сохранение для обновления списка статей.', 'dirty');
+    else setStatus('Восстановлена сохранённая версия', 'ok');
   }
   function updateUndoUi() {
     const u = $('#btn-undo'), r = $('#btn-redo'), rv = $('#btn-revert');
@@ -957,6 +959,7 @@
       if (loadId !== id) return;
       doc = loaded;
       baseRev = Number(revision);
+      indexPending = false;
       dirty = false;
       enStale.clear();
       enManual.clear();
@@ -997,23 +1000,25 @@
       });
       const res = await r.json().catch(() => ({}));
       if (!current()) return;
-      if (!r.ok || !res.ok) {
-        // A document can land while its index update fails. Keep the edits
-        // dirty and retry against the revision that actually reached KV.
-        if (Number.isSafeInteger(res.savedRev)) {
-          baseRev = res.savedRev;
-          dirty = true;
-        }
+      const partial = Number.isSafeInteger(res.savedRev);
+      if ((!r.ok || !res.ok) && !partial) {
         setStatus('Ошибка: ' + (res.error || r.status), 'error');
         return;
       }
+      // Both responses acknowledge a stored document. Revert must return to
+      // that document, even when the separate index update still needs a retry.
       flushPending();
-      baseRev = res.rev;
-      savedSnapshot = { ...sent, rev: res.rev, updatedAt: res.updatedAt };
-      doc.rev = res.rev;
+      baseRev = partial ? res.savedRev : res.rev;
+      indexPending = partial;
+      savedSnapshot = { ...sent, rev: baseRev, updatedAt: res.updatedAt };
+      doc.rev = baseRev;
       doc.updatedAt = res.updatedAt;
-      dirty = JSON.stringify(doc) !== JSON.stringify(savedSnapshot);
+      dirty = indexPending || JSON.stringify(doc) !== JSON.stringify(savedSnapshot);
       updateUndoUi();
+      if (partial) {
+        setStatus(res.error, 'error');
+        return;
+      }
       if (dirty) {
         setStatus('Версия ' + res.rev + ' сохранена. Есть более новые несохранённые изменения.', 'dirty');
         return;

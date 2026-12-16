@@ -48,7 +48,7 @@ const SHELL = `<!DOCTYPE html>
     </div>
     <div class="ed-drawer-body" id="settings"></div>
   </aside>
-  <script data-cfasync="false" src="/admin-app.js?v=732cfecc"></script>
+  <script data-cfasync="false" src="/admin-app.js?v=28fcd601"></script>
 </body>
 </html>`;
 
