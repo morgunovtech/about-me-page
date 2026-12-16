@@ -143,3 +143,16 @@ test('read or write failure never acknowledges a new packet', async () => {
   assert.equal((await post(packet({ telegram: 7 }))).status, 503);
   assert.equal(stored(), before);
 });
+
+test('distinct deliveries within one millisecond retain Python timestamp ordering', async () => {
+  const { post, stored } = setup();
+  const prefix = date(1).slice(0, 20);
+  const older = packet({ telegram: 2, linkedin: 7 }, prefix + '120111Z');
+  const newer = packet({ telegram: 2 }, prefix + '120222Z');
+  assert.equal((await post(older)).status, 200);
+  assert.equal((await post(newer)).status, 200);
+  assert.equal(stored().linkedin, undefined);
+  assert.equal((await post(older)).status, 409);
+  assert.equal((await post(newer)).status, 200);
+  assert.equal(stored().updatedAt, newer.updatedAt);
+});

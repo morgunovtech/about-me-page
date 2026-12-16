@@ -37,7 +37,8 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return json({ error: 'Previous counters unavailable' }, 503);
   }
-  if (Date.parse(updatedAt) < Date.parse(prev?.updatedAt)) {
+  const deliveryOrder = compareTime(updatedAt, prev?.updatedAt);
+  if (deliveryOrder < 0) {
     return json({ error: 'Older delivery', skipped: enabled }, 409);
   }
   const record = { schema: 2, enabled, updatedAt, samples: {} };
@@ -46,14 +47,15 @@ export async function onRequestPost({ request, env }) {
     const sample = samples[ch];
     const previous = prev?.samples?.[ch];
     const last = prev?.heldAt?.[ch] || previous?.collectedAt;
+    const order = compareTime(sample?.collectedAt || updatedAt, last);
     if (!sample) {
       missing.push(ch);
       carry.push(ch);
-    } else if (last && Date.parse(sample.collectedAt || updatedAt) <= Date.parse(last)) {
+    } else if (order <= 0) {
       // A retransmission cannot confirm a suspicious drop, even with a new
       // envelope timestamp. A different value at the same instant is ambiguous.
       const pending = prev.held?.[ch];
-      if (Date.parse(sample.collectedAt || updatedAt) === Date.parse(last) && body[ch] === (pending ?? prev[ch])) {
+      if (order === 0 && body[ch] === (pending ?? prev[ch])) {
         (pending == null ? accepted : deferred).push(ch);
       } else {
         skipped.push(ch);
@@ -93,7 +95,7 @@ export async function onRequestPost({ request, env }) {
   // The v2 enabled list is authoritative. An omitted v1 field is only a gap.
   const disabled = CHANNELS.filter(ch => !enabled.includes(ch));
   const result = { ok: true, schema: 2, accepted, deferred, missing, skipped, disabled };
-  if (Date.parse(updatedAt) === Date.parse(prev?.updatedAt)) {
+  if (deliveryOrder === 0) {
     if (enabled.length !== prev.enabled?.length || enabled.some(ch => !prev.enabled.includes(ch)) ||
         enabled.some(ch => record[ch] !== prev[ch] || record.held?.[ch] !== prev.held?.[ch])) {
       return json({ error: 'Conflicting delivery' }, 409);
@@ -114,7 +116,17 @@ function timestamp(value) {
   const ms = Date.parse(value);
   if (!Number.isFinite(ms) || ms > Date.now() + 300000) return null;
   const iso = new Date(ms).toISOString();
-  return iso.slice(0, 19) === value.slice(0, 19) ? iso : null;
+  return iso.slice(0, 19) === value.slice(0, 19) ? value : null;
+}
+
+// Python sends UTC timestamps with up to six fractional digits. Date.parse
+// loses the final three, so two distinct deliveries can otherwise collide.
+function compareTime(a, b) {
+  if (!b) return 1;
+  const difference = Date.parse(a) - Date.parse(b);
+  if (difference !== 0) return difference;
+  const micros = value => Number((value.match(/\.(\d{1,6})Z$/)?.[1] || '').padEnd(6, '0'));
+  return micros(a) - micros(b);
 }
 
 function legacySample(sent) {
@@ -144,7 +156,7 @@ function parsePacket(body) {
     }
     const raw = body.samples[ch];
     const collectedAt = timestamp(raw?.collectedAt);
-    if (!collectedAt || collectedAt > updatedAt || !['auto', 'manual'].includes(raw.source) ||
+    if (!collectedAt || compareTime(collectedAt, updatedAt) > 0 || !['auto', 'manual'].includes(raw.source) ||
         !['fresh', 'stale'].includes(raw.state) || !Number.isInteger(raw.staleAfterDays) ||
         raw.staleAfterDays < 1 || raw.staleAfterDays > 3650 ||
         (raw.source === 'auto' && raw.staleAfterDays !== 2)) return null;
