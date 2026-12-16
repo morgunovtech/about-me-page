@@ -24,7 +24,12 @@ export async function llmsText(env, request) {
   if (doc) {
     if (subs) doc._live = { subscribers: subs };
     const c = counters(doc, 'en');
-    text = text.replace(/\{(telegram|linkedin|youtube|instagram|total)\}/g, (m, k) => (c[k] != null ? c[k] : m));
+    text = text.replace(/\{(telegram|linkedin|youtube|instagram|total)\}/g, (m, k) => {
+      const note = k === 'total' ? c.note : k === 'telegram' ? c.telegramNote : '';
+      if (c[k] == null) return c.note ? 'unavailable' : m;
+      return note ? c[k] + ' (' + note + ')' : c[k];
+    });
+    if (c.note) text = text.replaceAll('follows across four platforms', 'follows across social channels');
     // «{years} in tech» — the homepage's counted figures (facts.js, v4.13.0).
     text = fillFacts(text, facts(doc), 'en');
   }

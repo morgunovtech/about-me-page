@@ -96,27 +96,57 @@ export function fmtNum(n, lang) {
 // mentions followers (the stats strip, the /notes channel panel, llms.txt).
 // Live SocialBot numbers win when the subscribers stat is on auto; otherwise
 // the doc's own channel values. Formatted per language (RU nbsp / EN comma).
-// The live total is the sum of the channels as shown: a channel the live
-// record lacks (Instagram until the ingest stored it, v4.7.0) counts with the
-// doc's own value, so the total never drops a network it lists.
+// Sample age is re-evaluated on each render, including days with no push.
+// A legacy delivery date is not evidence of when a network was read.
+function sampleNote(live, ch, lang) {
+  const sample = live.samples?.[ch];
+  const at = Date.parse(sample?.collectedAt);
+  if (!Number.isFinite(at)) {
+    if (!live.updatedAt && live.schema !== 2) return '';
+    return lang === 'ru' ? 'дата замера неизвестна' : 'measurement date unknown';
+  }
+  const age = Date.now() - at;
+  const day = new Date(at).toISOString().slice(0, 10);
+  if (sample.state === 'stale' || age >= sample.staleAfterDays * 86400000 || live.held?.[ch] != null) {
+    return (lang === 'ru' ? 'данные за ' : 'as of ') + day;
+  }
+  return '';
+}
+
 export function counters(doc, lang) {
   const stat = (doc.stats || []).find((x) => x && x.kind === 'subscribers');
   const live = doc._live && doc._live.subscribers;
   const useLive = !!live && (!stat || stat.auto !== false);
   const out = {};
   let sum = 0;
-  for (const [ch] of CHANNELS) {
+  const notes = [];
+  for (const [ch, , name] of CHANNELS) {
     if (useLive && live[ch] != null) {
       out[ch] = fmtNum(live[ch], lang);
       sum += Number(live[ch]) || 0;
+      const note = sampleNote(live, ch, lang);
+      if (note) {
+        notes.push(name + ' — ' + note);
+        if (ch === 'telegram') out.telegramNote = note;
+      }
+    } else if (useLive && live.schema === 2) {
+      // Explicitly disabled or still awaiting a first reading: never invent
+      // a live number from the template, even if it contains this channel.
+      continue;
     } else if (stat && stat.channels && stat.channels[ch] != null) {
       const v = pick(stat.channels[ch], lang);
       out[ch] = escapeHtml(v);
       sum += Number(String(v).replace(/\D/g, '')) || 0;
     }
   }
-  if (useLive) out.total = fmtNum(sum, lang);
-  else if (stat && stat.value != null) out.total = escapeHtml(pick(stat.value, lang));
+  if (useLive) {
+    const count = CHANNELS.filter(([ch]) => out[ch] != null).length;
+    out.total = count ? fmtNum(sum, lang) : '—';
+    if (live.schema === 2 && count < CHANNELS.length) {
+      notes.unshift(lang === 'ru' ? 'Данные неполные' : 'Partial data');
+    }
+    if (notes.length) out.note = notes.join(' · ');
+  } else if (stat && stat.value != null) out.total = escapeHtml(pick(stat.value, lang));
   // A doc that stores the channels but no total of its own (/collaborate's
   // `audience.channels`): the total is their sum, as the live one is.
   else if (sum) out.total = fmtNum(sum, lang);
@@ -169,7 +199,7 @@ function statBlock(s, lang, doc, edit, path) {
         <div class="v4-stat-unit"${eText(edit, path + '.unit')}>${escapeHtml(edit ? pick(s.unit, lang) : unitFor(pick(s.unit, lang), lang, c.total))}</div>
         <div class="v4-stat-aside">${CHANNELS.filter(([ch]) => c[ch])
           .map(([ch, abbr, name]) => `<span class="v4-stat-channel"><span aria-hidden="true">${abbr}</span><span class="sr-only">${name}:</span>&nbsp;${c[ch]}</span>`)
-          .join('<span aria-hidden="true"> · </span>')}</div>
+          .join('<span aria-hidden="true"> · </span>')}</div>${c.note ? `<div class="v4-stat-aside">${escapeHtml(c.note)}</div>` : ''}
       </div>`;
   }
   // A figure may lead to the section that holds what it counts («8 своих
@@ -314,7 +344,7 @@ export function channelItem(it, lang, doc) {
     : '';
   const since = pick(it.since, l) ? escapeHtml(pick(it.since, l)) : '';
   const more = it.more ? extLink({ label: plainLabel(pick(it.more.label, l)), href: it.more.href }, l) : '';
-  const meta = [count, since, more].filter(Boolean).join(' · ');
+  const meta = [count, count && c.telegramNote, since, more].filter(Boolean).join(' · ');
   const href = it.cta ? safeHref(pick(it.cta.href, l) || it.cta.href) : '';
   const cta = href
     ? `\n          <a class="v4-btn v4-btn--sm" href="${escapeAttr(href)}"${
@@ -758,7 +788,7 @@ export const renderers = {
     const note = pick(s.note, lang);
     return `<div class="v4-stats v4-stats--three v4-stats--section">
           ${figures}
-        </div>
+        </div>${c.note ? `<p class="v4-terms">${escapeHtml(c.note)}</p>` : ''}
         <ul class="v4-platforms">
           ${rows}
         </ul>${details}${note ? `\n        <p class="v4-terms">${renderInline(note)}</p>` : ''}`;
