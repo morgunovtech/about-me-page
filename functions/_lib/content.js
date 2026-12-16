@@ -1,7 +1,7 @@
 // Loads a page's content document: KV first (site-scoped key `site:page`),
 // falling back to the committed seed when KV is empty or unavailable.
 
-import seed from '../../content.seed.json' with { type: 'json' };
+import seed from '../../content.seed.json';
 
 const SITE = 's.morgunov.tech';
 

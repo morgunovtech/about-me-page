@@ -1025,8 +1025,8 @@
       }
       setStatus('Сохранено ✓ (rev ' + res.rev + ')' + (synced ? ' · EN +' + synced : ''), 'ok');
       renderSettings();
-      if (isArticle()) populatePageSelect();
-      if (synced) renderPreview();
+      if (isArticle()) void populatePageSelect();
+      if (synced) void renderPreview();
     } catch (e) {
       if (current()) setStatus('Ошибка сети: ' + e.message, 'error');
     } finally {

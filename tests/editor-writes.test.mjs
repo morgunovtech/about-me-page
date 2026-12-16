@@ -3,16 +3,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { onRequestPost as save } from '../functions/admin/api/save.js';
-import { onRequestGet as read } from '../functions/admin/api/content.js';
-import { onRequestPost as manage } from '../functions/admin/api/articles.js';
-import { onRequestPost as importTme } from '../functions/admin/api/import.js';
-import { onRequestPost as archive } from '../functions/admin/api/tg-archive-import.js';
-import { onRequest } from '../functions/_middleware.js';
-import { INDEX_KEY, articleKey } from '../functions/_lib/articles.js';
-import { loadDoc } from '../functions/_lib/content.js';
-import { cached } from '../functions/_lib/cache.js';
-import { updateIndex } from '../functions/_lib/edit-index.js';
+import { registerHooks } from 'node:module';
+
+// Pages bundles Functions with wrangler 3, whose esbuild rejects import
+// attributes, so content.js imports the seed JSON without one. Node needs
+// `type: json`: add it here, before the handlers are loaded.
+registerHooks({
+  resolve(specifier, context, next) {
+    const resolved = next(specifier, context);
+    if (!resolved.url.endsWith('.json')) return resolved;
+    return { ...resolved, importAttributes: { ...context.importAttributes, type: 'json' } };
+  },
+});
+const { onRequestPost: save } = await import('../functions/admin/api/save.js');
+const { onRequestGet: read } = await import('../functions/admin/api/content.js');
+const { onRequestPost: manage } = await import('../functions/admin/api/articles.js');
+const { onRequestPost: importTme } = await import('../functions/admin/api/import.js');
+const { onRequestPost: archive } = await import('../functions/admin/api/tg-archive-import.js');
+const { onRequest } = await import('../functions/_middleware.js');
+const { INDEX_KEY, articleKey } = await import('../functions/_lib/articles.js');
+const { loadDoc } = await import('../functions/_lib/content.js');
+const { cached } = await import('../functions/_lib/cache.js');
+const { updateIndex } = await import('../functions/_lib/edit-index.js');
 
 const origin = 'https://editor.example.test';
 const article = { slug: 'two', title: { ru: 'Two' }, body: {}, status: 'draft', rev: 5 };
