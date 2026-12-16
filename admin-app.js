@@ -1721,7 +1721,9 @@
       const r = await fetch(API + '/subscribers');
       const data = await r.json();
       const s = data.subscribers;
-      if (s) {
+      if (s?.unavailable) {
+        node.textContent = 'SocialBot · данные временно недоступны';
+      } else if (s) {
         const channels = { telegram: 'TG', linkedin: 'LI', youtube: 'YT', instagram: 'IG' };
         const lines = Object.entries(channels).filter(([ch]) => s[ch] != null).map(([ch, label]) => {
           const sample = s.samples?.[ch];

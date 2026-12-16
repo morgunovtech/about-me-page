@@ -22,3 +22,17 @@ export function holdDrops(record, prev) {
   }
   return Object.keys(held).length ? held : null;
 }
+
+
+// Shared by the renderer and the offline drift check. A new delivery time
+// cannot make an older measurement fresh again.
+export function sampleStatus(record, ch, now = Date.now()) {
+  if (record[ch] == null) return 'missing';
+  if (record.held?.[ch] != null) return 'pending';
+  const sample = record.samples?.[ch];
+  const at = Date.parse(sample?.collectedAt);
+  if (!Number.isFinite(at) || !Number.isInteger(sample.staleAfterDays) || sample.staleAfterDays < 1) return 'unknown';
+  if (at > now + 300000) return 'future';
+  if (sample.state === 'stale' || now - at >= sample.staleAfterDays * 86400000) return 'stale';
+  return 'fresh';
+}

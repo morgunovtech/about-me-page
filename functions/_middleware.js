@@ -5,7 +5,7 @@
 // reach here — they're excluded in _routes.json and served straight from the
 // asset layer / CDN cache.
 
-import { loadDoc, loadSubscribers } from './_lib/content.js';
+import { COUNTS_UNAVAILABLE, loadDoc, loadSubscribers } from './_lib/content.js';
 import { HOME_PAGES } from './_lib/facts.js';
 import { loadLiveProducts, reposOf, scheduleRefresh, withLiveProducts } from './_lib/products.js';
 import { loadKitCheck, scheduleKitRefresh } from './_lib/kit.js';
@@ -152,7 +152,14 @@ async function handle(context) {
       const headers = new Headers(response.headers);
       headers.set('Cache-Control', 'no-store');
       headers.set('X-Build', buildOf(env));
-      return withSecurityHeaders(new Response(request.method === 'HEAD' ? null : response.body, {
+      // A full-page timeout cannot establish the live channel selection either.
+      let fallback = response;
+      if ((isHome || isCollab) && headers.get('content-type')?.includes('text/html')) {
+        const doc = await loadDoc(null, route.page);
+        doc._live = { subscribers: COUNTS_UNAVAILABLE };
+        fallback = overlay(response, doc, route.lang, false, (d, l) => renderPageJsonLd(d, l, route.page));
+      }
+      return withSecurityHeaders(new Response(request.method === 'HEAD' ? null : fallback.body, {
         status: response.status, statusText: response.statusText, headers,
       }));
     }
@@ -183,7 +190,7 @@ async function handle(context) {
     const headers = new Headers(transformed.headers);
     // A page may be served stale for 10 minutes while the browser fetches the new one (v4.10.4;
     // it was a day, and the first visit after a release or an /admin Save showed yesterday's page).
-    headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
+    headers.set('Cache-Control', subs?.unavailable ? 'no-store' : 'public, max-age=60, stale-while-revalidate=600');
     // The deployed commit: the footer shows the version, so a deploy is checked by this header.
     headers.set('X-Build', doc._build);
     return withSecurityHeaders(

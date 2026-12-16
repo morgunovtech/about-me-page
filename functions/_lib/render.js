@@ -12,6 +12,7 @@
 // edit=false (the public render) emits none of these → output is byte-identical.
 
 import { pick, NEW_TAB, outMark, fmtDate, pluralRu } from './i18n.js';
+import { sampleStatus } from './ingest.js';
 import { factsOf, fillFacts } from './facts.js';
 import { kitCheckedDay } from './kit.js';
 import { viewsLabel, noteKind } from './notes-feed.js';
@@ -101,13 +102,13 @@ export function fmtNum(n, lang) {
 function sampleNote(live, ch, lang) {
   const sample = live.samples?.[ch];
   const at = Date.parse(sample?.collectedAt);
-  if (!Number.isFinite(at)) {
+  const status = sampleStatus(live, ch);
+  if (!Number.isFinite(at) || status === 'future') {
     if (!live.updatedAt && live.schema !== 2) return '';
     return lang === 'ru' ? 'дата замера неизвестна' : 'measurement date unknown';
   }
-  const age = Date.now() - at;
   const day = new Date(at).toISOString().slice(0, 10);
-  if (sample.state === 'stale' || age >= sample.staleAfterDays * 86400000 || live.held?.[ch] != null) {
+  if (status !== 'fresh') {
     return (lang === 'ru' ? 'данные за ' : 'as of ') + day;
   }
   return '';
@@ -117,6 +118,9 @@ export function counters(doc, lang) {
   const stat = (doc.stats || []).find((x) => x && x.kind === 'subscribers');
   const live = doc._live && doc._live.subscribers;
   const useLive = !!live && (!stat || stat.auto !== false);
+  if (useLive && live.unavailable) {
+    return { total: '—', note: lang === 'ru' ? 'Данные временно недоступны' : 'Counts temporarily unavailable' };
+  }
   const out = {};
   let sum = 0;
   const notes = [];

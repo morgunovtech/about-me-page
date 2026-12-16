@@ -132,15 +132,32 @@ test('another article added during an import survives its final update', async (
   assert.deepEqual(records.get(INDEX_KEY).map(r => r.slug), ['late', 'parallel', 'one', 'two']);
 });
 
-test('stalled subscriber count leaves the static page available and uncached', async () => {
-  const { env, kv } = fixture();
-  const get = kv.get.bind(kv);
-  kv.get = (key) => key === 'stats:subscribers' ? new Promise(() => {}) : get(key);
-  const response = await onRequest({ env, request: new Request(origin + '/'),
-    next: async () => new Response('static', { headers: { 'content-type': 'text/html' } }) });
-  assert.equal(await response.text(), 'static');
-  assert.equal(response.headers.get('cache-control'), 'no-store');
-});
+for (const stalled of ['stats:subscribers', 's.morgunov.tech:home']) {
+  test('a stalled read hides automatic seed numbers and bypasses cache: ' + stalled, async t => {
+    globalThis.HTMLRewriter = class {
+      on(selector, handler) {
+        if (selector === '[data-cms-list]') this.list = handler;
+        return this;
+      }
+      transform(response) {
+        let html = '';
+        this.list.element({ getAttribute: () => 'stats', setInnerContent(value) { html = value; } });
+        return new Response(html, response);
+      }
+    };
+    t.after(() => { delete globalThis.HTMLRewriter; });
+    const { env, kv } = fixture();
+    const get = kv.get.bind(kv);
+    kv.get = (key) => key === stalled ? new Promise(() => {}) : get(key);
+    const response = await onRequest({ env, request: new Request(origin + '/'),
+      next: async () => new Response('static', { headers: { 'content-type': 'text/html' } }) });
+    const html = await response.text();
+    assert.match(html, /временно.недоступны/u);
+    assert.doesNotMatch(html, /v4-stat-channel/);
+    assert.match(html, /v4-stat-value/);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+  });
+}
 
 // Use the actual editor logic without booting the browser UI.
 function editor(subscribers) {

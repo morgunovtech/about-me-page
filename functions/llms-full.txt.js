@@ -2,7 +2,7 @@
 // (_lib/llms-full.js formats; the notes are read here, one KV get each, and the
 // result sits in the edge cache like every rendered page).
 import { cached } from './_lib/cache.js';
-import { llmsText, TEXT_HEADERS } from './_lib/llms.js';
+import { llmsText } from './_lib/llms.js';
 import { loadArticle } from './_lib/articles.js';
 import { renderLlmsFull } from './_lib/llms-full.js';
 
@@ -12,7 +12,7 @@ export async function onRequest(ctx) {
     return new Response('Method Not Allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
   }
   return cached(ctx, async () => {
-    const { text, published, notesDoc } = await llmsText(env, request);
+    const { text, published, notesDoc, headers } = await llmsText(env, request);
     const docs = await Promise.all(published.map((a) => loadArticle(env, a.slug)));
     // A note the index lists but KV did not return: answer 503 rather than cache a
     // file with a hole in it for the next five minutes (cached() stores only 200s).
@@ -23,6 +23,6 @@ export async function onRequest(ctx) {
       });
     }
     const body = renderLlmsFull(text, docs, notesDoc);
-    return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers: TEXT_HEADERS });
+    return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers });
   });
 }

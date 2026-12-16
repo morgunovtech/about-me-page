@@ -12,6 +12,7 @@
 //
 // Run by the weekly /repo-check. Zero dependencies; reads KV through
 // `npx wrangler` (your wrangler login). Writes nothing.
+import { CHANNELS, sampleStatus } from '../functions/_lib/ingest.js';
 import { SITE, PAGES, kvGet, readSeed, shortPair, fieldDiff } from './kv-lib.mjs';
 
 // SocialTracker pushes once a day; two days without a push is a stop.
@@ -47,11 +48,15 @@ if (!subs) {
   console.log('STALE  stats:subscribers: no record — SocialTracker has never pushed');
 } else {
   const hours = (Date.now() - Date.parse(subs.updatedAt)) / 36e5;
-  const counts = ['telegram', 'linkedin', 'youtube', 'instagram'].filter((c) => subs[c] != null).map((c) => `${c} ${subs[c]}`).join(' · ');
-  const held = subs.held ? ` · held: ${JSON.stringify(subs.held)}` : '';
-  const ok = Number.isFinite(hours) && hours <= STALE_HOURS;
-  if (!ok) problems++;
-  console.log(`${ok ? 'ok    ' : 'STALE '} stats:subscribers: pushed ${subs.updatedAt} (${Number.isFinite(hours) ? Math.round(hours) + ' h ago' : 'unknown'}) — ${counts}${held}`);
+  const delivered = Number.isFinite(hours) && hours >= -5 / 60 && hours < STALE_HOURS;
+  if (!delivered) problems++;
+  console.log(`${delivered ? 'ok    ' : 'STALE '} stats:subscribers delivery: ${subs.updatedAt}`);
+  const enabled = subs.enabled ?? CHANNELS.filter(ch => subs[ch] != null);
+  for (const ch of enabled) {
+    const state = sampleStatus(subs, ch);
+    if (state !== 'fresh') problems++;
+    console.log(`${state === 'fresh' ? 'ok    ' : 'CHECK '} stats:subscribers ${ch}: ${state} · ${subs[ch] ?? '—'} · ${subs.samples?.[ch]?.collectedAt ?? 'undated'}`);
+  }
 }
 
 // The records the edge keeps by itself (v4.14.0, v4.15.0): the product cards
