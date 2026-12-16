@@ -33,7 +33,8 @@ export async function llmsText(env, request) {
     // «{years} in tech» — the homepage's counted figures (facts.js, v4.13.0).
     text = fillFacts(text, facts(doc), 'en');
   }
-  return { text, published, notesDoc };
+  const headers = subs?.unavailable ? { ...TEXT_HEADERS, 'cache-control': 'no-store' } : TEXT_HEADERS;
+  return { text, published, notesDoc, headers };
 }
 
 export const TEXT_HEADERS = {

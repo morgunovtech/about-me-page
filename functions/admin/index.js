@@ -8,7 +8,7 @@ const SHELL = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Редактор — morgunov.tech</title>
-<link rel="stylesheet" href="/admin-app.css?v=acb3d5f4" />
+<link rel="stylesheet" href="/admin-app.css?v=47ee7f4d" />
 </head>
 <body>
   <header class="ed-bar">
@@ -48,7 +48,7 @@ const SHELL = `<!DOCTYPE html>
     </div>
     <div class="ed-drawer-body" id="settings"></div>
   </aside>
-  <script data-cfasync="false" src="/admin-app.js?v=8dba6249"></script>
+  <script data-cfasync="false" src="/admin-app.js?v=fe971b3d"></script>
 </body>
 </html>`;
 

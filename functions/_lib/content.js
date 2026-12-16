@@ -2,6 +2,7 @@
 // falling back to the committed seed when KV is empty or unavailable.
 
 import seed from '../../content.seed.json';
+import { boundedRead } from './cache.js';
 
 const SITE = 's.morgunov.tech';
 
@@ -57,14 +58,16 @@ async function loadDocRaw(env, page) {
   return seed[page] ? structuredClone(seed[page]) : null;
 }
 
-// Live subscriber counts pushed by the SocialBot (or null if never pushed).
+// A missing key allows editorial defaults. A failed read cannot establish
+// which channels are enabled. Leave time for the rest of the page to render.
+export const COUNTS_UNAVAILABLE = Object.freeze({ unavailable: true });
 export async function loadSubscribers(env) {
-  if (env && env.CONTENT) {
-    try {
-      return await env.CONTENT.get('stats:subscribers', 'json');
-    } catch (e) {
-      /* ignore */
-    }
+  if (!env?.CONTENT) return null;
+  try {
+    const read = Promise.resolve(env.CONTENT.get('stats:subscribers', 'json')).then(value => ({ value }));
+    const result = await boundedRead(read, 1200);
+    return result ? result.value : COUNTS_UNAVAILABLE;
+  } catch {
+    return COUNTS_UNAVAILABLE;
   }
-  return null;
 }

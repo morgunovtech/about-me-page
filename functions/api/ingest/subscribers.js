@@ -5,6 +5,55 @@ import { json } from '../../_lib/http.js';
 import { purge, PAGE_PATHS } from '../../_lib/cache.js';
 import { CHANNELS, holdDrops } from '../../_lib/ingest.js';
 
+const PAGES = [...PAGE_PATHS.home, ...PAGE_PATHS.collaborate, '/notes', '/en/notes'];
+const FUTURE_SKEW = 300000;
+
+// Timestamps have already passed the UTC validator. Retain microseconds
+// while treating an omitted or padded fraction as the same instant.
+function instant(value) {
+  if (!value) return null;
+  const fraction = value.slice(19, -1).replace('.', '');
+  return value.slice(0, 19) + '.' + fraction.padEnd(6, '0') + 'Z';
+}
+
+// The public record cannot reconstruct a skipped measurement. Remember one
+// normalized delivery and its disposition without storing discarded counts.
+async function fingerprint(body, packet) {
+  const readings = packet.enabled.map(ch => {
+    const sample = packet.samples[ch];
+    if (!sample) return [ch];
+    return [ch, body[ch], instant(sample.collectedAt), sample.source, sample.staleAfterDays, sample.state];
+  });
+  // Unsupported fields are acknowledged from this request, never committed.
+  const fields = [body.schema ?? 1, instant(packet.updatedAt), readings];
+  const bytes = new TextEncoder().encode(JSON.stringify(fields));
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function conflict() {
+  return json({ error: 'Conflicting delivery' }, 409);
+}
+
+// Older flat records only include counts, a delivery timestamp and possibly
+// held drops. A retry must not count as a second reading of a held drop.
+function flatRetry(body, prev) {
+  if (body.schema || !CHANNELS.every(ch => body[ch] === (prev.held?.[ch] ?? prev[ch]))) return null;
+  return {
+    accepted: CHANNELS.filter(ch => body[ch] != null && prev.held?.[ch] == null),
+    deferred: CHANNELS.filter(ch => prev.held?.[ch] != null),
+    missing: CHANNELS.filter(ch => body[ch] == null),
+    skipped: [],
+  };
+}
+
+async function acknowledge(request, env, record, result) {
+  // This step can be interrupted after the record is saved. Re-run it on
+  // acknowledgement retries too, without applying the readings again.
+  await purge(request, PAGES, env);
+  return json({ ...result, stored: record, held: record.held });
+}
+
 function safeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
   let diff = 0;
@@ -37,9 +86,25 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return json({ error: 'Previous counters unavailable' }, 503);
   }
+  // The old flat writer accepted timestamps arbitrarily far in the future.
+  // Keep those counts for drop protection, but discard an impossible clock.
+  const legacy = prev != null && prev.schema == null;
+  if (legacy && Date.parse(prev.updatedAt) > Date.now() + FUTURE_SKEW) {
+    prev = { ...prev, updatedAt: null };
+  }
   const deliveryOrder = compareTime(updatedAt, prev?.updatedAt);
   if (deliveryOrder < 0) {
     return json({ error: 'Older delivery', skipped: enabled }, 409);
+  }
+  const id = await fingerprint(body, packet);
+  const disabled = CHANNELS.filter(ch => !enabled.includes(ch));
+  if (deliveryOrder === 0 && (prev.delivery || legacy)) {
+    const saved = legacy ? flatRetry(body, prev) : prev.delivery.id === id ? prev.delivery : null;
+    if (!saved) return conflict();
+    return acknowledge(request, env, prev, {
+      ok: true, schema: 2, accepted: saved.accepted, deferred: saved.deferred,
+      missing: saved.missing, skipped: [...skipped, ...saved.skipped], disabled,
+    });
   }
   const record = { schema: 2, enabled, updatedAt, samples: {} };
   const accepted = [], deferred = [], missing = [], carry = [];
@@ -58,7 +123,7 @@ export async function onRequestPost({ request, env }) {
       if (order === 0 && body[ch] === (pending ?? prev[ch])) {
         (pending == null ? accepted : deferred).push(ch);
       } else if (deliveryOrder === 0 && order === 0) {
-        return json({ error: 'Conflicting delivery' }, 409);
+        return conflict();
       } else {
         skipped.push(ch);
       }
@@ -96,22 +161,22 @@ export async function onRequestPost({ request, env }) {
     record.held = keep;
     record.heldAt = heldAt;
   }
-  // The v2 enabled list is authoritative. An omitted v1 field is only a gap.
-  const disabled = CHANNELS.filter(ch => !enabled.includes(ch));
   const result = { ok: true, schema: 2, accepted, deferred, missing, skipped, disabled };
   if (deliveryOrder === 0) {
     if (enabled.length !== prev.enabled?.length || !enabled.every(ch => sameReading(record, prev, ch))) {
-      return json({ error: 'Conflicting delivery' }, 409);
+      return conflict();
     }
-    return json({ ...result, stored: prev, held: prev.held });
+    return acknowledge(request, env, prev, result);
   }
+  // Persist decisions only for the four supported channels. Unknown field
+  // names are echoed from the matching request, never copied into KV.
+  record.delivery = { id, accepted, deferred, missing, skipped: skipped.filter(ch => CHANNELS.includes(ch)) };
   try {
     await env.CONTENT.put('stats:subscribers', JSON.stringify(record));
   } catch {
     return json({ error: 'Counters not saved' }, 503);
   }
-  await purge(request, [...PAGE_PATHS.home, ...PAGE_PATHS.collaborate, '/notes', '/en/notes'], env);
-  return json({ ...result, stored: record, held: record.held });
+  return acknowledge(request, env, record, result);
 }
 
 // A retry can reuse the acknowledgement only if it would preserve the
@@ -131,7 +196,7 @@ function sameTime(a, b) {
 function timestamp(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?Z$/.test(value)) return null;
   const ms = Date.parse(value);
-  if (!Number.isFinite(ms) || ms > Date.now() + 300000) return null;
+  if (!Number.isFinite(ms) || ms > Date.now() + FUTURE_SKEW) return null;
   const iso = new Date(ms).toISOString();
   return iso.slice(0, 19) === value.slice(0, 19) ? value : null;
 }
@@ -163,7 +228,12 @@ function parsePacket(body) {
       !body.samples || typeof body.samples !== 'object' || Array.isArray(body.samples))) return null;
   const enabled = v2 ? CHANNELS.filter(ch => body.enabled.includes(ch)) : CHANNELS;
   const fields = ['updatedAt', 'enabled', 'schema', 'samples', ...CHANNELS];
-  const skipped = [...new Set([...Object.keys(body), ...(v2 ? body.enabled : [])].filter(k => !fields.includes(k)))];
+  const unknown = [...Object.keys(body), ...(v2 ? body.enabled : [])].filter(k => !fields.includes(k));
+  // Keep the receipt independent of JSON key order and runtime locale.
+  const skipped = [...new Set(unknown)].sort((a, b) => {
+    if (a === b) return 0;
+    return a < b ? -1 : 1;
+  });
   const samples = {};
   for (const ch of present) {
     if (!enabled.includes(ch) || !Number.isSafeInteger(body[ch]) || body[ch] < 0) return null;
