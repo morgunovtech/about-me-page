@@ -268,3 +268,18 @@ test('drift and rendering use the same age even when delivery was just now', asy
   live.samples.telegram.source = 'manual';
   assert.equal(sampleStatus(live, 'telegram', now), 'fresh');
 });
+
+
+test('reordered fields and unsupported channels give the same retry receipt', async () => {
+  const { post, stored } = setup();
+  const payload = packet({ telegram: 12, youtube: 14, mastodon: 2, github: 4 });
+  const result = await post(payload);
+  const previous = stored();
+  assert.deepEqual(result.skipped, ['github', 'mastodon']);
+  assert.equal(JSON.stringify(previous).includes('mastodon'), false);
+  const retry = Object.fromEntries(Object.entries(payload).reverse());
+  retry.enabled = [...payload.enabled].reverse();
+  retry.samples = Object.fromEntries(Object.entries(payload.samples).reverse());
+  assert.deepEqual(await post(retry), result);
+  assert.equal(stored(), previous);
+});

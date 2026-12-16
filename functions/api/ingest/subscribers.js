@@ -12,8 +12,8 @@ const FUTURE_SKEW = 300000;
 // normalized delivery and its disposition without storing discarded counts.
 async function fingerprint(body, packet) {
   const readings = packet.enabled.map(ch => [ch, body[ch], packet.samples[ch]]);
-  const bytes = new TextEncoder().encode(JSON.stringify([body.schema ?? 1, packet.updatedAt, readings,
-    [...packet.skipped].sort()]));
+  const fields = [body.schema ?? 1, packet.updatedAt, readings, packet.skipped];
+  const bytes = new TextEncoder().encode(JSON.stringify(fields));
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
 }
@@ -215,7 +215,13 @@ function parsePacket(body) {
       !body.samples || typeof body.samples !== 'object' || Array.isArray(body.samples))) return null;
   const enabled = v2 ? CHANNELS.filter(ch => body.enabled.includes(ch)) : CHANNELS;
   const fields = ['updatedAt', 'enabled', 'schema', 'samples', ...CHANNELS];
-  const skipped = [...new Set([...Object.keys(body), ...(v2 ? body.enabled : [])].filter(k => !fields.includes(k)))];
+  const unknown = [...Object.keys(body), ...(v2 ? body.enabled : [])].filter(k => !fields.includes(k));
+  // Both the digest and the receipt use the same order regardless of the
+  // sender's JSON key order and the runtime locale.
+  const skipped = [...new Set(unknown)].sort((a, b) => {
+    if (a === b) return 0;
+    return a < b ? -1 : 1;
+  });
   const samples = {};
   for (const ch of present) {
     if (!enabled.includes(ch) || !Number.isSafeInteger(body[ch]) || body[ch] < 0) return null;
