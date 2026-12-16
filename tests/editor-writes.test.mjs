@@ -143,7 +143,7 @@ test('stalled subscriber count leaves the static page available and uncached', a
 });
 
 // Use the actual editor logic without booting the browser UI.
-function editor() {
+function editor(subscribers) {
   const script = readFileSync(new URL('../admin-app.js', import.meta.url), 'utf8');
   const start = script.indexOf('  if (document.readyState');
   assert.ok(start > 0);
@@ -152,7 +152,8 @@ function editor() {
   const context = {
     document: { querySelector(q) { return buttons[q] ??= {}; } },
     setTimeout, clearTimeout, confirm: () => true,
-    fetch: async (_, opts) => {
+    fetch: async (url, opts) => {
+      if (url === '/admin/api/subscribers') return Response.json({ subscribers });
       sent = JSON.parse(opts.body);
       return new Promise(resolve => {
         ack = (body = { ok: true, rev: 2, updatedAt: 'test' }) => resolve(Response.json(body, { status: body.ok ? 200 : 503 }));
@@ -165,13 +166,13 @@ function editor() {
     baseRev = 1;
     dirty = true;
     globalThis.trace = {
-      save, revertToSaved, undo,
+      save, revertToSaved, undo, loadSyncNote,
       edit() { setLeaf('heading', 'second'); markDirty(); },
       navigate() { loadId++; doc = { rev: 8 }; baseRev = 8; },
       read() { clearTimeout(histTimer); return { doc, dirty, savedSnapshot, baseRev }; }
     };
   })();`, context);
-  return { trace: context.trace, ack: (body) => ack(body), sent: () => sent };
+  return { buttons, trace: context.trace, ack: (body) => ack(body), sent: () => sent };
 }
 
 test('edits while saving remain dirty, only the posted version becomes the saved snapshot', async () => {
@@ -247,4 +248,15 @@ test('a version timeout bypasses edge lookup and storage', async (t) => {
   assert.equal(await response.text(), 'fresh');
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.deepEqual(calls, []);
+});
+
+test('the editor separates delivery time from a known or unknown measurement date', async () => {
+  const legacy = { telegram: 10, updatedAt: '2026-10-03T07:18:04.831171Z' };
+  for (const samples of [undefined, { telegram: { collectedAt: '2026-10-01T00:00:00Z' } }]) {
+    const { trace, buttons } = editor({ ...legacy, samples });
+    await trace.loadSyncNote();
+    const note = buttons['#sync-note'].textContent;
+    assert.match(note, /доставка 2026-10-03 07:18 UTC/);
+    assert.ok(note.includes(samples ? 'TG 10 (2026-10-01)' : 'TG 10 (дата неизвестна)'));
+  }
 });

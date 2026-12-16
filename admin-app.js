@@ -1729,7 +1729,11 @@
           const held = s.held?.[ch] != null ? ', ждёт подтверждения' : '';
           return label + ' ' + s[ch] + ' (' + day + held + ')';
         });
-        node.textContent = 'SocialBot · ' + (lines.join(' · ') || 'нет данных');
+        const sent = Date.parse(s.updatedAt);
+        const delivery = Number.isFinite(sent)
+          ? 'доставка ' + new Date(sent).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'
+          : 'время доставки неизвестно';
+        node.textContent = 'SocialBot · ' + delivery + ' · ' + (lines.join(' · ') || 'нет данных');
       } else {
         node.textContent = 'SocialBot: нет данных';
       }

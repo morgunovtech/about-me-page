@@ -57,6 +57,8 @@ export async function onRequestPost({ request, env }) {
       const pending = prev.held?.[ch];
       if (order === 0 && body[ch] === (pending ?? prev[ch])) {
         (pending == null ? accepted : deferred).push(ch);
+      } else if (deliveryOrder === 0 && order === 0) {
+        return json({ error: 'Conflicting delivery' }, 409);
       } else {
         skipped.push(ch);
       }
@@ -86,7 +88,9 @@ export async function onRequestPost({ request, env }) {
   for (const ch of carry) {
     if (prev?.[ch] == null) continue;
     record[ch] = prev[ch];
-    record.samples[ch] = prev.samples?.[ch] || legacySample(prev.updatedAt);
+    // A later delivery may update the age of an accepted sample. A pending
+    // drop always keeps the previous public value and its original date.
+    record.samples[ch] = accepted.includes(ch) ? samples[ch] : (prev.samples?.[ch] || legacySample(prev.updatedAt));
   }
   if (Object.keys(keep).length) {
     record.held = keep;
@@ -96,8 +100,7 @@ export async function onRequestPost({ request, env }) {
   const disabled = CHANNELS.filter(ch => !enabled.includes(ch));
   const result = { ok: true, schema: 2, accepted, deferred, missing, skipped, disabled };
   if (deliveryOrder === 0) {
-    if (enabled.length !== prev.enabled?.length || enabled.some(ch => !prev.enabled.includes(ch)) ||
-        enabled.some(ch => record[ch] !== prev[ch] || record.held?.[ch] !== prev.held?.[ch])) {
+    if (enabled.length !== prev.enabled?.length || !enabled.every(ch => sameReading(record, prev, ch))) {
       return json({ error: 'Conflicting delivery' }, 409);
     }
     return json({ ...result, stored: prev, held: prev.held });
@@ -109,6 +112,20 @@ export async function onRequestPost({ request, env }) {
   }
   await purge(request, [...PAGE_PATHS.home, ...PAGE_PATHS.collaborate, '/notes', '/en/notes'], env);
   return json({ ...result, stored: record, held: record.held });
+}
+
+// A retry can reuse the acknowledgement only if it would preserve the
+// stored measurements, including their dates and freshness information.
+function sameReading(record, prev, ch) {
+  const a = record.samples[ch], b = prev.samples?.[ch];
+  return prev.enabled.includes(ch) && record[ch] === prev[ch] &&
+    record.held?.[ch] === prev.held?.[ch] && sameTime(record.heldAt?.[ch], prev.heldAt?.[ch]) &&
+    sameTime(a?.collectedAt, b?.collectedAt) && sameTime(a?.sentAt, b?.sentAt) &&
+    a?.source === b?.source && a?.state === b?.state && a?.staleAfterDays === b?.staleAfterDays;
+}
+
+function sameTime(a, b) {
+  return a === b || (a != null && b != null && compareTime(a, b) === 0);
 }
 
 function timestamp(value) {

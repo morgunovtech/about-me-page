@@ -156,3 +156,22 @@ test('distinct deliveries within one millisecond retain Python timestamp orderin
   assert.equal((await post(newer)).status, 200);
   assert.equal(stored().updatedAt, newer.updatedAt);
 });
+
+test('a reused delivery timestamp cannot acknowledge a different measurement', async () => {
+  const { post, stored } = setup();
+  const original = packet({ telegram: 13 });
+  original.samples.telegram.collectedAt = date(1);
+  assert.equal((await post(original)).status, 200);
+  const saved = stored();
+  for (const change of [{ collectedAt: date(0) }, { source: 'manual' }, { state: 'stale' }]) {
+    const changed = structuredClone(original);
+    Object.assign(changed.samples.telegram, change);
+    assert.equal((await post(changed)).status, 409);
+    assert.equal(stored(), saved);
+  }
+  assert.equal((await post(original)).status, 200);
+  assert.equal(stored(), saved);
+  const next = packet({ telegram: 13 }, date(0, 1));
+  assert.equal((await post(next)).status, 200);
+  assert.equal(stored().samples.telegram.collectedAt, next.updatedAt);
+});

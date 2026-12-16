@@ -34,7 +34,7 @@ select, .ed-bar button { font: inherit; }
 .ed-status.is-ok { color: var(--ok); }
 .ed-status.is-error { color: var(--err); }
 .ed-status.is-saving { color: var(--muted); }
-.ed-sync { font-size: 11px; color: var(--dim); white-space: nowrap; }
+.ed-sync { font-size: 11px; color: var(--dim); line-height: 1.45; }
 .ed-badge { font-size: 11px; color: var(--orange-text); border: 1px solid var(--orange); padding: 3px 7px; }
 
 /* stage: full-bleed live preview */
