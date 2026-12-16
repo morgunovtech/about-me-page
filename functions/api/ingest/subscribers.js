@@ -8,11 +8,24 @@ import { CHANNELS, holdDrops } from '../../_lib/ingest.js';
 const PAGES = [...PAGE_PATHS.home, ...PAGE_PATHS.collaborate, '/notes', '/en/notes'];
 const FUTURE_SKEW = 300000;
 
+// Timestamps have already passed the UTC validator. Retain microseconds
+// while treating an omitted or padded fraction as the same instant.
+function instant(value) {
+  if (!value) return null;
+  const fraction = value.slice(19, -1).replace('.', '');
+  return value.slice(0, 19) + '.' + fraction.padEnd(6, '0') + 'Z';
+}
+
 // The public record cannot reconstruct a skipped measurement. Remember one
 // normalized delivery and its disposition without storing discarded counts.
 async function fingerprint(body, packet) {
-  const readings = packet.enabled.map(ch => [ch, body[ch], packet.samples[ch]]);
-  const fields = [body.schema ?? 1, packet.updatedAt, readings, packet.skipped];
+  const readings = packet.enabled.map(ch => {
+    const sample = packet.samples[ch];
+    if (!sample) return [ch];
+    return [ch, body[ch], instant(sample.collectedAt), sample.source, sample.staleAfterDays, sample.state];
+  });
+  // Unsupported fields are acknowledged from this request, never committed.
+  const fields = [body.schema ?? 1, instant(packet.updatedAt), readings];
   const bytes = new TextEncoder().encode(JSON.stringify(fields));
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -216,8 +229,7 @@ function parsePacket(body) {
   const enabled = v2 ? CHANNELS.filter(ch => body.enabled.includes(ch)) : CHANNELS;
   const fields = ['updatedAt', 'enabled', 'schema', 'samples', ...CHANNELS];
   const unknown = [...Object.keys(body), ...(v2 ? body.enabled : [])].filter(k => !fields.includes(k));
-  // Both the digest and the receipt use the same order regardless of the
-  // sender's JSON key order and the runtime locale.
+  // Keep the receipt independent of JSON key order and runtime locale.
   const skipped = [...new Set(unknown)].sort((a, b) => {
     if (a === b) return 0;
     return a < b ? -1 : 1;

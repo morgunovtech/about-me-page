@@ -142,6 +142,13 @@ for (const stalled of ['stats:subscribers', 's.morgunov.tech:home']) {
       transform(response) {
         let html = '';
         this.list.element({ getAttribute: () => 'stats', setInnerContent(value) { html = value; } });
+        if (stalled !== 'stats:subscribers') {
+          for (const slot of ['notesFeed', 'collabExamples']) {
+            let preserved = true;
+            this.list.element({ getAttribute: () => slot, setInnerContent() { preserved = false; } });
+            assert.ok(preserved, slot);
+          }
+        }
         return new Response(html, response);
       }
     };

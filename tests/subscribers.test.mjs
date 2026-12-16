@@ -283,3 +283,42 @@ test('reordered fields and unsupported channels give the same retry receipt', as
   assert.deepEqual(await post(retry), result);
   assert.equal(stored(), previous);
 });
+
+
+test('equivalent UTC spellings and ignored fields can recover a receipt without losing precision', async () => {
+  const { post, stored } = setup();
+  const second = date(1).slice(0, 19);
+  const original = packet({ telegram: 32, github: 0 }, second + 'Z');
+  original.samples.telegram.collectedAt = date(2).slice(0, 19) + '.1234Z';
+  const initial = await post(original);
+  const prior = stored();
+  const next = packet({ telegram: 32, mastodon: 3 }, second + '.000Z');
+  next.samples.telegram.collectedAt = date(2).slice(0, 19) + '.123400Z';
+  const replay = await post(next);
+  assert.equal(replay.status, 200);
+  assert.deepEqual(replay.accepted, initial.accepted);
+  assert.deepEqual(replay.skipped, ['mastodon']);
+  next.samples.telegram.collectedAt = date(2).slice(0, 19) + '.123401Z';
+  assert.equal((await post(next)).status, 409);
+  assert.equal(stored(), prior);
+});
+
+test('both notes indexes mark a failed counter read and cache only the healthy page', async () => {
+  const { renderNotesIndex } = await import('../functions/_lib/render-notes.js');
+  const { env, post } = setup();
+  await post(packet({ telegram: 123 }));
+  const read = env.CONTENT.get;
+  for (const lang of ['ru', 'en']) {
+    env.CONTENT.get = async k => {
+      if (k === key) throw Error('unavailable');
+      return read(k);
+    };
+    const failed = await renderNotesIndex(env, lang);
+    assert.equal(failed.headers.get('cache-control'), 'no-store');
+    assert.match(await failed.text(), lang === 'ru' ? /временно.недоступны/u : /temporarily.unavailable/);
+    env.CONTENT.get = read;
+    const healthy = await renderNotesIndex(env, lang);
+    assert.match(healthy.headers.get('cache-control'), /public/);
+    assert.match(await healthy.text(), /123(?:&nbsp;|.)?(подписчика|subscribers)/u);
+  }
+});

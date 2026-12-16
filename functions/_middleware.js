@@ -10,7 +10,7 @@ import { HOME_PAGES } from './_lib/facts.js';
 import { loadLiveProducts, reposOf, scheduleRefresh, withLiveProducts } from './_lib/products.js';
 import { loadKitCheck, scheduleKitRefresh } from './_lib/kit.js';
 import { loadHomeFeed, loadPublishedArticles } from './_lib/render-notes.js';
-import { overlay } from './_lib/overlay.js';
+import { overlay, overlayAudience } from './_lib/overlay.js';
 import { renderPageJsonLd } from './_lib/jsonld.js';
 import { boundedRead, cached } from './_lib/cache.js';
 import { buildOf, ORIGIN, TECHNICAL_HOST } from './_lib/site.js';
@@ -157,7 +157,7 @@ async function handle(context) {
       if ((isHome || isCollab) && headers.get('content-type')?.includes('text/html')) {
         const doc = await loadDoc(null, route.page);
         doc._live = { subscribers: COUNTS_UNAVAILABLE };
-        fallback = overlay(response, doc, route.lang, false, (d, l) => renderPageJsonLd(d, l, route.page));
+        fallback = overlayAudience(response, doc, route.lang);
       }
       return withSecurityHeaders(new Response(request.method === 'HEAD' ? null : fallback.body, {
         status: response.status, statusText: response.statusText, headers,

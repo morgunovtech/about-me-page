@@ -28,6 +28,19 @@ const guard = (fn) => ({
   },
 });
 
+// During a full-page timeout the seed has no article indexes or feed.
+// Only refresh the audience slots, leaving the rest of the template intact.
+export function overlayAudience(response, doc, lang) {
+  return new HTMLRewriter()
+    .on('[data-cms-list]', guard((el) => {
+      const slot = el.getAttribute('data-cms-list');
+      if (slot === 'stats' || slot === 'collabAudience') {
+        el.setInnerContent(typo(renderers[slot](doc, lang, false), lang), { html: true });
+      }
+    }))
+    .transform(response);
+}
+
 export function overlay(response, doc, lang, edit = false, jsonld = renderJsonLd) {
   // The public page gets the typography pass (markdown.js: no line breaks after
   // a one-letter prefix, before «·» and «—», after a short Russian preposition).

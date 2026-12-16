@@ -119,7 +119,8 @@ export function counters(doc, lang) {
   const live = doc._live && doc._live.subscribers;
   const useLive = !!live && (!stat || stat.auto !== false);
   if (useLive && live.unavailable) {
-    return { total: '—', note: lang === 'ru' ? 'Данные временно недоступны' : 'Counts temporarily unavailable' };
+    const note = lang === 'ru' ? 'Данные временно недоступны' : 'Counts temporarily unavailable';
+    return { total: '—', note, telegramNote: note };
   }
   const out = {};
   let sum = 0;
@@ -348,7 +349,7 @@ export function channelItem(it, lang, doc) {
     : '';
   const since = pick(it.since, l) ? escapeHtml(pick(it.since, l)) : '';
   const more = it.more ? extLink({ label: plainLabel(pick(it.more.label, l)), href: it.more.href }, l) : '';
-  const meta = [count, count && c.telegramNote, since, more].filter(Boolean).join(' · ');
+  const meta = [count, c.telegramNote, since, more].filter(Boolean).join(' · ');
   const href = it.cta ? safeHref(pick(it.cta.href, l) || it.cta.href) : '';
   const cta = href
     ? `\n          <a class="v4-btn v4-btn--sm" href="${escapeAttr(href)}"${

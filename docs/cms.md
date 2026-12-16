@@ -84,7 +84,7 @@ The response carries `ok`, `schema`, `accepted`, `deferred`, `skipped`, `missing
 
 On a failed or stalled automatic count read, public pages mark the counts unavailable. Explicit manual figures are left alone. A successful read with no record still allows the editorial defaults. The drift check reports delivery time and each enabled channel’s measurement status separately.
 
-The latest delivery retains a digest of the normalized supported readings and the per-network outcome alongside the public counters. A matching retry returns the same decisions and re-runs cache invalidation without writing the counters a second time. A different supported reading with the same envelope time returns 409. Retries of older flat records can only be matched against their saved counts and held drops. A legacy delivery time more than five minutes ahead of the receiver clock cannot block a corrected delivery. This exception never applies to a schema 2 record.
+The latest delivery retains a digest of the normalized supported readings and the per-network outcome alongside the public counters. A matching retry returns the same decisions and re-runs cache invalidation without writing the counters a second time. Equivalent UTC fractional precision and ignored fields do not change the identity of a delivery. Unsupported names are listed from the current request. A different supported reading with the same envelope time returns 409. Retries of older flat records can only be matched against their saved counts and held drops. A legacy delivery time more than five minutes ahead of the receiver clock cannot block a corrected delivery. This exception never applies to a schema 2 record.
 
 ### Kit links
 

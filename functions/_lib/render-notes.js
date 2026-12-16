@@ -38,7 +38,7 @@ export async function renderNotesIndex(env, lang, topicKey) {
     loadArticleIndex(env),
     loadDoc(env, 'notes'),
     loadDoc(env, 'home'),
-    loadSubscribers(env),
+    topicKey ? null : loadSubscribers(env),
   ]);
   if (homeDoc && subs) homeDoc._live = { subscribers: subs };
   const articles = publishedSorted(index);
@@ -85,7 +85,7 @@ export async function renderNotesIndex(env, lang, topicKey) {
   return new Response(page, {
     headers: {
       'content-type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, max-age=120, stale-while-revalidate=600',
+      'Cache-Control': subs?.unavailable ? 'no-store' : 'public, max-age=120, stale-while-revalidate=600',
     },
   });
 }
