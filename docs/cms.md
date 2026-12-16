@@ -17,7 +17,7 @@ The public pages are **edge-rendered from Cloudflare KV** via Pages Functions: t
 - `{build}` inside `data-cms-html` prose resolves to `BUILD` from `_lib/site.js` (stamped by `version-stamp.py`) — never store a literal build hash as content.
 - `admin/` — `_middleware.js` (session gate), `login`/`logout`, `index` (editor shell), `api/{content,save,preview,upload,translate,proofread,subscribers,history,articles,import,tg-preview,tg-publish,tg-archive-import}`.
 - `assets/[[path]].js` — public read-only R2 delivery at `/assets/*` (no listing).
-- `api/ingest/subscribers.js` — token-guarded SocialBot ingest → KV `stats:subscribers` (Telegram, YouTube, LinkedIn required; Instagram optional since v4.7.0 — the total of `counters()` is the sum of the channels shown, a channel the live record lacks counted with the doc's own value).
+- `api/ingest/subscribers.js` — token-guarded SocialTracker ingest into KV `stats:subscribers`. See [Followers from SocialTracker](#followers-from-socialtracker).
 
 ## KV and the seed
 
@@ -59,7 +59,28 @@ Live since v4.14.0 (`functions/_lib/products.js`, `tests/products.test.mjs`): ev
 
 ### Followers from SocialTracker
 
-The bot pushes after every collection — daily — the last good number per network, only when every network has one, and alerts the owner after a day without a push that landed. The ingest keeps a channel that lost more than half since the last push at its stored number and holds the new one (`held` in `stats:subscribers`); the next push that brings the same number again (within 10%) confirms it (`holdDrops`, v4.13.0).
+Update the site first. The receiver accepts the original flat JSON object from SocialTracker and schema 2. The four public counters are Telegram, YouTube, LinkedIn and Instagram. The receiver explicitly skips GitHub and does not include it in the total. An example delivery follows.
+
+```json
+{
+  "schema": 2,
+  "updatedAt": "2026-12-16T04:00:00Z",
+  "enabled": ["telegram", "youtube", "linkedin"],
+  "telegram": 0,
+  "linkedin": 150,
+  "samples": {
+    "telegram": {"collectedAt":"2026-12-16T03:58:00Z","source":"auto","staleAfterDays":2,"state":"fresh"},
+    "linkedin": {"collectedAt":"2026-10-17T03:58:00Z","source":"manual","staleAfterDays":7,"state":"stale"}
+  }
+}
+```
+
+`updatedAt` is delivery time. A timestamp uses UTC with a trailing Z. Each reading has its own `collectedAt`. Auto readings age out after two days. The bot supplies the manual threshold from `LINKEDIN_STALE_DAYS`. Rendering rechecks age even when deliveries stop. Old counts remain visible with their measurement dates. Legacy deliveries lack measurement times, so the page marks them unknown. When the public set is incomplete, the total sums only the visible numbers and carries a note. A manually managed CMS stat still follows the editor's setting.
+
+For schema 2, `enabled` is authoritative. An enabled channel with no new count keeps its previous value and date if available. An omitted channel is disabled. The example keeps any previous YouTube reading and removes Instagram. A v1 omission just keeps the last available reading. Counts must be non-negative safe integers. Missing, null and zero have distinct meanings. Invalid input returns 400 before storage. An older envelope returns 409. A failed KV read or write returns 503.
+
+The response carries `ok`, `schema`, `accepted`, `deferred`, `skipped`, `missing`, `disabled` and the stored record. A fall of more than half waits for a distinct, later reading within 10% of the pending value (minimum tolerance one). Replaying a schema 2 measurement cannot confirm the drop. Older readings in a newer envelope are skipped. A v1 sender supplies only a delivery time, so it cannot distinguish a repeated measurement from a later observation. The ordering check uses the latest visible KV record and has the same concurrency limits as the editor.
+
 
 ### Kit links
 

@@ -1722,8 +1722,14 @@
       const data = await r.json();
       const s = data.subscribers;
       if (s) {
-        const d = s.updatedAt ? new Date(s.updatedAt).toLocaleString('ru-RU') : '—';
-        node.textContent = `SocialBot: TG ${s.telegram} · LI ${s.linkedin} · YT ${s.youtube} · ${d}`;
+        const channels = { telegram: 'TG', linkedin: 'LI', youtube: 'YT', instagram: 'IG' };
+        const lines = Object.entries(channels).filter(([ch]) => s[ch] != null).map(([ch, label]) => {
+          const sample = s.samples?.[ch];
+          const day = sample?.collectedAt?.slice(0, 10) || 'дата неизвестна';
+          const held = s.held?.[ch] != null ? ', ждёт подтверждения' : '';
+          return label + ' ' + s[ch] + ' (' + day + held + ')';
+        });
+        node.textContent = 'SocialBot · ' + (lines.join(' · ') || 'нет данных');
       } else {
         node.textContent = 'SocialBot: нет данных';
       }

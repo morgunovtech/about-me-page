@@ -7,7 +7,7 @@
 // one waits in `held`. The next push that brings the same number again (within
 // 10%) confirms it, and it goes in — a real drop shows a day later, a glitch
 // never. Returns the held numbers, or null; `record` is changed in place.
-const CHANNELS = ['telegram', 'youtube', 'linkedin', 'instagram'];
+export const CHANNELS = ['telegram', 'youtube', 'linkedin', 'instagram'];
 export function holdDrops(record, prev) {
   if (!prev || typeof prev !== 'object') return null;
   const held = {};
@@ -15,8 +15,8 @@ export function holdDrops(record, prev) {
     const now = record[ch];
     const was = Number(prev[ch]);
     if (now == null || !(was > 0) || now >= was / 2) continue;
-    const waiting = prev.held && Number(prev.held[ch]);
-    if (waiting >= 0 && Math.abs(now - waiting) <= Math.max(1, waiting * 0.1)) continue;
+    const waiting = prev.held?.[ch];
+    if (Number.isSafeInteger(waiting) && waiting >= 0 && Math.abs(now - waiting) <= Math.max(1, waiting * 0.1)) continue;
     record[ch] = was;
     held[ch] = now;
   }

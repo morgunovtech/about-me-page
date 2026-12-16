@@ -121,7 +121,7 @@ Add a gitignored `.dev.vars` with `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, and o
 
 ### SocialBot (live subscriber numbers)
 
-The site exposes `POST /api/ingest/subscribers` (header `Authorization: Bearer <SOCIALBOT_INGEST_TOKEN>`, body `{telegram, youtube, linkedin, updatedAt}`, plus an optional `instagram`) → KV `stats:subscribers`. The bot ([social-tracker-bot](https://github.com/morgunovtech/social-tracker-bot), on Railway) pushes on its own schedule; set the same token as a Railway env var. The site only reads; the bot only writes. No cron on the site.
+[SocialTracker](https://github.com/morgunovtech/social-tracker-bot) sends subscriber counts to `POST /api/ingest/subscribers` with `Authorization: Bearer <SOCIALBOT_INGEST_TOKEN>`. Configure the same token on the site and the bot. The receiver stores readings in KV `stats:subscribers` and accepts both legacy and [schema 2 deliveries](docs/cms.md#followers-from-socialtracker). Update the receiver first. The site shows dated readings when a network goes stale and labels incomplete totals.
 
 ### Product cards (live from GitHub)
 

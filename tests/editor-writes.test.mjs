@@ -3,18 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { registerHooks } from 'node:module';
-
-// Pages bundles Functions with wrangler 3, whose esbuild rejects import
-// attributes, so content.js imports the seed JSON without one. Node needs
-// `type: json`: add it here, before the handlers are loaded.
-registerHooks({
-  resolve(specifier, context, next) {
-    const resolved = next(specifier, context);
-    if (!resolved.url.endsWith('.json')) return resolved;
-    return { ...resolved, importAttributes: { ...context.importAttributes, type: 'json' } };
-  },
-});
+import './seed-json.mjs';
 const { onRequestPost: save } = await import('../functions/admin/api/save.js');
 const { onRequestGet: read } = await import('../functions/admin/api/content.js');
 const { onRequestPost: manage } = await import('../functions/admin/api/articles.js');
