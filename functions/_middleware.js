@@ -12,7 +12,7 @@ import { loadKitCheck, scheduleKitRefresh } from './_lib/kit.js';
 import { loadHomeFeed, loadPublishedArticles } from './_lib/render-notes.js';
 import { overlay } from './_lib/overlay.js';
 import { renderPageJsonLd } from './_lib/jsonld.js';
-import { cached } from './_lib/cache.js';
+import { boundedRead, cached } from './_lib/cache.js';
 import { buildOf, ORIGIN, TECHNICAL_HOST } from './_lib/site.js';
 import { noindexOnTechnicalHost, technicalHostRedirect, withSecurityHeaders } from './_lib/http.js';
 import { notFound } from './_lib/render-article.js';
@@ -133,17 +133,30 @@ async function handle(context) {
     const hasCards = isHome || route.page === 'privacy';
     // /privacy's kit says when its links were last checked (v4.15.0, _lib/kit.js).
     const isPrivacy = route.page === 'privacy';
-    const [response, loaded, subs, feed, articles, notesDoc, homeLoaded, live, kit] = await Promise.all([
+    const [response, records] = await Promise.all([
       next(),
-      loadDoc(env, route.page),
-      isHome || isCollab ? loadSubscribers(env) : null,
-      isHome ? loadHomeFeed(env, route.lang) : null,
-      route.page === 'privacy' || isCollab ? loadPublishedArticles(env) : null,
-      isCollab ? loadDoc(env, 'notes') : null,
-      HOME_PAGES.has(route.page) ? loadDoc(env, 'home') : null,
-      hasCards ? loadLiveProducts(env) : null,
-      isPrivacy ? loadKitCheck(env) : null,
+      boundedRead(Promise.all([
+        loadDoc(env, route.page),
+        isHome || isCollab ? loadSubscribers(env) : null,
+        isHome ? loadHomeFeed(env, route.lang) : null,
+        route.page === 'privacy' || isCollab ? loadPublishedArticles(env) : null,
+        isCollab ? loadDoc(env, 'notes') : null,
+        HOME_PAGES.has(route.page) ? loadDoc(env, 'home') : null,
+        hasCards ? loadLiveProducts(env) : null,
+        isPrivacy ? loadKitCheck(env) : null,
+      ])),
     ]);
+    if (!records) {
+      // A late KV read must neither hold up the template nor pin a stale
+      // static fallback in the edge cache after the store has recovered.
+      const headers = new Headers(response.headers);
+      headers.set('Cache-Control', 'no-store');
+      headers.set('X-Build', buildOf(env));
+      return withSecurityHeaders(new Response(request.method === 'HEAD' ? null : response.body, {
+        status: response.status, statusText: response.statusText, headers,
+      }));
+    }
+    const [loaded, subs, feed, articles, notesDoc, homeLoaded, live, kit] = records;
     if (live) {
       // A missing or hour-old record is refreshed after the response; this page
       // renders with what the record holds now (the edge cache needs no purge:

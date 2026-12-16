@@ -10,12 +10,27 @@ import { ORIGIN } from './site.js';
 export const EDGE_TTL = 300;
 export const VERSION_KEY = 'content:version';
 
-// One cheap KV read per request (KV caches it at the edge); '' when KV is absent.
-async function contentVersion(env) {
+// A page still has its committed HTML when an optional KV read stalls.
+export async function boundedRead(promise, ms = 1500) {
+  let timer;
   try {
-    return (env && env.CONTENT && (await env.CONTENT.get(VERSION_KEY))) || '';
+    return await Promise.race([
+      promise,
+      new Promise((resolve) => { timer = setTimeout(() => resolve(null), ms); }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// A successful read of an absent version uses the bare URL. If we could
+// not check the version, that URL might refer to a different publication.
+async function contentVersion(env) {
+  if (!env?.CONTENT) return '';
+  try {
+    return await boundedRead(Promise.resolve(env.CONTENT.get(VERSION_KEY)).then(value => value ?? ''));
   } catch {
-    return '';
+    return null;
   }
 }
 
@@ -60,7 +75,15 @@ export function cacheKey(request, path, version = '') {
 export async function cached(ctx, render) {
   const { request, env } = ctx;
   const cache = request.method === 'GET' ? edge() : null;
-  const key = cache && cacheKey(request, null, await contentVersion(env));
+  const version = cache ? await contentVersion(env) : '';
+  if (version === null) {
+    const fresh = await render();
+    if (!fresh) return fresh;
+    const copy = new Response(fresh.body, fresh);
+    copy.headers.set('cache-control', 'no-store');
+    return copy;
+  }
+  const key = cache && cacheKey(request, null, version);
   if (cache) {
     const hit = await cache.match(key);
     if (hit) {
@@ -70,7 +93,7 @@ export async function cached(ctx, render) {
     }
   }
   const res = await render();
-  if (!cache || !res || res.status !== 200 || res.headers.has('set-cookie')) return res;
+  if (!cache || !res || res.status !== 200 || res.headers.has('set-cookie') || /\bno-store\b/i.test(res.headers.get('cache-control') || '')) return res;
   const headers = new Headers(res.headers);
   const cc = headers.get('cache-control') || 'public, max-age=60, stale-while-revalidate=600';
   headers.set('Cache-Control', /s-maxage=/i.test(cc) ? cc : cc.replace(/^public,?\s*/i, `public, s-maxage=${EDGE_TTL}, `));

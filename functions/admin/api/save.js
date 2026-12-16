@@ -1,6 +1,7 @@
 import { json, sameOrigin } from '../../_lib/http.js';
-import { validPageKey, isArticlePage } from '../../_lib/content.js';
-import { INDEX_KEY, indexEntry, cleanTags } from '../../_lib/articles.js';
+import { validPageKey, isArticlePage, readForEdit } from '../../_lib/content.js';
+import { readIndexForEdit, unreadableIndex, updateIndex } from '../../_lib/edit-index.js';
+import { indexEntry, cleanTags } from '../../_lib/articles.js';
 import { sanitizeHtml, sanitizeButtons } from '../../_lib/sanitize.js';
 import { purge, PAGE_PATHS, articlePaths, topicPaths } from '../../_lib/cache.js';
 import { announce } from '../../_lib/indexnow.js';
@@ -45,25 +46,14 @@ function validateHome(doc) {
 function validateArticle(doc, slug) {
   const e = [];
   if (!doc || typeof doc !== 'object') return ['doc is not an object'];
-  if (!doc.title || typeof doc.title !== 'object') e.push('missing title');
-  if (!doc.body || typeof doc.body !== 'object') e.push('missing body');
+  for (const field of ['title', 'body']) {
+    const values = doc[field];
+    if (!values || typeof values !== 'object' || Array.isArray(values)) e.push('missing ' + field);
+    else if (['ru', 'en'].some(l => l in values && typeof values[l] !== 'string')) e.push('invalid ' + field);
+  }
   if (!['draft', 'needs-review', 'published'].includes(doc.status)) e.push('status must be draft|needs-review|published');
   if (doc.slug && doc.slug !== slug) e.push('slug mismatch');
   return e;
-}
-
-async function upsertIndex(env, doc) {
-  let idx = [];
-  try {
-    idx = (await env.CONTENT.get(INDEX_KEY, 'json')) || [];
-  } catch {
-    /* start fresh */
-  }
-  const i = idx.findIndex((a) => a && a.slug === doc.slug);
-  const entry = indexEntry(doc);
-  if (i >= 0) idx[i] = entry;
-  else idx.unshift(entry);
-  await env.CONTENT.put(INDEX_KEY, JSON.stringify(idx));
 }
 
 export async function onRequestPost(context) {
@@ -111,37 +101,37 @@ export async function onRequestPost(context) {
     }
   }
 
-  // Monotonic rev: bump past whatever is currently stored, so saving a restored
-  // older revision can't collide with a newer rev number.
-  let base = typeof doc.rev === 'number' ? doc.rev : 0;
-  let wasPublished = false;
-  try {
-    const cur = await env.CONTENT.get(`${SITE}:${page}`, 'json');
-    if (cur && typeof cur.rev === 'number') base = Math.max(base, cur.rev);
-    wasPublished = !!cur && cur.status === 'published';
-  } catch (e) {
-    /* fall back to doc.rev */
+  // baseRev stays the last loaded revision when an old historical document
+  // is restored. Only the server decides the new revision.
+  if (!Number.isSafeInteger(body.baseRev)) {
+    return json({ error: 'Обновите редактор перед сохранением.' }, 428);
   }
-  doc.rev = base + 1;
+  const index = article ? await readIndexForEdit(env) : null;
+  if (article && !index) return unreadableIndex();
+  let current;
+  try {
+    current = await readForEdit(env, page);
+  } catch {
+    return json({ error: 'Не удалось проверить текущую версию. Повторите сохранение.' }, 503);
+  }
+  if (!current.doc || current.baseRev !== body.baseRev) {
+    return json({ error: 'Версия изменилась. Скопируйте свои правки и откройте актуальную страницу.' }, 409);
+  }
+  const wasPublished = current.doc.status === 'published';
+  if (article && current.doc.distribution) doc.distribution = current.doc.distribution;
+  doc.rev = (current.doc.rev ?? 0) + 1;
   doc.updatedAt = new Date().toISOString();
   doc.dateModified = doc.updatedAt.slice(0, 10);
 
+  const entry = article ? indexEntry(doc) : null;
   await env.CONTENT.put(`${SITE}:${page}`, JSON.stringify(doc));
+  const indexed = !article || await updateIndex(env, index, [entry]);
   // The edge cache holds rendered copies of every URL this doc feeds.
   const paths = article ? [...articlePaths(page.slice('article:'.length)), ...topicPaths(doc.tags)] : PAGE_PATHS[page] || [];
   await purge(request, paths, env);
   // Bing and Yandex hear of the change at once (IndexNow); a draft is not
   // public, so only a published note — or one just taken down — is announced.
   if (!article || doc.status === 'published' || wasPublished) void announce(context, paths);
-
-  // Keep the article index (feed/sitemap source) in sync with this save.
-  if (article) {
-    try {
-      await upsertIndex(env, doc);
-    } catch {
-      /* index is derived; a save must not fail on it */
-    }
-  }
 
   // Archive this revision for version history (best-effort — never fail a save).
   try {
@@ -157,5 +147,8 @@ export async function onRequestPost(context) {
     /* history is best-effort; the save itself already succeeded */
   }
 
+  if (!indexed) {
+    return json({ savedRev: doc.rev, updatedAt: doc.updatedAt, error: 'Текст записан, список статей не обновлён. Повторите сохранение.' }, 503);
+  }
   return json({ ok: true, rev: doc.rev, updatedAt: doc.updatedAt });
 }

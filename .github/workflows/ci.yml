@@ -21,8 +21,10 @@ jobs:
       # NO_BUILD=1: the script bundles Functions with `npx --offline`, which has
       # no cache on a fresh runner — the next step bundles them online instead.
       - run: NO_BUILD=1 bash scripts/check.sh
+      # Pinned to the wrangler of the Pages build image (its build log names
+      # it): wrangler 4 accepted an import attribute that Pages rejected.
       - name: Bundle Functions the way Pages does
-        run: npx --yes wrangler@4 pages functions build --outdir "$RUNNER_TEMP/fnbuild"
+        run: npx --yes wrangler@3.114.17 pages functions build --outdir "$RUNNER_TEMP/fnbuild"
 
   # Added while the repo was private and had no GitHub secret scanning; kept as
   # the one gate we own.

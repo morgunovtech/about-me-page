@@ -21,6 +21,12 @@ The public pages are **edge-rendered from Cloudflare KV** via Pages Functions: t
 
 ## KV and the seed
 
+### Editing and recovery
+
+Public HTML can fall back to the committed template after 1.5 seconds of waiting for the overlay data. A timed-out render is not cached. The editor requires a successful KV read. Only a missing key can open a seeded page with X-Editor-Revision set to -1. Save carries baseRev separately, so restoring a historical document still compares against the last loaded revision. A stale edit returns 409. Keep a copy of the unsaved text before reloading.
+
+Article mutations read the index before touching documents and merge changed slugs into the latest visible index. A read failure stops the operation. If the document lands but the index write fails, Save reports savedRev and the editor can retry. After a partial create or import, check the stored document before importing again. The archive importer can recover a missing index entry for a draft using its existing message guard. A missing index in a nonempty store needs reconciliation with article documents. KV has no atomic multi-key commit or global compare-and-swap. Simultaneous writes in different locations can still race.
+
 ### No read-time migrations today
 
 On 2026-11-09 (v1.0.1) the `home` and `about` KV docs (about retired in v4.0.0) were saved with every earlier migration and copy fix applied (they carry `migration: 31`); `collaborate` and `uses` have no KV doc and render from the seed. A KV doc keeps winning over the seed, so: a **field the renderer starts reading** that an older KV doc lacks is filled from the seed at read time — `SEED_FILL` / `fillFromSeed` in `migrations.js` (today `home` `stats.0.kind` and `stats.3.kind`, the counted figures), only when missing, until an /admin Save stores it (a template element moved into a renderer is exactly this case — check the live KV doc before moving one); a **copy** fix to a KV doc goes into the `STALE` table of `migrations.js` (rules in its header) until the next `/admin` Save persists it, then the entry is removed; a **shape** change needs a gated read-time migration again (pattern: v0.31.1 `homeV2` in git history) or a Save of the new shape. `validateHome` in `admin/api/save.js` lists the sections a home doc must have.

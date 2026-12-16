@@ -3,10 +3,11 @@
 // Idempotent: dedup by source message id (guard key), so re-running resumes
 // rather than duplicating. Processes up to `limit` NEW posts per call and
 // returns `remaining` so the client can loop until done.
+import { readIndexForEdit, unreadableIndex, updateIndex } from '../../_lib/edit-index.js';
 import { json, sameOrigin } from '../../_lib/http.js';
 import { parseArchive } from '../../_lib/tg/tg-import.js';
 import { sanitizeHtml } from '../../_lib/sanitize.js';
-import { articleKey, INDEX_KEY, loadArticleIndex, makeArticleDoc, indexEntry } from '../../_lib/articles.js';
+import { articleKey, makeArticleDoc, indexEntry } from '../../_lib/articles.js';
 import { relinkChannelPhoto, slugify } from './import.js';
 import { purge, NOTES_PATHS } from '../../_lib/cache.js';
 
@@ -34,13 +35,27 @@ export async function onRequestPost({ request, env }) {
   const limit = Math.min(Math.max(Number.parseInt(body.limit, 10) || cap, 1), cap);
 
   const posts = parseArchive(body.export || body);
-  const idx = (await loadArticleIndex(env)) || [];
+  const idx = await readIndexForEdit(env);
+  if (!idx) return unreadableIndex();
+  const additions = [];
   const known = new Set(idx.map((a) => a.slug));
 
   let created = 0, skipped = 0, processed = 0, remaining = 0;
   for (const p of posts) {
     // Dedup by source message id (idempotent re-import).
-    if (handle && (await env.CONTENT.get(guardKey(handle, p.messageId)))) { skipped++; continue; }
+    const prior = handle && await env.CONTENT.get(guardKey(handle, p.messageId));
+    if (prior) {
+      // Resume a batch whose documents and guards landed but the index did not.
+      if (!known.has(prior)) {
+        const saved = await env.CONTENT.get(articleKey(prior), 'json');
+        if (saved) {
+          additions.push(indexEntry(saved));
+          known.add(prior);
+        }
+      }
+      skipped++;
+      continue;
+    }
     if (processed >= limit) { remaining++; continue; }
     processed++;
 
@@ -62,11 +77,13 @@ export async function onRequestPost({ request, env }) {
     });
     await env.CONTENT.put(articleKey(slug), JSON.stringify(doc));
     if (handle) await env.CONTENT.put(guardKey(handle, p.messageId), slug);
-    idx.unshift(indexEntry(doc));
+    additions.push(indexEntry(doc));
     known.add(slug);
     created++;
   }
-  await env.CONTENT.put(INDEX_KEY, JSON.stringify(idx));
+  if (!await updateIndex(env, idx, additions)) {
+    return json({ error: 'Черновики записаны, список статей не обновлён.', created }, 503);
+  }
   await purge(request, NOTES_PATHS, env);
   return json({ ok: true, created, skipped, remaining, total: posts.length });
 }

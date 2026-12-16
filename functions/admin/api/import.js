@@ -2,9 +2,10 @@
 // t.me/<channel>/<id> link; we fetch ONLY the t.me embed (SSRF guard — the URL
 // is never used as the fetch target directly, we rebuild it from the parsed
 // channel+id), extract the message text + photo, sanitize, and create a draft.
+import { readIndexForEdit, unreadableIndex, updateIndex } from '../../_lib/edit-index.js';
 import { json, sameOrigin } from '../../_lib/http.js';
 import { sanitizeHtml } from '../../_lib/sanitize.js';
-import { articleKey, INDEX_KEY, loadArticleIndex, makeArticleDoc, indexEntry } from '../../_lib/articles.js';
+import { articleKey, makeArticleDoc, indexEntry } from '../../_lib/articles.js';
 import { sniffType } from './upload.js';
 import { purge, articlePaths } from '../../_lib/cache.js';
 
@@ -104,6 +105,8 @@ export async function onRequestPost({ request, env }) {
   const channel = m[1];
   const id = m[2];
 
+  const idx = await readIndexForEdit(env);
+  if (!idx) return unreadableIndex();
   let pageHtml;
   try {
     const r = await fetch(`https://t.me/${channel}/${id}?embed=1&mode=tme`, {
@@ -134,9 +137,9 @@ export async function onRequestPost({ request, env }) {
     source: { kind: 'imported', tme: `https://t.me/${channel}/${id}`, importedAt: new Date().toISOString() },
   });
   await env.CONTENT.put(articleKey(slug), JSON.stringify(doc));
-  const idx = (await loadArticleIndex(env)) || [];
-  idx.unshift(indexEntry(doc));
-  await env.CONTENT.put(INDEX_KEY, JSON.stringify(idx));
+  if (!await updateIndex(env, idx, [indexEntry(doc)])) {
+    return json({ error: 'Черновик импортирован, список статей не обновлён.', slug }, 503);
+  }
   await purge(request, articlePaths(slug), env);
 
   return json({ ok: true, slug });

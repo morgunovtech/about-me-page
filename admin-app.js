@@ -13,6 +13,9 @@
   let lang = 'ru';
   let theme = 'light';
   let dirty = false;
+  let indexPending = false; // the text was saved but the list still needs a retry
+  let loadId = 0;
+  let baseRev = null; // last server read, independent of undo and restored history
   let frame = null;
   let fdoc = null;
   const enStale = new Set();  // localized objs whose RU changed → re-translate EN on save
@@ -85,7 +88,7 @@
     enManual.clear();
     renderSettings();
     renderPreview();
-    dirty = JSON.stringify(doc) !== JSON.stringify(savedSnapshot);
+    dirty = indexPending || JSON.stringify(doc) !== JSON.stringify(savedSnapshot);
     setStatus(dirty ? 'Есть несохранённые изменения' : 'Без изменений', dirty ? 'dirty' : 'ok');
     updateUndoUi();
   }
@@ -98,9 +101,10 @@
     enStale.clear(); enManual.clear();
     renderSettings();
     renderPreview();
-    dirty = false;
+    dirty = indexPending;
     resetHistory();
-    setStatus('Откачено к сохранённому', 'ok');
+    if (indexPending) setStatus('Текст восстановлен. Повторите сохранение для обновления списка статей.', 'dirty');
+    else setStatus('Восстановлена сохранённая версия', 'ok');
   }
   function updateUndoUi() {
     const u = $('#btn-undo'), r = $('#btn-redo'), rv = $('#btn-revert');
@@ -940,11 +944,22 @@
   // have an outcome of their own to report (import, delete) pass it here, so it
   // is shown after the reload instead of being overwritten by «Загружено».
   async function load(done) {
+    const id = ++loadId;
+    baseRev = null; // a previous page must never be saved under this page's key
+    clearTimeout(commitTimer);
+    pendingEl = pendingPath = null;
+    $('#btn-save').disabled = true;
     setStatus('Загрузка…');
     try {
       const r = await fetch(API + '/content?page=' + encodeURIComponent(page));
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      doc = await r.json();
+      const revision = r.headers.get('X-Editor-Revision');
+      if (revision === null || !Number.isSafeInteger(Number(revision))) throw new Error('нет версии страницы');
+      const loaded = await r.json();
+      if (loadId !== id) return;
+      doc = loaded;
+      baseRev = Number(revision);
+      indexPending = false;
       dirty = false;
       enStale.clear();
       enManual.clear();
@@ -952,47 +967,71 @@
       resetHistory();
       renderSettings();
       await drawPreview();
-      setStatus(done || 'Загружено', 'ok');
+      if (loadId === id && !dirty) setStatus(done || 'Загружено', 'ok');
     } catch (e) {
+      if (loadId !== id) return;
       $('#ed-loading').hidden = true;
-      setStatus('Ошибка загрузки: ' + e.message, 'error');
+      setStatus('Ошибка загрузки. Обновите страницу. ' + e.message, 'error');
+    } finally {
+      if (loadId === id) $('#btn-save').disabled = saving || baseRev === null;
     }
   }
 
   let saving = false;
   async function save() {
-    if (!doc || saving) return; // guard against double-submit (rev bump + history write)
-    saving = true;
-    const saveBtn = $('#btn-save');
-    if (saveBtn) saveBtn.disabled = true;
     flushPending();
+    if (!doc || saving || baseRev === null) return;
+    saving = true;
+    const id = loadId;
+    const targetPage = page;
+    const current = () => id === loadId && page === targetPage;
+    const saveBtn = $('#btn-save');
+    saveBtn.disabled = true;
     try {
-      const synced = await syncStaleEn(); // re-translate changed RU → EN before persisting
+      const synced = await syncStaleEn();
+      if (!current()) return;
+      flushPending();
+      const sent = clone(doc);
       setStatus('Сохранение…', 'saving');
       const r = await fetch(API + '/save', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ page, doc }),
+        body: JSON.stringify({ page: targetPage, doc: sent, baseRev }),
       });
       const res = await r.json().catch(() => ({}));
-      if (r.ok && res.ok) {
-        doc.rev = res.rev;
-        doc.updatedAt = res.updatedAt;
-        dirty = false;
-        savedSnapshot = clone(doc);
-        updateUndoUi();
-        setStatus('Сохранено ✓ (rev ' + res.rev + ')' + (synced ? ' · EN +' + synced : ''), 'ok');
-        renderSettings();
-        if (isArticle()) populatePageSelect(); // title/status in the picker may have changed
-        if (synced) renderPreview(); // surface the freshly-translated EN
-      } else {
+      if (!current()) return;
+      const partial = Number.isSafeInteger(res.savedRev);
+      if ((!r.ok || !res.ok) && !partial) {
         setStatus('Ошибка: ' + (res.error || r.status), 'error');
+        return;
       }
+      // Both responses acknowledge a stored document. Revert must return to
+      // that document, even when the separate index update still needs a retry.
+      flushPending();
+      baseRev = partial ? res.savedRev : res.rev;
+      indexPending = partial;
+      savedSnapshot = { ...sent, rev: baseRev, updatedAt: res.updatedAt };
+      doc.rev = baseRev;
+      doc.updatedAt = res.updatedAt;
+      dirty = indexPending || JSON.stringify(doc) !== JSON.stringify(savedSnapshot);
+      updateUndoUi();
+      if (partial) {
+        setStatus(res.error, 'error');
+        return;
+      }
+      if (dirty) {
+        setStatus('Версия ' + res.rev + ' сохранена. Есть более новые несохранённые изменения.', 'dirty');
+        return;
+      }
+      setStatus('Сохранено ✓ (rev ' + res.rev + ')' + (synced ? ' · EN +' + synced : ''), 'ok');
+      renderSettings();
+      if (isArticle()) void populatePageSelect();
+      if (synced) void renderPreview();
     } catch (e) {
-      setStatus('Ошибка сети: ' + e.message, 'error');
+      if (current()) setStatus('Ошибка сети: ' + e.message, 'error');
     } finally {
       saving = false;
-      if (saveBtn) saveBtn.disabled = false;
+      saveBtn.disabled = baseRev === null;
     }
   }
 
@@ -1323,6 +1362,7 @@
       const r = await fetch(API + '/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) });
       const res = await r.json().catch(() => ({}));
       if (!r.ok || !res.ok) return setStatus('Импорт: ' + (res.error || r.status), 'error');
+      baseRev = null;
       page = 'article:' + res.slug;
       await populatePageSelect();
       $('#page-select').value = page;
@@ -1355,6 +1395,7 @@
       const r = await fetch(API + '/articles', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'create', slug, title }) });
       const res = await r.json().catch(() => ({}));
       if (!r.ok || !res.ok) return setStatus('Создание: ' + (res.error || r.status), 'error');
+      baseRev = null;
       page = 'article:' + res.slug;
       await populatePageSelect();
       $('#page-select').value = page;
@@ -1362,7 +1403,7 @@
     } catch (e) { setStatus('Создание: ошибка сети', 'error'); }
   }
   async function deleteArticle() {
-    if (!isArticle() || !doc) return;
+    if (!isArticle() || !doc || baseRev === null || saving) return;
     const slug = doc.slug;
     if (!confirm('Удалить статью «' + slug + '»? Это необратимо.')) return;
     setStatus('Удаление…', 'saving');
@@ -1370,6 +1411,7 @@
       const r = await fetch(API + '/articles', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'delete', slug }) });
       const res = await r.json().catch(() => ({}));
       if (!r.ok || !res.ok) return setStatus('Удаление: ' + (res.error || r.status), 'error');
+      baseRev = null;
       dirty = false; page = 'home';
       await populatePageSelect();
       $('#page-select').value = 'home';
@@ -1615,9 +1657,12 @@
   }
   async function loadRevision(rev) {
     if (dirty && !confirm('Несохранённые изменения пропадут. Загрузить версию rev ' + rev + '?')) return;
+    if (baseRev === null || saving) return;
+    const id = loadId;
     setStatus('Загрузка версии…', 'saving');
     try {
       const data = await fetch(API + '/history?page=' + encodeURIComponent(page) + '&rev=' + rev).then((r) => r.json());
+      if (loadId !== id) return;
       if (!data.doc) return setStatus('Версия не найдена', 'error');
       doc = data.doc;
       enStale.clear();
@@ -1648,6 +1693,7 @@
     setStatus('Синхронизация EN (' + targets.length + ')…', 'saving');
     let done = 0;
     for (const o of targets) {
+      const original = o.ru;
       try {
         const r = await fetch(API + '/translate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: o.ru }) });
         const res = await r.json().catch(() => ({}));
@@ -1655,7 +1701,7 @@
         // silently unhook EN from the live counters — keep the previous EN then.
         const tokens = (t) => String(t || '').match(/\{(telegram|linkedin|youtube|total)\}/g) || [];
         const same = tokens(o.ru).sort().join() === tokens(res.translation).sort().join();
-        if (r.ok && res.translation != null && !res.error && same) { o.en = res.translation; done++; }
+        if (o.ru === original && !enManual.has(o) && r.ok && res.translation != null && !res.error && same) { o.en = res.translation; done++; }
       } catch (e) { /* keep saving even if a translate call fails */ }
     }
     return done;
@@ -1737,7 +1783,7 @@
     });
     document.addEventListener('keydown', handleHotkeys);
     window.addEventListener('beforeunload', (e) => {
-      if (dirty) { e.preventDefault(); e.returnValue = ''; }
+      if (dirty || pendingEl) { e.preventDefault(); e.returnValue = ''; }
     });
     populatePageSelect().then(load);
     loadSyncNote();
