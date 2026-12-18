@@ -15,7 +15,7 @@ const PAGES = ['index.html', 'en/index.html', 'collaborate.html', 'en/collaborat
 
 test('e-mail only where the owner put it: home «Связаться», /collaborate «Есть что обсудить?», llms.txt, JSON-LD; Telegram stays first elsewhere', () => {
   for (const f of ['consulting.html', 'en/consulting.html', 'uses.html', 'en/uses.html', 'privacy.html', 'en/privacy.html']) {
-    assert.doesNotMatch(read(f), /mailto:|s@morgunov\.tech/, f);
+    assert.doesNotMatch(read(f), /mailto:|(?:ask|s)@morgunov\.tech/, f);
   }
   // /collaborate (v4.7.0, the owner's brief): a company's PR need not use Telegram — the
   // e-mail is the button of the page's contact, Telegram the line under it; nowhere else.
