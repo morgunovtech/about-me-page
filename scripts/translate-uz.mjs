@@ -45,7 +45,7 @@ const SKIP = new Set(['script', 'style', 'svg']);
 const NAMES = [['Семён Моргунов', 'Semyon Morgunov']];
 // The line under the lead, in Russian like everything else, so it goes through
 // the same translator and the same memory.
-const NOTE = 'Страницу перевёл с русского машинный переводчик Tilmoch, поэтому возможны неточности. Нашли ошибку — напишите мне в [Telegram](https://t.me/s_mrgnv).';
+const NOTE = 'Страницу перевёл с русского машинный переводчик Tilmoch, поэтому возможны неточности. Нашли ошибку — напишите мне в [Telegram](https://t.me/morgunovtech_bot?start=thanks).';
 // The notes are Russian: the articles section leads to the topic's page, and says so.
 const ARTICLES = { href: '/notes/topics/privacy', label: 'Все статьи о приватности — на русском' };
 

@@ -47,7 +47,7 @@ test('relative links resolve against the note; three list levels; preformatted c
   const base = 'https://s.morgunov.tech/en/notes/x';
   const md = htmlToMarkdown(
     [
-      '<p><a href="other">rel</a> <a href="mailto:s@morgunov.tech">mail</a> <a href="#part">anchor</a></p>',
+      '<p><a href="other">rel</a> <a href="mailto:ask@morgunov.tech">mail</a> <a href="#part">anchor</a></p>',
       '<ol><li>one<ul><li>mid<ol><li>deep</li></ol></li></ul></li></ol>',
       '<pre><code>if ready:\n    work() &amp;&amp; x &lt; 1</code></pre>',
       '<pre>if imported:<br>    run()</pre>',
@@ -55,7 +55,7 @@ test('relative links resolve against the note; three list levels; preformatted c
     base,
   );
   assert.match(md, /\[rel\]\(https:\/\/s\.morgunov\.tech\/en\/notes\/other\)/);
-  assert.match(md, /\[mail\]\(mailto:s@morgunov\.tech\)/);
+  assert.match(md, /\[mail\]\(mailto:ask@morgunov\.tech\)/);
   assert.match(md, /\[anchor\]\(https:\/\/s\.morgunov\.tech\/en\/notes\/x#part\)/);
   assert.match(md, /^1\. one\n {3}- mid\n {5}1\. deep$/m);
   assert.match(md, /^```\nif ready:\n {4}work\(\) && x < 1\n```$/m);

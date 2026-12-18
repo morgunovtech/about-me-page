@@ -56,7 +56,7 @@ test('/consulting: the phrase first, tiers to Telegram, the home page reply time
   assert.match(seed.consulting.hero.tagline.ru, /По финтеху — только за пределами Узбекистана/);
   // Three tiers (v4.6.0): strategic consulting is a format of its own, not a part of the cycle —
   // the first outside reader took it for one when it stood as a section under the cards.
-  assert.deepEqual(c.tiers.map((t) => t.cta.href), ['https://t.me/s_mrgnv', 'https://t.me/s_mrgnv', 'https://t.me/s_mrgnv']);
+  assert.deepEqual(c.tiers.map((t) => t.cta.href), ['https://t.me/morgunovtech_bot?start=consulting', 'https://t.me/morgunovtech_bot?start=consulting', 'https://t.me/morgunovtech_bot?start=consulting']);
   // One label for one action, on every page (tests/stage3.test.mjs keeps the rule): a button
   // that opens the Telegram chat reads «Написать в Telegram», with no arrow.
   assert.deepEqual(c.tiers.map((t) => t.cta.label), [0, 1, 2].map(() => ({ ru: 'Написать в Telegram', en: 'Message me on Telegram' })));

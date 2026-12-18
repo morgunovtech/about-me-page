@@ -149,9 +149,9 @@ test('contact (v4.2.0): one panel — who writes and the pages to read first; ON
     '</div>',
     '<div class="v4-contact-act">',
     '<div class="v4-cta-row">',
-    '<a class="v4-btn v4-btn-primary" href="https://t\\.me/s_mrgnv" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>',
+    '<a class="v4-btn v4-btn-primary" href="https://t\\.me/morgunovtech_bot" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>',
     '</div>',
-    '<p class="v4-contact-alt">Или на почту <a href="mailto:s@morgunov\\.tech">s@morgunov\\.tech</a></p>',
+    '<p class="v4-contact-alt">Или на почту <a href="mailto:ask@morgunov\\.tech">ask@morgunov\\.tech</a></p>',
     `<p class="v4-contact-reply">${re(c.reply.ru)}</p>`,
     '</div>',
     '</div>$',
@@ -159,8 +159,8 @@ test('contact (v4.2.0): one panel — who writes and the pages to read first; ON
   assert.equal(c.reply.ru, 'Обычно отвечаю в течение 7 рабочих дней.');
   assert.doesNotMatch(ru, /#angel/);
   const en = renderers.contact(seed.home, 'en', false);
-  assert.match(en, /<p class="v4-contact-alt">Or e-mail <a href="mailto:s@morgunov\.tech">s@morgunov\.tech<\/a><\/p>\s*<p class="v4-contact-reply">[^<]+<\/p>\s*<\/div>\s*<\/div>$/);
-  assert.match(en, /<a class="v4-btn v4-btn-primary" href="https:\/\/t\.me\/s_mrgnv" target="_blank" rel="noopener noreferrer">Message me on Telegram<\/a>/);
+  assert.match(en, /<p class="v4-contact-alt">Or e-mail <a href="mailto:ask@morgunov\.tech">ask@morgunov\.tech<\/a><\/p>\s*<p class="v4-contact-reply">[^<]+<\/p>\s*<\/div>\s*<\/div>$/);
+  assert.match(en, /<a class="v4-btn v4-btn-primary" href="https:\/\/t\.me\/morgunovtech_bot" target="_blank" rel="noopener noreferrer">Message me on Telegram<\/a>/);
   assert.match(en, /href="\/en\/consulting#consulting">/);
   assert.match(en, /href="\/en\/collaborate"><span>Partnerships and media<\/span>/);
   assert.doesNotMatch(en, /#angel/);
@@ -199,7 +199,7 @@ test('seed home: five sections, the stats count matches the page', () => {
   assert.equal(seed.home.hero.ctas.length, 1);
   // The one mailto is the second «Связаться» button; the hero keeps Telegram only.
   assert.equal((JSON.stringify(seed.home).match(/mailto:/g) || []).length, 1);
-  assert.equal(S.contact.ctas[1].href, 'mailto:s@morgunov.tech');
+  assert.equal(S.contact.ctas[1].href, 'mailto:ask@morgunov.tech');
   assert.equal(nb, ' ');
 });
 

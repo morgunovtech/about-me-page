@@ -125,10 +125,10 @@ test('contact: «Давайте знакомиться» — e-mail and Telegram
     const buttons = contact.match(/<a class="v4-btn[^"]*"[^>]*>[^<]*<\/a>/g) || [];
     const subject = lang === 'en' ? 'Hello' : encodeURIComponent('Знакомство');
     assert.deepEqual(buttons, [
-      `<a class="v4-btn v4-btn-primary" href="mailto:s@morgunov.tech?subject=${subject}">${lang === 'en' ? 'Email me' : 'Написать на почту'}</a>`,
-      `<a class="v4-btn" href="https://t.me/s_mrgnv" target="_blank" rel="noopener noreferrer">${lang === 'en' ? 'Message me on Telegram' : 'Написать в Telegram'}</a>`,
+      `<a class="v4-btn v4-btn-primary" href="mailto:ask@morgunov.tech?subject=${subject}">${lang === 'en' ? 'Email me' : 'Написать на почту'}</a>`,
+      `<a class="v4-btn" href="https://t.me/morgunovtech_bot?start=collaborate" target="_blank" rel="noopener noreferrer">${lang === 'en' ? 'Message me on Telegram' : 'Написать в Telegram'}</a>`,
     ], f);
-    assert.match(contact, /<p class="v4-contact-alt"><a href="mailto:s@morgunov\.tech">s@morgunov\.tech<\/a> · <a href="https:\/\/t\.me\/s_mrgnv"/, f);
+    assert.match(contact, /<p class="v4-contact-alt"><a href="mailto:ask@morgunov\.tech">ask@morgunov\.tech<\/a> · <a href="https:\/\/t\.me\/morgunovtech_bot\?start=collaborate" target="_blank" rel="noopener noreferrer">@morgunovtech_bot<\/a><\/p>/, f);
     assert.match(contact, /(Ташкент, Узбекистан|Tashkent, Uzbekistan) · RU \/ EN/, f);
     assert.doesNotMatch(contact, /<li>|Почему считаете|Why you think/, `${f}: no brief`);
     assert.match(contact, new RegExp(`id="consulting">[^<]*<a href="${lang === 'en' ? '/en' : ''}/consulting">`), f);
