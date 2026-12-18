@@ -68,7 +68,7 @@
         "https://www.youtube.com/@semyon_morgunov",
         "https://github.com/morgunovtech"
       ],
-      "email": "s@morgunov.tech",
+      "email": "ask@morgunov.tech",
       "worksFor": {
         "name": "Yandex Uzbekistan",
         "url": "https://yandex.uz/"
@@ -103,7 +103,7 @@
             "ru": "Написать в Telegram",
             "en": "Message me on Telegram"
           },
-          "href": "https://t.me/s_mrgnv",
+          "href": "https://t.me/morgunovtech_bot",
           "primary": true
         }
       ]
@@ -514,15 +514,15 @@
               "ru": "Написать в Telegram",
               "en": "Message me on Telegram"
             },
-            "href": "https://t.me/s_mrgnv",
+            "href": "https://t.me/morgunovtech_bot",
             "primary": true
           },
           {
             "label": {
-              "ru": "s@morgunov.tech",
-              "en": "s@morgunov.tech"
+              "ru": "ask@morgunov.tech",
+              "en": "ask@morgunov.tech"
             },
-            "href": "mailto:s@morgunov.tech"
+            "href": "mailto:ask@morgunov.tech"
           }
         ],
         "links": [
@@ -1101,8 +1101,8 @@
         "en": "I consult for companies on product and e-commerce in Central Asia. We can work on a specific problem or over several months. Fintech consulting is limited to markets outside Uzbekistan, subject to the restrictions below."
       },
       "ctas": {
-        "ru": "<a class=\"v4-btn v4-btn-primary\" href=\"https://t.me/s_mrgnv\" target=\"_blank\" rel=\"noopener noreferrer\">Написать в Telegram</a>",
-        "en": "<a class=\"v4-btn v4-btn-primary\" href=\"https://t.me/s_mrgnv\" target=\"_blank\" rel=\"noopener noreferrer\">Message me on Telegram</a>"
+        "ru": "<a class=\"v4-btn v4-btn-primary\" href=\"https://t.me/morgunovtech_bot?start=consulting\" target=\"_blank\" rel=\"noopener noreferrer\">Написать в Telegram</a>",
+        "en": "<a class=\"v4-btn v4-btn-primary\" href=\"https://t.me/morgunovtech_bot?start=consulting\" target=\"_blank\" rel=\"noopener noreferrer\">Message me on Telegram</a>"
       },
       "eyebrow": {
         "ru": "Консалтинг · Стратегия",
@@ -1172,7 +1172,7 @@
               }
             ],
             "cta": {
-              "href": "https://t.me/s_mrgnv",
+              "href": "https://t.me/morgunovtech_bot?start=consulting",
               "label": {
                 "ru": "Написать в Telegram",
                 "en": "Message me on Telegram"
@@ -1211,7 +1211,7 @@
               }
             ],
             "cta": {
-              "href": "https://t.me/s_mrgnv",
+              "href": "https://t.me/morgunovtech_bot?start=consulting",
               "label": {
                 "ru": "Написать в Telegram",
                 "en": "Message me on Telegram"
@@ -1251,7 +1251,7 @@
               }
             ],
             "cta": {
-              "href": "https://t.me/s_mrgnv",
+              "href": "https://t.me/morgunovtech_bot?start=consulting",
               "label": {
                 "ru": "Написать в Telegram",
                 "en": "Message me on Telegram"
@@ -1328,7 +1328,7 @@
         },
         "ctas": [
           {
-            "href": "https://t.me/s_mrgnv",
+            "href": "https://t.me/morgunovtech_bot?start=consulting",
             "label": {
               "ru": "Написать в Telegram",
               "en": "Message me on Telegram"
@@ -1865,7 +1865,7 @@
           "ru": "Если есть идея, продукт или проект, который хочется обсудить, — пишите. Буду рад познакомиться.",
           "en": "If you have an idea, a product or a project you’d like to talk about, get in touch. I’d be happy to meet you."
         },
-        "email": "s@morgunov.tech",
+        "email": "ask@morgunov.tech",
         "subject": {
           "ru": "Знакомство",
           "en": "Hello"
@@ -1875,15 +1875,15 @@
           "en": "Email me"
         },
         "telegram": {
-          "href": "https://t.me/s_mrgnv",
+          "href": "https://t.me/morgunovtech_bot?start=collaborate",
           "label": {
             "ru": "Написать в Telegram",
             "en": "Message me on Telegram"
           }
         },
         "alt": {
-          "ru": "[s@morgunov.tech](mailto:s@morgunov.tech) · [@s_mrgnv](https://t.me/s_mrgnv)",
-          "en": "[s@morgunov.tech](mailto:s@morgunov.tech) · [@s_mrgnv](https://t.me/s_mrgnv)"
+          "ru": "[ask@morgunov.tech](mailto:ask@morgunov.tech) · [@morgunovtech_bot](https://t.me/morgunovtech_bot?start=collaborate)",
+          "en": "[ask@morgunov.tech](mailto:ask@morgunov.tech) · [@morgunovtech_bot](https://t.me/morgunovtech_bot?start=collaborate)"
         },
         "place": {
           "ru": "Ташкент, Узбекистан · RU / EN",
@@ -2639,7 +2639,7 @@
         },
         "ctas": [
           {
-            "href": "https://t.me/s_mrgnv",
+            "href": "https://t.me/morgunovtech_bot?start=privacy",
             "label": {
               "ru": "Написать в Telegram",
               "en": "Message me on Telegram"

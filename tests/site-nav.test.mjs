@@ -217,7 +217,7 @@ test('/social-tracker (v4.4.0): the bot\'s page — install and code first, then
     // The cloud version: one button, the site's Telegram contact (its label is tests/stage3's).
     const cloud = /<section id="cloud"[\s\S]*?<\/section>/.exec(html)[0];
     assert.deepEqual(cloud.match(/class="v4-btn[^"]*"/g), ['class="v4-btn v4-btn-primary"'], f);
-    assert.match(cloud, /href="https:\/\/t\.me\/s_mrgnv"/, f);
+    assert.match(cloud, /href="https:\/\/t\.me\/morgunovtech_bot\?start=socialtracker"/, f);
     // No images in the page (the share card only feeds og:image); no word about cookies in it.
     assert.doesNotMatch(main, /<img|<picture|<svg/, f);
     assert.doesNotMatch(main, /cookie/i, f);
@@ -308,7 +308,7 @@ test('/tofsdevops (v4.5.0): the bot\'s page, built like /social-tracker — two 
     // The last block: one button, the site's Telegram contact (its label is tests/stage3's).
     const questions = /<section id="questions"[\s\S]*?<\/section>/.exec(html)[0];
     assert.deepEqual(questions.match(/class="v4-btn[^"]*"/g), ['class="v4-btn v4-btn-primary"'], f);
-    assert.match(questions, /href="https:\/\/t\.me\/s_mrgnv"/, f);
+    assert.match(questions, /href="https:\/\/t\.me\/morgunovtech_bot\?start=tofsdevops"/, f);
     assert.doesNotMatch(main, /<img|<picture|<svg/, f);
     // Addresses, the share card, the language menu.
     assert.match(html, new RegExp(`<link rel="canonical" href="${url}" />`), f);

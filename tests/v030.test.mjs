@@ -28,12 +28,12 @@ test('/uses and /consulting renderers escape a hostile leaf and keep markdown em
   assert.match(html, /<code>Z<\/code>/);
   // v1.2.7: the tier buttons lead to Telegram (no calendar booking), the lead
   // phrase and the reply note are leaves like any other — escaped.
-  const collab = { sections: { consulting: { prose: { ru: 'Lead <b>x</b> **y**' }, note: { ru: 'Reply <i>z</i>' }, tiers: [{ tag: { ru: 'РАЗОВО' }, price: { ru: '**$250** / сессия' }, name: { ru: 'Разовая', en: 'Single' }, features: [{ ru: '75 **минут**' }], cta: { href: 'https://t.me/s_mrgnv', label: { ru: 'Написать в Telegram' } } }] } } };
+  const collab = { sections: { consulting: { prose: { ru: 'Lead <b>x</b> **y**' }, note: { ru: 'Reply <i>z</i>' }, tiers: [{ tag: { ru: 'РАЗОВО' }, price: { ru: '**$250** / сессия' }, name: { ru: 'Разовая', en: 'Single' }, features: [{ ru: '75 **минут**' }], cta: { href: 'https://t.me/morgunovtech_bot?start=consulting', label: { ru: 'Написать в Telegram' } } }] } } };
   const tiers = renderers.collabConsulting(collab, 'ru');
   // The head of a tier: the caption and the price — the amount in markdown bold, then the unit.
   assert.match(tiers, /<div class="v4-product-head">\s*<span class="v4-tag">РАЗОВО<\/span>\s*<span class="v4-pricing"><strong>\$250<\/strong> \/ сессия<\/span>\s*<\/div>/);
   assert.match(tiers, /<li>75 <strong>минут<\/strong><\/li>/);
-  assert.match(tiers, /class="v4-btn" href="https:\/\/t\.me\/s_mrgnv" target="_blank" rel="noopener noreferrer">Написать в Telegram<\/a>/);
+  assert.match(tiers, /class="v4-btn" href="https:\/\/t\.me\/morgunovtech_bot\?start=consulting" target="_blank" rel="noopener noreferrer">Написать в Telegram<\/a>/);
   assert.match(tiers, /^<p class="v4-tagline v4-tagline--compact">Lead &lt;b&gt;x&lt;\/b&gt; <strong>y<\/strong><\/p>/);
   assert.match(tiers, /<p class="v4-terms">Reply &lt;i&gt;z&lt;\/i&gt;<\/p>$/);
 });

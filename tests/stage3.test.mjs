@@ -14,7 +14,7 @@ const seed = JSON.parse(read('content.seed.json'));
 const PAGES = ['index.html', 'en/index.html', 'collaborate.html', 'en/collaborate.html', 'consulting.html', 'en/consulting.html', 'uses.html', 'en/uses.html', 'privacy.html', 'en/privacy.html'];
 
 test('e-mail only where the owner put it: home «Связаться», /collaborate «Есть что обсудить?», llms.txt, JSON-LD; Telegram stays first elsewhere', () => {
-  for (const f of ['consulting.html', 'en/consulting.html', 'uses.html', 'en/uses.html', 'privacy.html', 'en/privacy.html', '.well-known/security.txt']) {
+  for (const f of ['consulting.html', 'en/consulting.html', 'uses.html', 'en/uses.html', 'privacy.html', 'en/privacy.html']) {
     assert.doesNotMatch(read(f), /mailto:|s@morgunov\.tech/, f);
   }
   // /collaborate (v4.7.0, the owner's brief): a company's PR need not use Telegram — the
@@ -23,20 +23,21 @@ test('e-mail only where the owner put it: home «Связаться», /collabor
     const html = read(f);
     const contact = html.split('<section id="contact"')[1].split('</section>')[0];
     assert.equal((html.match(/mailto:/g) || []).length, (contact.match(/mailto:/g) || []).length, f);
-    assert.ok(contact.indexOf('href="mailto:') < contact.indexOf('href="https://t.me/s_mrgnv"'), f);
+    assert.ok(contact.indexOf('href="mailto:') < contact.indexOf('href="https://t.me/morgunovtech_bot?start=collaborate"'), f);
   }
   for (const f of ['index.html', 'en/index.html']) {
     // One mailto, in the contact panel, in a line under the Telegram button.
     const row = read(f).split('data-cms-list="contact"')[1].split('</section>')[0];
-    assert.ok(row.indexOf('href="https://t.me/s_mrgnv"') < row.indexOf('href="mailto:s@morgunov.tech"'), f);
+    assert.ok(row.indexOf('href="https://t.me/morgunovtech_bot"') < row.indexOf('href="mailto:ask@morgunov.tech"'), f);
     assert.equal((read(f).match(/mailto:/g) || []).length, 1, f);
   }
   const llms = read('llms.txt');
-  assert.ok(llms.indexOf('- Telegram (main): https://t.me/s_mrgnv') < llms.indexOf('- Email: s@morgunov.tech'));
-  assert.match(read('.well-known/security.txt'), /^Contact: https:\/\/t\.me\/s_mrgnv$/m);
+  assert.ok(llms.indexOf('- Telegram (main): https://t.me/morgunovtech_bot ') < llms.indexOf('- Email: ask@morgunov.tech'));
+  // security.txt (RFC 9116): the address first, then the contact bot with its label.
+  assert.deepEqual(read('.well-known/security.txt').match(/^Contact: .+$/gm), ['Contact: mailto:ask@morgunov.tech', 'Contact: https://t.me/morgunovtech_bot?start=security']);
   for (const lang of ['ru', 'en']) {
     const person = JSON.parse(renderJsonLd(seed.home, lang))['@graph'].find((n) => n['@type'] === 'Person');
-    assert.equal(person.email, 's@morgunov.tech');
+    assert.equal(person.email, 'ask@morgunov.tech');
   }
   // A doc without seo.email (an older KV doc) publishes no email at all.
   const old = JSON.parse(JSON.stringify(seed.home));
@@ -53,7 +54,7 @@ test('footer (v3.0.0): one link of its own — «Сказать спасибо �
     assert.match(f, /<a href="(\/en)?\/thanks">(Сказать спасибо или сообщить об(?:&nbsp;|\s)ошибке|Say thanks or report a bug)<\/a><\/span>/);
     // …and no «·» of the line can start a row of its own.
     assert.doesNotMatch(f, /[ \t\n]·/, 'a separator stays with the word before it');
-    assert.doesNotMatch(f, /t\.me\/s_mrgnv/, 'mistakes are reported from /thanks');
+    assert.doesNotMatch(f, /t\.me\/(s_mrgnv|morgunovtech_bot)/, 'mistakes are reported from /thanks');
   }
 });
 
@@ -90,12 +91,12 @@ test('/consulting: the contact goes to Telegram — the homepage\'s panel with o
   assert.equal(c.sections.angel, undefined);
   // Strategic consulting is the third tier since v4.6.0; its button is a tier's.
   assert.equal(c.sections.strategy, undefined);
-  assert.equal(c.sections.consulting.tiers.find((t) => t.id === 'strategy').cta.href, 'https://t.me/s_mrgnv');
+  assert.equal(c.sections.consulting.tiers.find((t) => t.id === 'strategy').cta.href, 'https://t.me/morgunovtech_bot?start=consulting');
   const html = renderers.collabContact(c, 'ru');
   assert.equal((html.match(/class="v4-btn/g) || []).length, 1);
   // One panel for every page: the line on the left, the button on the right. The reply time
   // and the e-mail line are the homepage's own.
-  assert.match(html, /^<div class="v4-contact">\s*<p class="v4-contact-note">[^<]+<\/p>\s*<div class="v4-contact-act">\s*<div class="v4-cta-row">\s*<a class="v4-btn v4-btn-primary" href="https:\/\/t\.me\/s_mrgnv" target="_blank" rel="noopener noreferrer">Написать в Telegram<\/a>\s*<\/div>\s*<\/div>\s*<\/div>$/);
+  assert.match(html, /^<div class="v4-contact">\s*<p class="v4-contact-note">[^<]+<\/p>\s*<div class="v4-contact-act">\s*<div class="v4-cta-row">\s*<a class="v4-btn v4-btn-primary" href="https:\/\/t\.me\/morgunovtech_bot\?start=consulting" target="_blank" rel="noopener noreferrer">Написать в Telegram<\/a>\s*<\/div>\s*<\/div>\s*<\/div>$/);
   assert.doesNotMatch(html, /v4-contact-reply|v4-contact-alt|v4-contact-links|mailto:/);
 });
 
@@ -104,7 +105,9 @@ test('ONE label for one action: every button that opens the Telegram chat reads 
   // Telegram →» on a tier and «Get in touch →» under a list. It is one action — one label, and
   // no arrow: a plain contact button carries none (the CTA convention).
   const LABEL = { ru: 'Написать в Telegram', en: 'Message me on Telegram' };
-  const CHAT = 'https://t.me/s_mrgnv';
+  // The chat is the contact bot; a page adds its own ?start= label (docs/design.md).
+  const CHAT = /^https:\/\/t\.me\/morgunovtech_bot(\?start=[a-z]+)?$/;
+  const hrefOf = (attrs) => (/href="([^"]*)"/.exec(attrs) || [])[1];
   const off = [];
   // On the pages: the hero buttons of the homepage and /consulting, both tiers, the strategy
   // button, the partnerships button, the contact panels, «Сообщить об ошибке» on /thanks. A
@@ -114,13 +117,17 @@ test('ONE label for one action: every button that opens the Telegram chat reads 
   for (const f of [...PAGES, 'thanks.html', 'en/thanks.html', 'social-tracker.html', 'en/social-tracker.html', 'tofsdevops.html', 'en/tofsdevops.html', '404.html']) {
     const lang = f.startsWith('en/') ? 'en' : 'ru';
     for (const [, attrs, label] of read(f).matchAll(/<a ([^>]*)>([^<]*)<\/a>/g)) {
-      if (!/class="v4-btn[ "]/.test(attrs) || !attrs.includes(`href="${CHAT}"`)) continue;
+      if (!/class="v4-btn[ "]/.test(attrs) || !CHAT.test(hrefOf(attrs) || '')) continue;
       seen++;
       // A static page is typeset in the file (scripts/typo-static.mjs): the label is the same words.
       if (label.replace(/&nbsp;/g, ' ') !== LABEL[lang]) off.push(`${f}: «${label}»`);
     }
   }
   assert.ok(seen >= 12, `${seen} Telegram chat buttons on the pages`);
+  // The personal account is identity (JSON-LD sameAs), not a contact: no page links to it.
+  for (const f of [...PAGES, 'thanks.html', 'en/thanks.html', 'social-tracker.html', 'en/social-tracker.html', 'tofsdevops.html', 'en/tofsdevops.html', '404.html', 'uz/privacy.html']) {
+    assert.doesNotMatch(read(f), /href="https:\/\/t\.me\/s_mrgnv/, f);
+  }
   // In the seed: every button { href, label } that leads to the chat, and the hero buttons a
   // page stores as markup (hero.ctas).
   let stored = 0;
@@ -128,13 +135,13 @@ test('ONE label for one action: every button that opens the Telegram chat reads 
     if (typeof v === 'string') {
       const lang = path.endsWith('.en') ? 'en' : 'ru';
       for (const [, attrs, label] of v.matchAll(/<a ([^>]*)>([^<]*)<\/a>/g)) {
-        if (!attrs.includes('class="v4-btn') || !attrs.includes(`href="${CHAT}"`)) continue;
+        if (!attrs.includes('class="v4-btn') || !CHAT.test(hrefOf(attrs) || '')) continue;
         stored++;
         if (label !== LABEL[lang]) off.push(`seed ${path}: «${label}»`);
       }
     } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}.${i}`));
     else if (v && typeof v === 'object') {
-      if (v.href === CHAT && v.label && typeof v.label === 'object') {
+      if (typeof v.href === 'string' && CHAT.test(v.href) && v.label && typeof v.label === 'object') {
         stored++;
         for (const lang of ['ru', 'en']) if (v.label[lang] !== LABEL[lang]) off.push(`seed ${path}.label.${lang}: «${v.label[lang]}»`);
       }

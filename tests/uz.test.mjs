@@ -69,7 +69,7 @@ test('the page says what it is: Uzbek, its own address, a machine translation, t
   assert.doesNotMatch(page, /plex-(?:sans|mono)-cyr-[^"]*" crossorigin/, 'no Cyrillic faces preloaded');
   // The line under the lead: a machine translation by Tilmoch, and where to report a mistake.
   const hero = page.split('<section class="v4-hero')[1].split('</section>')[0];
-  assert.match(hero, /<p class="v4-tagline">[\s\S]*?<\/p>\s*<p class="v4-terms">[^<]*Tilmoch[\s\S]*?<a href="https:\/\/t\.me\/s_mrgnv" target="_blank" rel="noopener noreferrer">Telegram<\/a>[\s\S]*?<\/p>/);
+  assert.match(hero, /<p class="v4-tagline">[\s\S]*?<\/p>\s*<p class="v4-terms">[^<]*Tilmoch[\s\S]*?<a href="https:\/\/t\.me\/morgunovtech_bot\?start=thanks" target="_blank" rel="noopener noreferrer">Telegram<\/a>[\s\S]*?<\/p>/);
   const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page)[1]);
   const web = ld['@graph'].find((n) => n['@type'] === 'WebPage');
   assert.equal(web.inLanguage, 'uz');
