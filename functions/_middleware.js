@@ -69,7 +69,7 @@ const blocked = (pathname) =>
 export function canonicalPath(rawPath) {
   return rawPath
     .replace(/%([0-9A-Fa-f]{2})/g, (escape, hex) => {
-      const ch = String.fromCharCode(parseInt(hex, 16));
+      const ch = String.fromCharCode(Number.parseInt(hex, 16));
       return /[A-Za-z0-9\-._~/]/.test(ch) ? ch : escape;
     })
     .replace(/\/{2,}/g, '/');

@@ -61,14 +61,15 @@ echo "  ok"
 # node --check (per-file syntax only) misses. Opt out with NO_BUILD=1 (offline).
 # The same wrangler as CI and the Pages build image: wrangler 4 accepted an import
 # attribute that Pages rejected, so another version here proves nothing.
+# The check installs nothing and runs no package script: wrangler comes from the npx cache.
 if [[ "${NO_BUILD:-0}" != "1" ]]; then
   echo "→ wrangler pages functions build"
   rm -rf /tmp/fnbuild
-  if npx --offline wrangler@3.114.17 pages functions build --outdir /tmp/fnbuild >/tmp/fnbuild.log 2>&1; then
+  if npx --no-install --offline --ignore-scripts wrangler@3.114.17 pages functions build --outdir /tmp/fnbuild >/tmp/fnbuild.log 2>&1; then
     echo "  ok"
   else
     echo "  BUILD FAILED:"; tail -20 /tmp/fnbuild.log
-    if grep -q ENOTCACHED /tmp/fnbuild.log; then
+    if grep -Eq "ENOTCACHED|canceled due to missing packages" /tmp/fnbuild.log; then
       echo "  wrangler@3.114.17 is not in the npx cache: run «npx --yes wrangler@3.114.17 --version» once (needs the network)."
     fi
     exit 1
