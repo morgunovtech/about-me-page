@@ -60,6 +60,21 @@ const BLOCKED = [
 const blocked = (pathname) =>
   BLOCKED.some((p) => (p.endsWith('/') ? pathname.startsWith(p) : pathname === p));
 
+// The asset layer decodes a path before it looks the file up, so «/%64ocs/cms.md»,
+// «/CLAUDE%2Emd» and «/docs%2Fcms.md» were answered with the files BLOCKED names, and
+// «/%70rivacy» with the raw template (v4.25.3). A path is matched in one spelling:
+// an escape of a character that needs none — a letter, a digit, «-», «.», «_», «~» —
+// or of «/» is written out, and duplicate slashes collapse. Any other escape stays
+// («%25», non-ASCII, a space), so decoding happens once and cannot loop.
+export function canonicalPath(rawPath) {
+  return rawPath
+    .replace(/%([0-9A-Fa-f]{2})/g, (escape, hex) => {
+      const ch = String.fromCharCode(parseInt(hex, 16));
+      return /[A-Za-z0-9\-._~/]/.test(ch) ? ch : escape;
+    })
+    .replace(/\/{2,}/g, '/');
+}
+
 export async function onRequest(context) {
   const moved = technicalHostRedirect(context.request, { site: ORIGIN, host: TECHNICAL_HOST });
   if (moved) return withSecurityHeaders(moved);
@@ -76,14 +91,15 @@ async function handle(context) {
     return withSecurityHeaders(await next());
   }
 
-  // Collapse duplicate slashes BEFORE matching: //content.seed.json must hit
-  // the same guard as /content.seed.json, //en/ the same route as /en/.
+  // One spelling BEFORE matching: //content.seed.json and /content.seed%2Ejson must
+  // hit the same guard as /content.seed.json, //en/ and /%65n/ the same route as /en/.
   const rawPath = new URL(request.url).pathname;
-  const pathname = rawPath.replace(/\/{2,}/g, '/');
-  // «//uses» and friends: canonicalise instead of rendering (and caching) a twin.
+  const u = new URL(request.url);
+  // The setter resolves what the written-out path now holds («/x/..%2Fdocs/» → «/docs/»).
+  u.pathname = canonicalPath(rawPath);
+  const pathname = u.pathname;
+  // «//uses», «/%75ses» and friends: canonicalise instead of rendering (and caching) a twin.
   if (pathname !== rawPath) {
-    const u = new URL(request.url);
-    u.pathname = pathname;
     return Response.redirect(u.toString(), 308);
   }
 

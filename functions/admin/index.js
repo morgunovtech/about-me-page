@@ -19,7 +19,6 @@ const SHELL = `<!DOCTYPE html>
         <option value="home">home</option>
         <option value="collaborate">collaborate</option>
         <option value="consulting">consulting</option>
-        <option value="about">about</option>
         <option value="uses">uses</option>
         <option value="privacy">privacy</option>
       </select>
@@ -48,7 +47,7 @@ const SHELL = `<!DOCTYPE html>
     </div>
     <div class="ed-drawer-body" id="settings"></div>
   </aside>
-  <script data-cfasync="false" src="/admin-app.js?v=fe971b3d"></script>
+  <script data-cfasync="false" src="/admin-app.js?v=b8c7db1d"></script>
 </body>
 </html>`;
 

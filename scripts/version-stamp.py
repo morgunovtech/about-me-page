@@ -238,6 +238,11 @@ def main() -> int:
                 total += k
         n = 0
         for rel in HTML_FILES:
+            # The guide's footer is a sample for a service («v1.2.3»), not the site's page:
+            # the services pin ds/v1/USAGE.md by its hash (ds.json), and a version stamped
+            # here moved that hash at every release of the site (until v4.25.3).
+            if rel == "ds/v1/USAGE.md":
+                continue
             path = ROOT / rel
             text, k = re.subn(r'(<a class="v4-build"[^>]*>)v\d+\.\d+\.\d+(</a>)', rf"\g<1>v{version}\g<2>", path.read_text(encoding="utf-8"))
             if k:

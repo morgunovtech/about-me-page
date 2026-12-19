@@ -37,6 +37,53 @@ test('internal files are not served: docs/ and the rest of the blocklist', () =>
   }
 });
 
+// The asset layer decodes a path before the lookup, so the list must be matched against the
+// decoded spelling: «/%64ocs/cms.md» and «/CLAUDE%2Emd» were served until v4.25.3.
+test('an escaped spelling of a path is the path: one address, one guard', async () => {
+  await import('./seed-json.mjs');
+  const { canonicalPath, onRequest } = await import('../functions/_middleware.js');
+  for (const [raw, plain] of [
+    ['/%64ocs/cms.md', '/docs/cms.md'], ['/docs%2Fcms.md', '/docs/cms.md'], ['/docs%2fcms.md', '/docs/cms.md'],
+    ['/CLAUDE%2Emd', '/CLAUDE.md'], ['/CLAUD%45.md', '/CLAUDE.md'], ['/content.seed%2Ejson', '/content.seed.json'],
+    ['/%2Egithub%2Fworkflows/ci.yml', '/.github/workflows/ci.yml'], ['/scripts%2Fcheck.sh', '/scripts/check.sh'],
+    ['/%70rivacy', '/privacy'], ['/%65n/', '/en/'], ['//en//', '/en/'], ['/a%2F%2Fb', '/a/b'],
+  ]) {
+    assert.equal(canonicalPath(raw), plain);
+    assert.ok(blocked(plain) === blocked(canonicalPath(raw)));
+  }
+  // What needs its escape keeps it, and one pass never decodes twice.
+  for (const same of ['/', '/notes/a-b_c~d.1', '/%D0%B0', '/a%20b', '/a%3Fb', '/a%23b', '/%2564ocs/cms.md', '/100%25', '/a%', '/a%zz']) {
+    assert.equal(canonicalPath(same), same);
+  }
+
+  // Through the handler: the asset layer (`next`) must not be asked for an escaped spelling.
+  const ask = async (path) => {
+    let served = false;
+    const res = await onRequest({
+      request: new Request('https://s.morgunov.tech' + path),
+      env: {},
+      waitUntil() {},
+      next: async () => { served = true; return new Response('the file', { status: 200 }); },
+    });
+    return { res, served };
+  };
+  for (const [raw, plain] of [
+    ['/%64ocs/cms.md', '/docs/cms.md'], ['/CLAUDE%2Emd', '/CLAUDE.md'], ['/content.seed%2Ejson', '/content.seed.json'],
+    ['/scripts%2Fcheck.sh', '/scripts/check.sh'], ['/x/..%2Fdocs/cms.md', '/docs/cms.md'], ['/%70rivacy', '/privacy'],
+    ['/%75ses?a=1', '/uses?a=1'],
+  ]) {
+    const { res, served } = await ask(raw);
+    assert.equal(res.status, 308, raw);
+    assert.equal(res.headers.get('location'), 'https://s.morgunov.tech' + plain, raw);
+    assert.ok(!served, `${raw} reached the asset layer`);
+  }
+  for (const p of ['/docs/cms.md', '/CLAUDE.md', '/content.seed.json', '/scripts/check.sh', '/.github/workflows/ci.yml']) {
+    const { res, served } = await ask(p);
+    assert.equal(res.status, 404, p);
+    assert.ok(!served, `${p} reached the asset layer`);
+  }
+});
+
 test('a blocked path reaches the middleware: _routes.json does not exclude it', () => {
   const { exclude } = JSON.parse(read('_routes.json'));
   for (const rule of exclude) {
@@ -69,4 +116,12 @@ test('a reference from one file to a section of another names a heading that exi
       assert.ok(headings[m[2]].includes(m[1]), `${f}: «${m[1]}» is not a heading of ${m[2]}`);
     }
   }
+});
+
+test('/ds/* is the services\' layer, not a search result: noindex in _headers (v4.25.3)', () => {
+  const headers = readFileSync(new URL('../_headers', import.meta.url), 'utf8');
+  const block = headers.split(/\n(?=\S)/).find((b) => b.startsWith('/ds/*'));
+  assert.ok(block, 'the /ds/* block');
+  // The value of /* is detached first: a path inherits every rule that matches it.
+  assert.match(block, /\n {2}! X-Robots-Tag\n {2}X-Robots-Tag: noindex(\n|$)/);
 });

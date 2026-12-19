@@ -59,13 +59,19 @@ echo "  ok"
 
 # Bundle Functions the way Pages does — catches cross-module import errors that
 # node --check (per-file syntax only) misses. Opt out with NO_BUILD=1 (offline).
+# The same wrangler as CI and the Pages build image: wrangler 4 accepted an import
+# attribute that Pages rejected, so another version here proves nothing.
 if [[ "${NO_BUILD:-0}" != "1" ]]; then
   echo "→ wrangler pages functions build"
   rm -rf /tmp/fnbuild
-  if npx --offline wrangler pages functions build --outdir /tmp/fnbuild >/tmp/fnbuild.log 2>&1; then
+  if npx --offline wrangler@3.114.17 pages functions build --outdir /tmp/fnbuild >/tmp/fnbuild.log 2>&1; then
     echo "  ok"
   else
-    echo "  BUILD FAILED:"; tail -20 /tmp/fnbuild.log; exit 1
+    echo "  BUILD FAILED:"; tail -20 /tmp/fnbuild.log
+    if grep -q ENOTCACHED /tmp/fnbuild.log; then
+      echo "  wrangler@3.114.17 is not in the npx cache: run «npx --yes wrangler@3.114.17 --version» once (needs the network)."
+    fi
+    exit 1
   fi
 fi
 

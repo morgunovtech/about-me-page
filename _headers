@@ -53,9 +53,13 @@ https://:version.:project.pages.dev/*
 /site.webmanifest
   Cache-Control: public, max-age=86400
 
+# The family's design-system layer. Its files are for the services, not for a search
+# result: USAGE.md and the stylesheets carry no page of the site (v4.25.3).
 /ds/*
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex
 
 # The family kit (kit/v1/): the tools and server helpers a service of the family copies with
 # kit/v1/ds-sync.mjs, which asks for each file under a query the cache has not seen. Static

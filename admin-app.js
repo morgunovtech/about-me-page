@@ -1697,9 +1697,9 @@
       try {
         const r = await fetch(API + '/translate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: o.ru }) });
         const res = await r.json().catch(() => ({}));
-        // A translation that loses/mangles a {telegram}-style placeholder would
-        // silently unhook EN from the live counters — keep the previous EN then.
-        const tokens = (t) => String(t || '').match(/\{(telegram|linkedin|youtube|total)\}/g) || [];
+        // A translation that loses/mangles a placeholder ({telegram}, {years}, {build}…) would
+        // silently unhook EN from the live values — keep the previous EN then.
+        const tokens = (t) => String(t || '').match(/\{[a-z]+\}/g) || [];
         const same = tokens(o.ru).sort().join() === tokens(res.translation).sort().join();
         if (o.ru === original && !enManual.has(o) && r.ok && res.translation != null && !res.error && same) { o.en = res.translation; done++; }
       } catch (e) { /* keep saving even if a translate call fails */ }

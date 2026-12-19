@@ -1,11 +1,11 @@
 import { json, sameOrigin } from '../../_lib/http.js';
-import { aiAvailable, callClaude, aiRateLimit } from '../../_lib/ai.js';
+import { aiAvailable, callClaude, aiRateLimit, answerTokens, PLACEHOLDER_RULE } from '../../_lib/ai.js';
 import { clientIp } from '../../_lib/auth.js';
 
 const SYSTEM = (lang) => `You are a meticulous proofreader for ${
   lang === 'en' ? 'English' : 'Russian'
 } website copy.
-Fix ONLY spelling, punctuation, and grammar. Preserve meaning, tone, length, and Markdown (links [text](url), **bold**, lists). Keep placeholders in curly braces ({telegram}, {linkedin}, {youtube}, {total}) exactly as written. Do NOT rewrite style or rephrase.
+Fix ONLY spelling, punctuation, and grammar. Preserve meaning, tone, length, and Markdown (links [text](url), **bold**, lists). ${PLACEHOLDER_RULE} Do NOT rewrite style or rephrase.
 Return ONLY a JSON object, no prose: {"corrected": "<text>", "notes": ["<short reason>", ...]}.
 If nothing needs fixing, return the original text with an empty notes array.`;
 
@@ -46,7 +46,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    const raw = await callClaude(env, { system: SYSTEM(lang), user: text, maxTokens: 1500 });
+    const raw = await callClaude(env, { system: SYSTEM(lang), user: text, maxTokens: answerTokens(text, 1500) });
     const parsed = parseJson(raw);
     if (!parsed || typeof parsed.corrected !== 'string') {
       return json({ corrected: text, notes: [], warning: 'AI вернул неожиданный формат' });

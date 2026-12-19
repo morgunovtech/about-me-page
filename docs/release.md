@@ -11,7 +11,7 @@ Reference for `CLAUDE.md`, which keeps the release checklist and the table «aft
 3. No build command — files are served as-is
 4. `_headers` and `_redirects` are processed by Cloudflare automatically
 
-There is no build step and no deploy pipeline of our own — Cloudflare Pages deploys on push. GitHub Actions only check, never deploy: `ci.yml` runs on every PR and on every push to `main` (`scripts/check.sh`, the Functions build, gitleaks over the whole history); a separate workflow, `dependabot-automerge.yml`, auto-merges Dependabot minor/patch bumps once CI passes; `visual.yml` takes the screenshots for Argos («Visual review» below).
+There is no build step and no deploy pipeline of our own — Cloudflare Pages deploys on push. GitHub Actions only check, never deploy: `ci.yml` runs on every PR and on every push to `main` (`scripts/check.sh`, the Functions build, gitleaks over the commits of that push or PR); `visual.yml` takes the screenshots for Argos («Visual review» below); `kit-links.yml` checks the links of the `/privacy` kit. Two workflows act and are written once in `morgunovtech/ci`: `dependabot-automerge.yml` sets every Dependabot update — patch, minor or major — to squash-merge once the required checks pass (the checks are the only gate), and `claude-fix.yml` is started by TofsDevOps's «Починить с Claude» button and pushes a `claude-fix/…` branch for a PR the owner merges.
 
 ## Release flow
 

@@ -12,7 +12,6 @@ import { loadKitCheck } from '../../_lib/kit.js';
 // doc, so the preview is the exact production render of unsaved edits.
 const TEMPLATES = {
   home: { ru: '/index.html', en: '/en/index.html' },
-  about: { ru: '/about.html', en: '/en/about.html' },
   collaborate: { ru: '/collaborate.html', en: '/en/collaborate.html' },
   consulting: { ru: '/consulting.html', en: '/en/consulting.html' },
   uses: { ru: '/uses.html', en: '/en/uses.html' },
