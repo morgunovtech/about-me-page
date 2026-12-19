@@ -18,7 +18,7 @@ about-me-page/
 ├── index.html          # Main page, Russian language (lang="ru") — a template: data-cms-* hooks, seed twin
 ├── consulting.html     # Consulting: formats and prices, strategic consulting, how I work (RU)
 ├── collaborate.html    # «Сотрудничество»: partnerships & media, a link to /consulting (RU)
-├── uses.html           # «Стек и принципы» (RU): hardware & software, then «Как устроен этот сайт» (`#principles`); in the menu as «Стек»
+├── uses.html           # «Стек и принципы» (RU): hardware & software, then «Как устроен этот сайт» (`#principles`); nothing links to it
 ├── thanks.html         # «Сказать спасибо» (RU, static — no CMS hooks): help the dogs (Mehr), support me (GitHub Sponsors, Tribute), the free ways, report a mistake (Telegram)
 ├── privacy.html        # «Приватность» — own privacy tools (the homepage's cards) + «Проверенные приложения» (RU); privacy.morgunov.tech redirects here
 ├── social-tracker.html # SocialTracker, the owner's open-source Telegram bot (RU, static — no CMS hooks, v4.4.0)
@@ -28,11 +28,13 @@ about-me-page/
 ├── content.seed.json   # Committed content fallback for every CMS page (KV wins when present)
 ├── CHANGELOG.md        # Release history (one entry per version); CLAUDE.md keeps conventions only
 ├── ds/v1/              # Shared design-system layer: fonts, tokens, base, components, chrome.js (+ USAGE.md)
+├── kit/v1/             # The family kit the services copy: ds-sync, ds-lint, chrome-check, shots, locale-pages, tilmoch, edge.js
+├── docs/               # The reference files CLAUDE.md points to (pages, design, cms, seo, release) — not served
 ├── styles.css          # Page-specific layout only (hero, stats, cards, /uses, /collaborate, notes)
 ├── script.js           # Theme, generic dropdown controller, anchor smooth-scroll
 ├── admin-app.js/.css   # /admin inline editor client (public, no secrets)
 ├── functions/          # Pages Functions: edge render, CMS API, notes, sitemap, llms.txt, /404
-├── scripts/            # check.sh, check-sync.py, check-critical.py, render-static.mjs, typo-static.mjs, build-chrome.mjs, version-stamp.py, sync-products.mjs, kv-push.mjs, kv-drift.mjs (+ kv-lib.mjs, what both share), kv-patch-notes.mjs, indexnow.mjs, kit-links.mjs, shots.mjs, hash-password.mjs, translate-uz.mjs, tg-previews.py (+ patches/: the files kv-patch-notes.mjs applied; uz/privacy.json: the Uzbek translation memory)
+├── scripts/            # check.sh, check-sync.py, check-critical.py, render-static.mjs, typo-static.mjs, build-chrome.mjs, version-stamp.py, sync-products.mjs, kv-push.mjs, kv-drift.mjs (+ kv-lib.mjs, what both share), kv-patch-notes.mjs, kv-delete-notes.mjs, kv-reindex-notes.mjs, indexnow.mjs, kit-links.mjs, shots.mjs, hash-password.mjs, translate-uz.mjs, tg-previews.py (+ patches/: the files kv-patch-notes.mjs applied; uz/privacy.json: the Uzbek translation memory)
 ├── tests/              # node --test suites for the pure functions; tg_previews_test.py — the one Python unittest (scripts/tg-previews.py, no network, no Telethon)
 ├── llms.txt            # AI/LLM navigation file (llmstxt.org) — a template: {total}/{telegram}/… filled by functions/llms.txt.js
 ├── _headers            # Cloudflare: X-Robots-Tag, Cache-Control and Content-Type (LICENSE, NOTICE, fonts/OFL.txt → text/plain) for static assets
@@ -59,6 +61,8 @@ about-me-page/
     ├── og-card-privacy-{ru,en}.png    # /privacy's own share cards — the same template, cards privacy-ru, privacy-en (v1.6.3)
     ├── og-card-social-tracker-{ru,en}.png  # /social-tracker's share cards — renders of the same template, cards social-tracker-ru, social-tracker-en, with the bot's bubble mark (v4.10.9)
     ├── og-card-tofsdevops-{ru,en}.png      # /tofsdevops's share cards — the same, cards tofsdevops-ru, tofsdevops-en (v4.5.0)
+    ├── collaborate/               # /collaborate photos (4 webp)
+    ├── notes/                     # pictures inside notes
     └── uses/                      # /uses hardware photos, one webp per card (14)
 ```
 

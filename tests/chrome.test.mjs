@@ -38,6 +38,10 @@ test('the service chrome snippet in USAGE.md has every required part, in order',
   assert.deepEqual([...html.matchAll(/data-theme-value="([a-z-]+)"/g)].map((x) => x[1]), ['light', 'dark', 'auto', 'high-contrast']);
   // Every toggle names the panel it opens, and that panel exists.
   for (const [, id] of html.matchAll(/aria-controls="([a-z-]+)"/g)) assert.ok(html.includes('id="' + id + '"'), 'panel #' + id);
+  // The services pin this file by its hash: the sample footer names a sample release, never
+  // the site's own (a stamped version moved the hash at every release of the site).
+  assert.match(html, /<a class="v4-build"[^>]*>v1\.2\.3<\/a>/);
+  assert.match(read('scripts/version-stamp.py'), /if rel == "ds\/v1\/USAGE\.md":\s+continue/);
   assert.match(usage, /## Service chrome \(required for a family service\)/);
   assert.doesNotMatch(usage, /optional chrome/);
 });

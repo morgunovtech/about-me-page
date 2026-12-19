@@ -59,7 +59,7 @@ This file holds what binds every task: the rules, the release checklist, the com
 
 ## Release flow
 
-`main` is production: Cloudflare Pages deploys every push to it. GitHub Actions only check (`ci.yml`, `visual.yml`, `kit-links.yml`), never deploy. Details of each step: `docs/release.md`. Steps 4–6 are one command, `land` (`land --help`; the rule «Green CI — merge it yourself» is in `~/CLAUDE.md`).
+`main` is production: Cloudflare Pages deploys every push to it. GitHub Actions never deploy: `ci.yml`, `visual.yml` and `kit-links.yml` check, `dependabot-automerge.yml` merges Dependabot's updates after the required checks, `claude-fix.yml` pushes a branch for a PR. Details of each step: `docs/release.md`. Steps 4–6 are one command, `land` (`land --help`; the rule «Green CI — merge it yourself» is in `~/CLAUDE.md`).
 
 1. Work on a branch in a worktree under `.claude/worktrees/`.
 2. Add the `CHANGELOG.md` entry (next version — «Versioning») **before** stamping, in the same commit as the change.
