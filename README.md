@@ -65,6 +65,7 @@ release is tagged `vX.Y.Z`, and minor/major ones get a [GitHub Release](https://
 scripts/check.sh                           # everything below + node --check/--test + a Functions build
 python3 scripts/check-sync.py              # RU↔EN structural parity
 python3 scripts/check-critical.py          # inline critical CSS ↔ ds/v1 + styles.css
+node scripts/build-chrome.mjs --check      # ds/v1/chrome.js is script.js without its site-only regions (--write rebuilds it)
 node scripts/render-static.mjs --check     # every hook of a template is the seed's twin: lists, JSON-LD and the leaves (--write regenerates)
 node scripts/typo-static.mjs --check       # /thanks, /social-tracker, /tofsdevops, /404 and the footers are typeset (--write puts the no-break spaces in)
 python3 scripts/version-stamp.py           # build SHA + content-hash ?v= cache busters

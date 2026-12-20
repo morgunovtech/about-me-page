@@ -44,6 +44,8 @@ about-me-page/
 ├── 404.html            # V4-styled 404 page (bilingual; functions/404.js serves it with a real 404 status, _middleware.js does the same for every unknown path)
 ├── yandex_c8faae431964bcca.html  # Yandex Search ownership verification
 ├── s-morgunov-tech-indexnow.txt  # IndexNow key file (public by design; Bing, Yandex check it) — do not delete
+├── .well-known/security.txt      # RFC 9116: ask@morgunov.tech first, then the contact bot with ?start=security
+├── site.webmanifest, favicon.ico, apple-touch-icon.png  # icons and the web manifest
 ├── fonts/                         # Self-hosted IBM Plex woff2 (latin + cyrillic subsets)
 │   ├── plex-sans-latin-{400,500,600}.woff2
 │   ├── plex-sans-cyr-{400,500,600}.woff2
