@@ -5,6 +5,7 @@
 #   2a. the Python unittest of scripts/tg-previews.py (no network, no Telethon)
 #   3. RU/EN structural parity (check-sync.py)
 #   4. inline critical CSS ↔ external layer (check-critical.py)
+#   4a. ds/v1/chrome.js is script.js without the site-only parts (build-chrome.mjs --check)
 #   5. static twins ≡ seed render (render-static.mjs --check)
 #   6. the hand-written text of the static pages is typeset (typo-static.mjs --check)
 #   6a. /uz/privacy is the build of privacy.html and its translation memory (translate-uz.mjs --check)
