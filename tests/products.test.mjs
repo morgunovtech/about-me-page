@@ -90,8 +90,14 @@ test('withLiveProducts(): version and both languages from the record; everything
   const before = JSON.stringify(home);
   const out = withLiveProducts(home, LIVE);
   assert.equal(JSON.stringify(home), before, 'the loaded doc is not changed (the seed object is shared)');
-  const [tofs, st, fy, fp] = out.sections.products.items;
-  const [tofs0, st0, fy0, fp0] = home.sections.products.items;
+  // By repo, not by place: the homepage's order changes.
+  const pick = (doc) => ['Tofs_DevOps_bot', 'social-tracker-bot', 'FoundYou', 'Fingerprint'].map((r) => {
+    const card = doc.sections.products.items.find((it) => it.repo === `morgunovtech/${r}`);
+    assert.ok(card, r);
+    return card;
+  });
+  const [tofs, st, fy, fp] = pick(out);
+  const [tofs0, st0, fy0, fp0] = pick(home);
   assert.equal(tofs.version, 'v3.15');
   assert.deepEqual(tofs.desc, { ru: 'Новый текст.', en: 'New text.' });
   for (const k of ['name', 'tag', 'cta', 'repo', 'schema']) assert.deepEqual(tofs[k], tofs0[k], k);
@@ -146,7 +152,8 @@ test('the live entry reaches the card, its CHANGELOG label and the JSON-LD; the 
 
 test('reposOf(): every repo a card of home or /privacy names, once', () => {
   assert.deepEqual(reposOf(seed.home, seed.privacy), [
-    'morgunovtech/Tofs_DevOps_bot', 'morgunovtech/social-tracker-bot', 'morgunovtech/FoundYou', 'morgunovtech/Fingerprint',
+    'morgunovtech/Tofs_DevOps_bot', 'morgunovtech/social-tracker-bot', 'morgunovtech/tg-inbox', 'morgunovtech/inreach-telegram',
+    'morgunovtech/FoundYou', 'morgunovtech/Fingerprint',
   ]);
   assert.deepEqual(reposOf(null, {}, { sections: { tools: { items: [{ repo: 'a/b' }, { repo: '../x' }, { repo: 'o/..' }, { repo: 'no-slash' }, {}] } } }), ['a/b']);
 });

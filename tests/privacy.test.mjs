@@ -76,7 +76,12 @@ test('the page goes tools → articles → kit → contact', () => {
 
 test('«Мои инструменты» are the homepage cards themselves (v4.13.0): named by repo, no copies, no lead — the same HTML as on the homepage', () => {
   const tools = doc.sections.tools;
-  const products = seed.home.sections.products.items;
+  // The privacy page shows its own four, picked by repo; tg-inbox and inReach → Telegram are
+  // homepage cards only (v4.26.0): the page is about protecting yourself, not about Telegram.
+  const HOME_ONLY = ['morgunovtech/tg-inbox', 'morgunovtech/inreach-telegram'];
+  const all = seed.home.sections.products.items;
+  const products = all.filter((it) => !HOME_ONLY.includes(it.repo));
+  assert.equal(all.length, products.length + HOME_ONLY.length);
   // The two bots watch a founder's site and accounts (the page was sent to founders after
   // a wave of attacks on startups); the two web tools show what is visible about you.
   assert.deepEqual(tools.repos, products.map((it) => it.repo));
@@ -92,7 +97,7 @@ test('«Мои инструменты» are the homepage cards themselves (v4.13
     d._home = seed.home;
     const html = renderers.privacyTools(d, lang);
     assert.doesNotMatch(html, /v4-tagline/, `${lang}: no lead`);
-    assert.deepEqual(cards(html), cards(renderers.products(seed.home, lang, false)), `${lang}: the homepage's cards, byte for byte`);
+    assert.deepEqual(cards(html), cards(renderers.products(seed.home, lang, false)).filter((c) => !HOME_ONLY.some((r) => c.includes(`github.com/${r}`))), `${lang}: the homepage's cards, byte for byte`);
     assert.doesNotMatch(html, /v4-btn/, `${lang}: no buttons — the card is the way in`);
     assert.doesNotMatch(html, /v4-live-dot|v4-product-tag-row|<span class="sr-only">(Работает|Live)<\/span>/, lang);
     // A repo the homepage does not show is skipped, not invented.
@@ -245,14 +250,14 @@ test('Sonar counts no copy-paste in the page templates and the chrome.js twin, a
   assert.match(read('functions/_middleware.js'), /'\/\.sonarcloud\.properties',/);
 });
 
-test('the homepage (v4.2.0): the four products in one grid — no /privacy link inside it, no «Работает»; the GitHub link comes after', () => {
+test('the homepage (v4.2.0; six since v4.26.0): the products in one grid — no /privacy link inside it, no «Работает»; the GitHub link comes after', () => {
   for (const [f, lang] of [['index.html', 'ru'], ['en/index.html', 'en']]) {
     const projects = read(f).split('id="projects"')[1].split('</section>')[0];
     const at = (x) => projects.indexOf(x);
     assert.equal((projects.match(/<div class="v4-products">/g) || []).length, 1, f);
     assert.doesNotMatch(projects, /href="(\/en)?\/privacy"/, f);
     assert.doesNotMatch(projects, /sections\.projects\.live|>(Работает|Live)</, f);
-    assert.ok(at('>TofsDevOps') < at('>SocialTracker') && at('>SocialTracker') < at('>Found You') && at('>Found You') < at('>Fingerprint'), f);
+    assert.ok(at('>TofsDevOps') < at('>SocialTracker') && at('>SocialTracker') < at('>tg-inbox') && at('>tg-inbox') < at('>inReach → Telegram') && at('>inReach → Telegram') < at('>Found You') && at('>Found You') < at('>Fingerprint'), f);
     assert.ok(at('>Fingerprint') < at('sections.products.more.href'), f);
   }
   assert.equal(seed.home.sections.products.privacy, undefined, 'the link left the doc');
