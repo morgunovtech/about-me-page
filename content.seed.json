@@ -361,6 +361,60 @@
             }
           },
           {
+            "repo": "morgunovtech/tg-inbox",
+            "tag": "CLAUDE",
+            "version": "v1.13",
+            "name": "tg-inbox",
+            "desc": {
+              "ru": "Zero Inbox в Telegram, при котором ничего важного не теряется: Claude проходит по вашим чатам, показывает, кто ждёт ответа и какие обещания просрочены, готовит ответы и подсказывает, что убрать в архив, заглушить или покинуть. Работает на вашем компьютере через Claude Code. Пока вы не согласитесь, ничего не отправляется и не меняется.",
+              "en": "Zero Inbox in Telegram without losing anything important: Claude goes through your chats, shows who is waiting for your answer and which promises are overdue, drafts the replies and suggests what to archive, mute or leave. It runs on your computer with Claude Code, and nothing is sent or changed until you approve it."
+            },
+            "cta": {
+              "label": {
+                "ru": "Открыть на GitHub →",
+                "en": "Open on GitHub →"
+              },
+              "href": {
+                "ru": "https://github.com/morgunovtech/tg-inbox/blob/main/README.ru.md",
+                "en": "https://github.com/morgunovtech/tg-inbox"
+              }
+            },
+            "schema": {
+              "type": "SoftwareApplication",
+              "category": "BusinessApplication",
+              "os": "macOS, Linux",
+              "license": "https://opensource.org/licenses/MIT",
+              "free": true
+            }
+          },
+          {
+            "repo": "morgunovtech/inreach-telegram",
+            "tag": "BOT",
+            "version": "v1.3",
+            "name": "inReach → Telegram",
+            "desc": {
+              "ru": "Сообщения и координаты с Garmin inReach приходят в закрытую группу Telegram — без приложения Garmin Messenger и без телефона: Cloudflare Worker превращает письмо Garmin в сообщение Telegram с меткой на карте, а ещё ведёт живую геопозицию, пока включён трек, закреплённую оценку расходов и «сигнал при молчании» на время поездки.",
+              "en": "Messages and positions from a Garmin inReach arrive in a private Telegram group, without the Garmin Messenger app or a phone: a Cloudflare Worker turns Garmin's mail into a Telegram message with a map pin, and adds a live location while tracking, a pinned spending estimate and an alarm when the device goes silent."
+            },
+            "cta": {
+              "label": {
+                "ru": "Открыть на GitHub →",
+                "en": "Open on GitHub →"
+              },
+              "href": {
+                "ru": "https://github.com/morgunovtech/inreach-telegram/blob/main/README.ru.md",
+                "en": "https://github.com/morgunovtech/inreach-telegram"
+              }
+            },
+            "schema": {
+              "type": "SoftwareApplication",
+              "category": "TravelApplication",
+              "os": "Telegram",
+              "license": "https://opensource.org/licenses/MIT",
+              "free": true
+            }
+          },
+          {
             "repo": "morgunovtech/FoundYou",
             "tag": "WEB",
             "version": "v1.12",

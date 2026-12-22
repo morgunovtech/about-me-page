@@ -279,8 +279,8 @@ function card({ id, item, cls, tag, meta, metaClass, metaPath, name, nameTag = '
 }
 
 // The kind of a product, read in a line of text: the doc keeps the caption
-// word («BOT», «WEB»); the card says it in the line's own case.
-const KIND = { BOT: { ru: 'Telegram-бот', en: 'Telegram bot' }, WEB: { ru: 'Веб', en: 'Web' } };
+// word («BOT», «WEB», «CLAUDE»); the card says it in the line's own case.
+const KIND = { BOT: { ru: 'Telegram-бот', en: 'Telegram bot' }, WEB: { ru: 'Веб', en: 'Web' }, CLAUDE: { ru: 'Для Claude Code', en: 'For Claude Code' } };
 function kindLabel(tag, lang) {
   const t = String(tag || '').trim();
   const k = KIND[t.toUpperCase()];

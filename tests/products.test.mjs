@@ -146,7 +146,8 @@ test('the live entry reaches the card, its CHANGELOG label and the JSON-LD; the 
 
 test('reposOf(): every repo a card of home or /privacy names, once', () => {
   assert.deepEqual(reposOf(seed.home, seed.privacy), [
-    'morgunovtech/Tofs_DevOps_bot', 'morgunovtech/social-tracker-bot', 'morgunovtech/FoundYou', 'morgunovtech/Fingerprint',
+    'morgunovtech/Tofs_DevOps_bot', 'morgunovtech/social-tracker-bot', 'morgunovtech/tg-inbox', 'morgunovtech/inreach-telegram',
+    'morgunovtech/FoundYou', 'morgunovtech/Fingerprint',
   ]);
   assert.deepEqual(reposOf(null, {}, { sections: { tools: { items: [{ repo: 'a/b' }, { repo: '../x' }, { repo: 'o/..' }, { repo: 'no-slash' }, {}] } } }), ['a/b']);
 });
