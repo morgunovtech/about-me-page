@@ -1,6 +1,6 @@
 # The site has no package manager (no npm, no package.json), so the only
-# dependencies to keep fresh are the Actions in CI. CI checks the PR; every
-# bump, a major included, merges on its own once it passes
+# dependencies to keep fresh are the Actions in CI. CI checks the PR; a
+# patch or a minor merges on its own once it passes, a major waits for a human
 # (workflows/dependabot-automerge.yml).
 version: 2
 updates:
