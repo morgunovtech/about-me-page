@@ -309,11 +309,11 @@
           {
             "repo": "morgunovtech/Tofs_DevOps_bot",
             "tag": "BOT",
-            "version": "v3.25",
+            "version": "v4.3",
             "name": "TofsDevOps",
             "desc": {
-              "ru": "Мониторинг сайтов для тех, кто не знает, что такое DNS и ошибка 502. Если сайт перестал открываться, сертификат скоро истечёт или поисковики и ИИ-ассистенты перестали его видеть, бот напишет первым и объяснит простыми словами, что делать. Что может, чинит сам; пока всё в порядке, молчит.",
-              "en": "Website monitoring for people who have never heard of DNS or a 502. If your site goes down, its certificate is about to expire or search engines and AI assistants stop seeing it, the bot tells you first and explains in plain words what to do. It fixes what it can and stays quiet while all is well."
+              "ru": "Мониторинг сайтов для тех, кто не знает, что такое DNS и ошибка 502. Если сайт перестал открываться, сертификат скоро истечёт или поисковики и ИИ-ассистенты перестали его видеть, бот напишет и объяснит простыми словами, что делать. Что может, чинит сам; пока всё в порядке, молчит.",
+              "en": "Website monitoring for people who have never heard of DNS or a 502. If your site goes down, its certificate is about to expire or search engines and AI assistants stop seeing it, the bot writes to you and explains in plain words what to do. It fixes what it can and stays quiet while all is well."
             },
             "cta": {
               "label": {
@@ -336,11 +336,11 @@
           {
             "repo": "morgunovtech/social-tracker-bot",
             "tag": "BOT",
-            "version": "v1.40",
+            "version": "v1.45",
             "name": "SocialTracker",
             "desc": {
-              "ru": "Бесплатный Telegram-бот с открытым кодом для тех, кто хочет вести соцсети, но не хочет в них залипать: следит за ростом аудитории в Telegram, YouTube, Instagram, LinkedIn и GitHub, замечает признаки угона и утечки почты, проверяет комментарии и подозрительные ссылки и показывает, как вас находят люди и ИИ. Пока всё в порядке — молчит.",
-              "en": "A free, open-source Telegram bot for people who want to run their social media without getting stuck in it: it tracks your audience on Telegram, YouTube, Instagram, LinkedIn and GitHub, spots signs of a hijack and your email in data breaches, checks comments and suspicious links, and shows how people and AI find you. Quiet while all is well."
+              "ru": "Аудитория, безопасность аккаунтов и комментарии — в одном Telegram-боте, чтобы не заходить каждый день во все соцсети. Он следит за Telegram, YouTube, Instagram, LinkedIn и GitHub, замечает признаки угона и вашу почту в известных утечках, проверяет комментарии и подозрительные ссылки. Пока всё в порядке — молчит. Бесплатный, с открытым кодом.",
+              "en": "Keep track of your audience, account security and comments in one Telegram bot, without opening every social network every day. It follows Telegram, YouTube, Instagram, LinkedIn and GitHub, points out signs of a hijack and your email in known breaches, checks comments and suspicious links, and stays quiet while all is well. Free and open source."
             },
             "cta": {
               "label": {
@@ -363,7 +363,7 @@
           {
             "repo": "morgunovtech/tg-inbox",
             "tag": "CLAUDE",
-            "version": "v1.14",
+            "version": "v1.19",
             "name": "tg-inbox",
             "desc": {
               "ru": "Zero Inbox в Telegram, при котором ничего важного не теряется: Claude проходит по вашим чатам, показывает, кто ждёт ответа и какие обещания просрочены, готовит ответы и подсказывает, что убрать в архив, заглушить или покинуть. Работает на вашем компьютере через Claude Code. Пока вы не согласитесь, ничего не отправляется и не меняется.",
@@ -393,8 +393,8 @@
             "version": "v1.3",
             "name": "inReach → Telegram",
             "desc": {
-              "ru": "Сообщения и координаты с Garmin inReach приходят в закрытую группу Telegram — без приложения Garmin Messenger и без телефона: Cloudflare Worker превращает письмо Garmin в сообщение Telegram с меткой на карте, а ещё ведёт живую геопозицию, пока включён трек, закреплённую оценку расходов и «сигнал при молчании» на время поездки.",
-              "en": "Messages and positions from a Garmin inReach arrive in a private Telegram group, without the Garmin Messenger app or a phone: a Cloudflare Worker turns Garmin's mail into a Telegram message with a map pin, and adds a live location while tracking, a pinned spending estimate and an alarm when the device goes silent."
+              "ru": "Близкие видят ваши сообщения и координаты с Garmin inReach в закрытой группе Telegram, и Garmin Messenger им не нужен. Небольшой Cloudflare Worker, который вы настраиваете сами, пересылает сообщения, ведёт живую геопозицию, пока включён трек, считает примерные расходы за месяц и поднимает тревогу, когда устройство замолчало. SOS он не заменяет.",
+              "en": "Your family sees your Garmin inReach messages and position in a private Telegram group, without installing Garmin Messenger. A small Cloudflare Worker that you set up yourself passes the messages on, moves a live location while tracking is on, estimates the month's cost and raises an alarm when the device goes silent. Not an SOS replacement."
             },
             "cta": {
               "label": {
@@ -420,8 +420,8 @@
             "version": "v1.13",
             "name": "Found You",
             "desc": {
-              "ru": "Проверка фото перед публикацией: что снимок выдаёт о вас — место, время, телефон и людей в кадре. Сервис сделает чистую копию, а файл никуда не загружается.",
-              "en": "A photo check before you post: what a picture gives away — the place, the time, your phone and the people in it. The app makes a clean copy, and the file never leaves your device."
+              "ru": "Проверка фото перед публикацией: что снимок выдаёт о вас — место, время, телефон, людей и текст в кадре. Здесь же можно сделать очищенную копию. Фото проверяется в браузере и никуда не загружается.",
+              "en": "See what a photo gives away before you post it: the place, the time, your phone, the people and the text in the picture. Then make a clean copy. The photo is checked in your browser and is never uploaded."
             },
             "cta": {
               "label": {
@@ -443,8 +443,8 @@
             "version": "v4.7",
             "name": "Fingerprint",
             "desc": {
-              "ru": "Проверка приватности в браузере: что о вас узнают, пока открывается сайт, — шесть шагов от включения ноутбука до загруженной страницы, на ваших реальных данных и простыми словами. И что сделать на каждом шаге.",
-              "en": "A browser privacy check: what gets learned about you while a website opens — six steps from switching on your laptop to a loaded page, on your real data and in plain words, and what to do at each step."
+              "ru": "Посмотрите на собственном браузере, что о вас может узнать сайт. Шесть шагов, от включения ноутбука до открытой страницы: что измерено, кто это узнаёт и что с этим можно сделать.",
+              "en": "See what a website can learn about you, in the browser you are using right now. Six steps, from switching on your laptop to a loaded page: what was measured, who learns it, and one thing you can do about it at each step."
             },
             "cta": {
               "label": {
@@ -457,6 +457,33 @@
               }
             },
             "schema": {
+              "free": true
+            }
+          },
+          {
+            "repo": "morgunovtech/review-kit",
+            "tag": "AI",
+            "version": "v0.1",
+            "name": "Review Kit",
+            "desc": {
+              "ru": "Четыре файла-инструкции, по которым ИИ-ассистент проверит ваш сайт или мобильное приложение: понятно ли, что это, справится ли новый человек, видят ли его поисковики и ИИ-ассистенты и как на него могут наткнуться люди. Прикрепляете файл к чату, пишете одну фразу, получаете отчёт простыми словами.",
+              "en": "Four instruction files with which an AI assistant checks your website or mobile app: is it clear what it is, can a newcomer use it, do search engines and AI assistants see it, and how can people come across it. Attach one file to a chat, write one sentence, get a report in plain language."
+            },
+            "cta": {
+              "label": {
+                "ru": "Открыть на GitHub →",
+                "en": "Open on GitHub →"
+              },
+              "href": {
+                "ru": "https://github.com/morgunovtech/review-kit/blob/main/README.ru.md",
+                "en": "https://github.com/morgunovtech/review-kit"
+              }
+            },
+            "schema": {
+              "type": "SoftwareApplication",
+              "category": "BusinessApplication",
+              "os": "Any",
+              "license": "https://opensource.org/licenses/MIT",
               "free": true
             }
           }
