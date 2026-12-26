@@ -366,8 +366,8 @@
             "version": "v1.19",
             "name": "tg-inbox",
             "desc": {
-              "ru": "Zero Inbox в Telegram, при котором ничего важного не теряется: Claude проходит по вашим чатам, показывает, кто ждёт ответа и какие обещания просрочены, готовит ответы и подсказывает, что убрать в архив, заглушить или покинуть. Работает на вашем компьютере через Claude Code. Пока вы не согласитесь, ничего не отправляется и не меняется.",
-              "en": "Zero Inbox in Telegram without losing anything important: Claude goes through your chats, shows who is waiting for your answer and which promises are overdue, drafts the replies and suggests what to archive, mute or leave. It runs on your computer with Claude Code, and nothing is sent or changed until you approve it."
+              "ru": "Zero Inbox в Telegram: Claude проходит по вашим чатам, показывает, кто ждёт ответа и какие обещания, похоже, просрочены, готовит ответы и подсказывает, что убрать в архив, заглушить или покинуть. Работает на вашем компьютере через Claude Code. Каждое сообщение и изменение ждёт вашего согласия; единственное исключение, выключенное по умолчанию, — скрытие новых историй по расписанию.",
+              "en": "Zero Inbox in Telegram: Claude goes through your chats, shows who is waiting for your answer and which promises look overdue, drafts the replies and suggests what to archive, mute or leave. It runs on your computer with Claude Code, and every message and change waits for your approval; the one exception, off by default, hides new stories on a schedule."
             },
             "cta": {
               "label": {
