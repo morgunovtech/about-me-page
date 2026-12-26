@@ -29,13 +29,13 @@ test('the projects: the rows of «Ранние проекты» plus the cards o
   const S = seed.home.sections;
   const f = facts(seed.home, '2026-12-01');
   assert.equal(f.projects, S.ventures.items.length + S.products.items.length);
-  assert.equal(f.projects, 10);
+  assert.equal(f.projects, 11);
   assert.equal(f.live, S.products.items.length);
   assert.equal(f.since, 2009);
   const h = clone(seed.home);
   h.sections.products.items.push({ name: 'New' });
-  assert.equal(facts(h).projects, 11);
-  assert.equal(facts(h).live, 7);
+  assert.equal(facts(h).projects, 12);
+  assert.equal(facts(h).live, 8);
 });
 
 test('the stats strip shows the counted figures; the editor has no leaf for them', () => {
@@ -44,8 +44,8 @@ test('the stats strip shows the counted figures; the editor has no leaf for them
   for (const lang of ['ru', 'en']) {
     const html = renderers.stats(h, lang, false);
     const values = [...html.matchAll(/<div class="v4-stat-value"[^>]*>([^<]*)<\/div>/g)].map((m) => m[1]);
-    assert.deepEqual([values[0], values[3]], ['9', '10'], lang);
-    assert.match(html, lang === 'en' ? /since 2009 · 1 sold · 6 live/ : /с 2009 · 1 продан · 6 работают/, lang);
+    assert.deepEqual([values[0], values[3]], ['9', '11'], lang);
+    assert.match(html, lang === 'en' ? /since 2009 · 1 sold · 7 live/ : /с 2009 · 1 продан · 7 работают/, lang);
     assert.doesNotMatch(html, /\{(years|projects|since|live)\}/, `${lang}: no placeholder reaches the page`);
   }
   const edit = renderers.stats(h, 'ru', true);
@@ -72,7 +72,7 @@ test('{years} and the other placeholders: the number with its noun, everywhere t
   assert.equal(yearsPhrase(9, 'ru'), '9 лет');
   assert.equal(yearsPhrase(22, 'ru'), '22 года');
   assert.equal(yearsPhrase(1, 'en'), '1 year');
-  assert.equal(fillFacts('{years} в IT · {projects} · с {since} · {live}', f, 'ru'), '9 лет в IT · 10 · с 2009 · 6');
+  assert.equal(fillFacts('{years} в IT · {projects} · с {since} · {live}', f, 'ru'), '9 лет в IT · 11 · с 2009 · 7');
   assert.equal(fillFacts('{unknown} {years}', { years: null }, 'en'), '{unknown} {years}', 'no figure → the text stays');
   // The Person JSON-LD and llms.txt carry the placeholder, never a typed number; /consulting's
   // lead names no years since v4.15.5, but a doc that does still gets them counted.

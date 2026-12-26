@@ -76,9 +76,9 @@ test('the page goes tools → articles → kit → contact', () => {
 
 test('«Мои инструменты» are the homepage cards themselves (v4.13.0): named by repo, no copies, no lead — the same HTML as on the homepage', () => {
   const tools = doc.sections.tools;
-  // The privacy page shows its own four, picked by repo; tg-inbox and inReach → Telegram are
-  // homepage cards only (v4.26.0): the page is about protecting yourself, not about Telegram.
-  const HOME_ONLY = ['morgunovtech/tg-inbox', 'morgunovtech/inreach-telegram'];
+  // The privacy page shows its own four, picked by repo; tg-inbox, inReach → Telegram
+  // (v4.26.0) and Review Kit (v4.27.0) are homepage cards only: the page is about protecting yourself.
+  const HOME_ONLY = ['morgunovtech/tg-inbox', 'morgunovtech/inreach-telegram', 'morgunovtech/review-kit'];
   const all = seed.home.sections.products.items;
   const products = all.filter((it) => !HOME_ONLY.includes(it.repo));
   assert.equal(all.length, products.length + HOME_ONLY.length);
@@ -250,15 +250,15 @@ test('Sonar counts no copy-paste in the page templates and the chrome.js twin, a
   assert.match(read('functions/_middleware.js'), /'\/\.sonarcloud\.properties',/);
 });
 
-test('the homepage (v4.2.0; six since v4.26.0): the products in one grid — no /privacy link inside it, no «Работает»; the GitHub link comes after', () => {
+test('the homepage (v4.2.0; seven since v4.27.0): the products in one grid — no /privacy link inside it, no «Работает»; the GitHub link comes after', () => {
   for (const [f, lang] of [['index.html', 'ru'], ['en/index.html', 'en']]) {
     const projects = read(f).split('id="projects"')[1].split('</section>')[0];
     const at = (x) => projects.indexOf(x);
     assert.equal((projects.match(/<div class="v4-products">/g) || []).length, 1, f);
     assert.doesNotMatch(projects, /href="(\/en)?\/privacy"/, f);
     assert.doesNotMatch(projects, /sections\.projects\.live|>(Работает|Live)</, f);
-    assert.ok(at('>TofsDevOps') < at('>SocialTracker') && at('>SocialTracker') < at('>tg-inbox') && at('>tg-inbox') < at('>inReach → Telegram') && at('>inReach → Telegram') < at('>Found You') && at('>Found You') < at('>Fingerprint'), f);
-    assert.ok(at('>Fingerprint') < at('sections.products.more.href'), f);
+    assert.ok(at('>TofsDevOps') < at('>SocialTracker') && at('>SocialTracker') < at('>tg-inbox') && at('>tg-inbox') < at('>inReach → Telegram') && at('>inReach → Telegram') < at('>Found You') && at('>Found You') < at('>Fingerprint') && at('>Fingerprint') < at('>Review Kit'), f);
+    assert.ok(at('>Review Kit') < at('sections.products.more.href'), f);
   }
   assert.equal(seed.home.sections.products.privacy, undefined, 'the link left the doc');
   assert.equal(seed.home.sections.projects.live, undefined, 'the caption left the doc');
