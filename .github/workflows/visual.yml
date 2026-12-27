@@ -6,6 +6,9 @@
 # owner's «approve» in Argos, it does not block a merge. The run on main is
 # the baseline the next PR is compared with.
 #
+# The steps are written once for the family, in morgunovtech/ci. They upload
+# to Argos because this repository's Actions variable ARGOS_UPLOAD is `true`.
+#
 # No secret: the upload is «tokenless» — Argos verifies this workflow run
 # through its GitHub App (the project's setting «Enable tokenless
 # authentication»). Do not grant `id-token: write` here: the CLI would switch
@@ -28,23 +31,4 @@ concurrency:
 
 jobs:
   shots:
-    name: shots
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: lts/*
-      - name: Screenshots (wrangler pages dev + the runner's Chrome)
-        run: node scripts/shots.mjs --out "$RUNNER_TEMP/shots"
-      # The pictures themselves, for a look without Argos (gh run download).
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: shots
-          path: ${{ runner.temp }}/shots
-          retention-days: 7
-          if-no-files-found: ignore
-      - name: Upload to Argos
-        run: npx --yes @argos-ci/cli@7 upload "$RUNNER_TEMP/shots"
+    uses: morgunovtech/ci/.github/workflows/visual.yml@619b9d1e77524f438ac4c97f6a53e16fabde753e # v0.6.0
