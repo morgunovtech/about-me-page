@@ -261,10 +261,10 @@ test('the name the server is asked by is one the edge does not refresh for', asy
   assert.equal(mayRefresh('http://localhost:8788/'), true);
 });
 
-test('the Visual workflow runs the site\'s list and uploads what it wrote', () => {
+test('the Visual workflow is the family\'s own, pinned to a commit', () => {
   const wf = read('.github/workflows/visual.yml');
-  assert.match(wf, /run: node scripts\/shots\.mjs --out "\$RUNNER_TEMP\/shots"/);
-  assert.match(wf, /@argos-ci\/cli@7 upload "\$RUNNER_TEMP\/shots"/);
+  // Its steps run `node scripts/shots.mjs --out …` here and upload the folder.
+  assert.match(wf, /uses: morgunovtech\/ci\/\.github\/workflows\/visual\.yml@[0-9a-f]{40} # v/);
   // The upload is tokenless: with `id-token: write` the CLI would switch to OIDC (the comment says why).
   assert.doesNotMatch(wf.replace(/^\s*#.*$/gm, ''), /id-token/);
 });
