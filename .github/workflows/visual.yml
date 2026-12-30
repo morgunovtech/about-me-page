@@ -9,6 +9,14 @@
 # The steps are written once for the family, in morgunovtech/ci. They upload
 # to Argos because this repository's Actions variable ARGOS_UPLOAD is `true`.
 #
+# Pictures are taken only when a page changed: Argos counts every picture of a
+# build against 5 000 a month, the unchanged ones too. scripts/pages-changed.mjs
+# decides, without the version a release stamps into every page. A commit of
+# main that changed no page needs no build: Argos takes the closest older one.
+# After a failed run on main, or a time with ARGOS_UPLOAD off, that older one is
+# out of date: run this by hand on main (workflow_dispatch always takes the
+# pictures) for a fresh baseline.
+#
 # No secret: the upload is «tokenless» — Argos verifies this workflow run
 # through its GitHub App (the project's setting «Enable tokenless
 # authentication»). Do not grant `id-token: write` here: the CLI would switch
@@ -19,6 +27,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -30,5 +39,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  pages:
+    name: pages changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          # A PR is checked out merged into main: its first parent is main.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+          BY_HAND: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          changed=true
+          [ "$BY_HAND" = true ] || changed=$(node scripts/pages-changed.mjs "$BASE" HEAD)
+          echo "changed=$changed" | tee -a "$GITHUB_OUTPUT"
+
   shots:
+    needs: pages
+    if: needs.pages.outputs.changed == 'true'
     uses: morgunovtech/ci/.github/workflows/visual.yml@619b9d1e77524f438ac4c97f6a53e16fabde753e # v0.6.0
