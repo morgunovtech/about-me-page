@@ -2,7 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { changedPages } from '../scripts/pages-changed.mjs';
 
@@ -30,8 +32,35 @@ test('what no page shows does not count; what draws the pictures does', () => {
   for (const file of ['README.md', 'docs/pages.md', 'tests/x.test.mjs', '.github/workflows/ci.yml', 'functions/api/ingest.js', 'admin-app.js', 'scripts/check.sh', 'kit/v1/ds-sync.mjs']) {
     assert.deepEqual(changedPages(diff(file, '+x')), [], file);
   }
-  for (const file of ['scripts/shots.mjs', 'kit/v1/shots.mjs', 'kit/v1/edge.js', 'functions/_middleware.js', 'ds/v1/chrome.js']) {
+  for (const file of ['scripts/shots.mjs', 'kit/v1/shots.mjs', 'kit/v1/edge.js', '.github/workflows/visual.yml', 'functions/_middleware.js', 'ds/v1/chrome.js']) {
     assert.deepEqual(changedPages(diff(file, '+x')), [file], file);
+  }
+});
+
+test('a block moved within a page is a change: the same lines in another place', () => {
+  const moved = `${diff('styles.css', '-.a{color:red}')}@@ -9,0 +9 @@\n+.a{color:red}\n`;
+  assert.deepEqual(changedPages(moved), ['styles.css']);
+});
+
+test('a picture moved out of the pages is a change', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'pages-changed-'));
+  try {
+    const git = (...args) => {
+      const run = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], { cwd, encoding: 'utf8' });
+      assert.equal(run.status, 0, run.stderr);
+    };
+    git('init', '-q');
+    mkdirSync(join(cwd, 'images'));
+    mkdirSync(join(cwd, 'docs'));
+    writeFileSync(join(cwd, 'images/a.svg'), '<svg/>\n'.repeat(20));
+    git('add', '-A');
+    git('commit', '-qm', '1');
+    renameSync(join(cwd, 'images/a.svg'), join(cwd, 'docs/a.svg'));
+    git('add', '-A');
+    git('commit', '-qm', '2');
+    assert.equal(spawnSync(process.execPath, [TOOL, 'HEAD^', 'HEAD'], { cwd, encoding: 'utf8' }).stdout, 'true\n');
+  } finally {
+    rmSync(cwd, { recursive: true });
   }
 });
 

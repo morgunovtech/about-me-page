@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 // What no page shows. Everything else is taken for a part of a page.
 const UNSEEN = [
-  /\.md$/, /^(docs|tests|\.github|\.claude|\.well-known)\//,
+  /\.md$/, /^(docs|tests|\.claude|\.well-known)\//, /^\.github\/(?!workflows\/visual\.yml$)/,
   /^functions\/(admin|api)\//, /^admin-app\./,
   /^scripts\/(?!shots\.mjs$)/, /^kit\/v1\/(?!(shots\.mjs|edge\.js)$)/,
   /^(LICENSE|NOTICE|llms\.txt|robots\.txt|\.gitignore|\.sonarcloud\.properties)$/,
@@ -34,9 +34,11 @@ export function changedPages(diff) {
     if (UNSEEN.some((rule) => rule.test(file))) return false;
     const at = part.indexOf('\n@@');
     if (at < 0) return true; // binary, renamed, a mode: no lines to compare
-    const lines = part.slice(at + 1).split('\n');
-    const side = (sign) => lines.filter((l) => l[0] === sign).map((l) => unstamped(l.slice(1))).join('\n');
-    return side('-') !== side('+');
+    // Hunk by hunk: a block moved down the page is the same lines in two places.
+    return part.slice(at + 1).split(/^@@ .*$/m).some((hunk) => {
+      const side = (sign) => hunk.split('\n').filter((l) => l[0] === sign).map((l) => unstamped(l.slice(1))).join('\n');
+      return side('-') !== side('+');
+    });
   }).map((part) => part.slice(0, part.indexOf('\n')).replace(/^.* b\//, ''));
 }
 
@@ -44,7 +46,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const [base, head] = process.argv.slice(2);
   let files = ['(git could not compare the commits)'];
   try {
-    files = changedPages(execFileSync('git', ['diff', '-U0', '--no-color', '--no-ext-diff', base, head, '--'], {
+    files = changedPages(execFileSync('git', ['diff', '-U0', '--no-color', '--no-ext-diff', '--no-renames', base, head, '--'], {
       encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
     }));
   } catch (e) {

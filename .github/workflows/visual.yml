@@ -12,8 +12,10 @@
 # Pictures are taken only when a page changed: Argos counts every picture of a
 # build against 5 000 a month, the unchanged ones too. scripts/pages-changed.mjs
 # decides, without the version a release stamps into every page. A commit of
-# main with no build is no loss: Argos takes the closest older one. By hand
-# (workflow_dispatch) the pictures are always taken — a fresh baseline.
+# main that changed no page needs no build: Argos takes the closest older one.
+# After a failed run on main, or a time with ARGOS_UPLOAD off, that older one is
+# out of date: run this by hand on main (workflow_dispatch always takes the
+# pictures) for a fresh baseline.
 #
 # No secret: the upload is «tokenless» — Argos verifies this workflow run
 # through its GitHub App (the project's setting «Enable tokenless
