@@ -46,7 +46,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const [base, head] = process.argv.slice(2);
   let files = ['(git could not compare the commits)'];
   try {
-    files = changedPages(execFileSync('git', ['diff', '-U0', '--no-color', '--no-ext-diff', '--no-renames', base, head, '--'], {
+    files = changedPages(execFileSync('/usr/bin/git', ['diff', '-U0', '--no-color', '--no-ext-diff', '--no-renames', base, head, '--'], {
       encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
     }));
   } catch (e) {
