@@ -90,7 +90,7 @@ test('the server is the folder as Pages serves it, on this machine only, with a 
 
 test('Chrome: headless, text that renders the same run to run, the name mapped to this machine', () => {
   const flags = chromeFlags({ profile: '/tmp/p', host: HOST });
-  for (const f of ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=/tmp/p', '--hide-scrollbars', '--force-color-profile=srgb', '--disable-lcd-text', '--font-render-hinting=none']) assert.ok(flags.includes(f), f);
+  for (const f of ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=/tmp/p', '--hide-scrollbars', '--force-color-profile=srgb', '--disable-lcd-text', '--font-render-hinting=none', '--disable-features=MacAppCodeSignClone']) assert.ok(flags.includes(f), f);
   assert.ok(flags.includes('--host-resolver-rules=MAP shots.test 127.0.0.1'));
   assert.ok(!flags.includes('--no-sandbox'), 'the sandbox stays on a developer\'s machine');
   // --base: a server of its own, nothing is mapped. A runner has no user namespaces.

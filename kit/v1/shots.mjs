@@ -161,6 +161,9 @@ export function chromeFlags({ profile, host = null, ci = false }) {
     // The two flags Argos recommends against text that renders differently run to run.
     '--disable-lcd-text',
     '--font-render-hinting=none',
+    // On macOS Chrome keeps a clone of itself in /private/var/folders for every run and leaves it
+    // there when it is stopped by a signal, as stop() does.
+    '--disable-features=MacAppCodeSignClone',
   ];
   if (host) flags.push(`--host-resolver-rules=MAP ${host} 127.0.0.1`);
   if (ci) flags.push('--no-sandbox');
