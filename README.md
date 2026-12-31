@@ -4,6 +4,8 @@ Source of Semyon Morgunov's personal site: zero-build static pages, an edge CMS 
 
 Live at **[s.morgunov.tech](https://s.morgunov.tech)** — the apex `morgunov.tech` and `www` 301 to it through a Cloudflare Redirect Rule · **License:** MIT (code)
 
+[![Visual testing by Argos](https://argos-ci.com/badge-large.svg)](https://argos-ci.com/?utm_source=morgunovtech&utm_campaign=oss)
+
 ## Stack
 
 Pure static HTML/CSS/JS. **No build step, no npm, no framework.** Hosted on Cloudflare Pages.
