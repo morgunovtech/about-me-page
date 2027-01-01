@@ -62,4 +62,4 @@ jobs:
   shots:
     needs: pages
     if: needs.pages.outputs.changed == 'true'
-    uses: morgunovtech/ci/.github/workflows/visual.yml@619b9d1e77524f438ac4c97f6a53e16fabde753e # v0.6.0
+    uses: morgunovtech/ci/.github/workflows/visual.yml@3352eafdfc32e6ed95a6d62c8efe5c64a8cd7ab2 # v0.7.0
